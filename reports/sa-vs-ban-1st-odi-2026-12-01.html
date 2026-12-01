@@ -439,6 +439,119 @@
   </div>
 </section>
 
+
+<!-- ================= 7B. BALL-BY-PHASE PHYSICS ================= -->
+<section>
+  <div class="sec-head"><div class="sec-num">7+</div><h2>Ball ka behaviour — over-by-over physics (swing kab, seam kab, spin kab, reverse kab)</h2></div>
+
+  <div class="note red">
+    <strong>Pehle ek zaroori correction:</strong> ODI mein <strong>OUTSWING ko reverse swing se confuse mat karo</strong>. Purani ball (approx 15–20 overs ke baad) par do cheezein hoti hain — (1) <strong>conventional swing khatam</strong> ho jaata hai kyunki ball shiny aur hard nahi rehti, (2) <strong>reverse swing</strong> ke liye <strong>50-over ball par practically time hi nahi milta</strong>. Is pitch par jo asli weapon hai wo hai <strong>cross-seam seam movement + slow cutters + spin grip</strong>, "reverse" nahi.
+  </div>
+
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card">
+      <h3>Physics numbers (yehi sab ka base hai)</h3>
+      <div class="tblwrap"><table>
+        <tr><th>Cheez</th><th class="r">Value</th><th>Kya matlab</th></tr>
+        <tr><td>Ball ka 22-yard (20.12 m) flight time</td><td class="r">0.50–0.58 s</td><td>125 km/h = 0.58 s · 145 km/h = 0.50 s. Batter ke paas <strong>0.25–0.30 s</strong> reaction (pitch ke baad) bachta hai.</td></tr>
+        <tr><td>Swing 10 cm = kitna angle</td><td class="r">0.28°</td><td>20 cm = 0.57°, 40 cm = 1.14°. <strong>Isi liye 40 cm swing = "beaten all ends up"</strong>, aur 10 cm swing = batter ko farak hi nahi padta.</td></tr>
+        <tr><td>Turn 4° = kitna lateral</td><td class="r">141 cm</td><td>6° = 229 cm (poora ek bat ka gap). Dry sookhi pitch par overs 30+ se ye milta hai.</td></tr>
+        <tr><td>Release height</td><td class="r">2.2 m</td><td>Gravity se ball pitch tak <strong>0.9–1.7 m gir jaati hai</strong>.</td></tr>
+        <tr><td>Pitch bounce (restitution)</td><td class="r">e = 0.45–0.58</td><td>0.45 = Buffalo Park ka "low bounce" · 0.58 = normal SA pitch. <strong>Ye 13% ka farak hi stump-height ka farak hai.</strong></td></tr>
+      </table></div>
+    </div>
+
+    <div class="card">
+      <h3>Same length, do alag pitch — stumps par height</h3>
+      <p class="small" style="margin-bottom:10px">135 km/h, release 2.2 m. Ball pitch par gira kar wapas uchhalti hai. Stumps 71.1 cm.</p>
+      <div class="tblwrap"><table>
+        <tr><th>Length</th><th class="r">Normal pitch (e=0.58)</th><th class="r">Buffalo Park (e=0.45)</th></tr>
+        <tr><td>Full (4.5 m)</td><td class="r ok">28.9 cm — LBW zone</td><td class="r warn">19.4 cm — LBW <strong>+</strong> bat ke niche</td></tr>
+        <tr><td>Good (6 m)</td><td class="r ok">27.4 cm — stumps</td><td class="r warn">15.9 cm — <strong>stumps se neeche</strong> (bowled nahi, LBW)</td></tr>
+        <tr><td>Back of length (8 m)</td><td class="r">16.8 cm</td><td class="r bad">3.4 cm — <strong>ankle height</strong></td></tr>
+        <tr><td>Short (10 m)</td><td class="r">−3.7 cm</td><td class="r bad">−17.9 cm — <strong>zyada short = waist se upar nahi jaayegi</strong></td></tr>
+      </table></div>
+      <p class="small" style="margin-top:10px"><strong>Yahi is pitch ka poora khel hai:</strong> Taskin/Ngidi ko bouncer ka faayda nahi (ball head height tak aayegi hi nahi). Isliye <em>full + skid + cutter</em> hi wicket lene ka rasta hai.</p>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <h3>Over-block by over-block: ball ka behaviour curve</h3>
+    <div class="bars">
+      <div class="bar-row"><span>1–8 ov</span><div class="track"><div class="fill blue" style="width:95%"></div></div><span class="val">Swing</span></div>
+      <div class="bar-row"><span>9–15</span><div class="track"><div class="fill" style="width:70%"></div></div><span class="val">Seam</span></div>
+      <div class="bar-row"><span>16–25</span><div class="track"><div class="fill gold" style="width:55%"></div></div><span class="val">Spin 1</span></div>
+      <div class="bar-row"><span>26–38</span><div class="track"><div class="fill gold" style="width:85%"></div></div><span class="val">Spin 2</span></div>
+      <div class="bar-row"><span>39–45</span><div class="track"><div class="fill red" style="width:80%"></div></div><span class="val">Cutters</span></div>
+      <div class="bar-row"><span>46–50</span><div class="track"><div class="fill red" style="width:92%"></div></div><span class="val">Death</span></div>
+    </div>
+
+    <div class="phase" style="margin-top:18px">
+      <div class="ov">1–8<span>New ball</span></div>
+      <div>
+        <h4>SWING: haan hogi — par sirf 6–8 overs, aur ek hi direction</h4>
+        <p><strong>Kyun:</strong> nayi ball ki ek side shiny, seam khadi → 2.2 m release se 20 m tak conventional swing. <strong>Kitni:</strong> ~44 cm (1.24°) shuru mein, over 6 tak <strong>16 cm</strong> par aa jaati hai, over 9–10 tak <strong>zero</strong>. <strong>Kis taraf:</strong> shine side ke opposite. BAN ke bowlers (Taskin–Shoriful) right-arm over se <strong>inswinger</strong> zyada try karenge kyunki SA ke top-3 mein de Kock (LHB) + Pretorius (LHB) + de Zorzi (LHB) — teen left-hander, inswing unke <strong>pads</strong> par aati hai = LBW trap. <strong>Shaun Pollock ne kaha hawa tez hai</strong> — hawa swing ko badhata hai par <em>inconsistent</em> karta hai, isliye "set" batsman ko farak nahi, naye batsman ko farak.</p>
+      </div>
+    </div>
+
+    <div class="phase">
+      <div class="ov">9–15<span>Seam</span></div>
+      <div>
+        <h4>SEAM MOVEMENT: swing khatam, par seam zinda</h4>
+        <p>Ball ki hardness 60–70% rehti hai. Ab swing nahi, <strong>seam hit par 10–15 cm deviation</strong> (0.3–0.4°). Is pitch par ye <em>low bounce ke saath</em> combine hoti hai → <strong>leading edge / inside edge onto stumps</strong> ka sabse bada window. Ngidi ka natural seam-up + Bosch ka angle yahan kaam karega. Bangladesh ke liye: <strong>ye block mein 4.2–4.6 RPO par khelna hai, boundary nahi sochni.</strong></p>
+      </div>
+    </div>
+
+    <div class="phase">
+      <div class="ov">16–25<span>Spin 1</span></div>
+      <div>
+        <h4>TURN shuru: 2.8° se 4.6° tak</h4>
+        <p>Pitch sookhna shuru (surface temp ~2–3°C badhta hai). Maharaj + Fortuin dono <strong>left-arm orthodox</strong> — BAN ke left-handers (Tanzid, Emon, Shanto) se ball <strong>bahar</strong> jaayegi = edge/slip, cover par catch. RHB (Litton, Hridoy, Yasir) ke liye ball <strong>andar</strong> aayegi = LBW/sweep trap. Turn amount: overs 16 par <strong>~97–119 cm</strong>, overs 25 par <strong>~163 cm</strong>. Ye "big turn" nahi hai — isliye SA ko <strong>straight lines</strong> par bowl karna hai, doosra nahi.</p>
+      </div>
+    </div>
+
+    <div class="phase">
+      <div class="ov">26–38<span>Spin 2</span></div>
+      <div>
+        <h4>TURN peak: 5.2°–5.9° (185–207 cm)</h4>
+        <p>Yahi phase Bangladesh ke liye "graveyard" hai. Rough patches badh rahe hain, ball soft ho chuki hai (hardness 40–50%) → bat se nahi jaayegi, timing se khelni padegi. SA ko yahan <strong>4.3–4.6 RPO se rokna</strong> hai, aur Bangladesh ko <strong>singles + occasional square boundary</strong> hi khelni hai. Isi window mein 70% match decide ho jaata hai (dekho section 11 ka model).</p>
+      </div>
+    </div>
+
+    <div class="phase">
+      <div class="ov">39–45<span>Old ball</span></div>
+      <div>
+        <h4>REVERSE SWING: 50-over match mein ~zero chance</h4>
+        <p><strong>Honest jawab:</strong> reverse swing ke liye ball ko <strong>25–35 overs</strong> ka purana, ek side khurduri aur doosri side heavy-shiny hona chahiye — aur 135+ km/h speed chahiye. ODI mein 39th over par ball ~30 overs purani hai, lekin <strong>donon side ab flat/scratchy</strong> ho chuki hai (white ball jaldi wear hoti hai), isliye reverse generate nahi hota. Practically reverse **T20 ke 17+ over ya Test ke 60+ over** ka phenomenon hai. Is pitch par jo milega wo hai <strong>Mustafizur / Bosch ke off-cutters + wide yorkers</strong>: cutter ki speed 110–115 km/h, par low bounce ke saath <em>double bounce</em> kar ke batter ko late karti hai.</p>
+      </div>
+    </div>
+
+    <div class="phase">
+      <div class="ov">46–50<span>Death</span></div>
+      <div>
+        <h4>Nothing for the bowler except the batter's mistake</h4>
+        <p>Ball purani, pitch sookhi, hawa thaki hui (shaam 5 baje ke baad E wind 11 km/h tak girta hai). Six ke liye ab exit speed <strong>~93–95 km/h</strong> kaafi hai (hawa support). Isliye death overs mein <strong>Sabse zyada runs, sabse zyada wickets</strong> — dono. Model: last 10 overs mein BAN 65–75, par 2–3 wickets.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <h3>Ek line mein: kya kab</h3>
+    <div class="tblwrap"><table>
+      <tr><th>Over</th><th>Swing?</th><th>Seam?</th><th>Turn?</th><th>Reverse?</th><th class="r">BAN ko target</th></tr>
+      <tr><td>1–8</td><td class="warn">Zor ka swing (44 cm → 16 cm)</td><td>Thoda</td><td>Nahi</td><td>Nahi</td><td class="r">5.0 RPO</td></tr>
+      <tr><td>9–15</td><td class="bad">Khatam</td><td class="ok">Seam zinda</td><td>Shuruaat</td><td>Nahi</td><td class="r">4.6</td></tr>
+      <tr><td>16–25</td><td class="bad">Zero</td><td>Kam</td><td class="warn">2.8°–4.6°</td><td>Nahi</td><td class="r">4.8</td></tr>
+      <tr><td>26–38</td><td class="bad">Zero</td><td>Nahi</td><td class="ok">5.2°–5.9° (peak)</td><td>Nahi</td><td class="r">4.6</td></tr>
+      <tr><td>39–45</td><td class="bad">Zero</td><td>Cutters</td><td class="warn">5.9°+</td><td class="bad">~0</td><td class="r">6.0</td></tr>
+      <tr><td>46–50</td><td class="bad">Zero</td><td>Yorkers</td><td class="warn">High</td><td class="bad">~0</td><td class="r">8.0</td></tr>
+    </table></div>
+    <div class="note green" style="margin-top:12px">
+      <strong>Batting ke liye match ka "aasan" time:</strong> pehle <strong>6 overs</strong> (ball hard, par seam set nahi) aur <strong>overs 26–38</strong> agar aap set ho jao. Sabse mushkil: <strong>overs 7–15</strong> (seam + low bounce) aur <strong>39–50</strong> (spin + cutter + scoreboard pressure).
+    </div>
+  </div>
+</section>
+
 <!-- ================= 8. CHASE MATH ================= -->
 <section>
   <div class="sec-head"><div class="sec-num">8</div><h2>Second innings — SA ka chase math</h2></div>
