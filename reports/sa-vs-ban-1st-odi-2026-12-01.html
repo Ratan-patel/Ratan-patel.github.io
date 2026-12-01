@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SA vs BAN 1st ODI — Full Match Math &amp; Strategy Report | Buffalo Park, 1 Dec 2026</title>
+<meta name="description" content="South Africa vs Bangladesh 1st ODI (Buffalo Park, East London) ka complete analysis: toss, XI, pitch, boundary math, wind effect, phase-wise run projection, chase math aur win probability.">
+<style>
+  :root{
+    --bg:#070d16; --bg2:#0c1524; --card:#101c2e; --line:#1e3049;
+    --txt:#e8eef7; --muted:#8fa3bd; --gold:#f0b429; --sa:#39b54a; --ban:#e0393e;
+    --blue:#3d8bfd; --green:#22c55e; --red:#ef4444; --amber:#f59e0b;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+       background:radial-gradient(1200px 700px at 15% -10%,#12233d 0%,var(--bg) 55%) no-repeat,var(--bg);
+       color:var(--txt);line-height:1.65;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px;margin:0 auto;padding:28px 20px 90px;}
+  a{color:var(--blue);}
+
+  /* ---------- HEADER ---------- */
+  header.hero{border:1px solid var(--line);border-radius:20px;overflow:hidden;
+    background:linear-gradient(135deg,#0e1d31 0%,#142b47 45%,#0b1626 100%);position:relative;}
+  .hero-top{padding:26px 28px 8px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start;}
+  .pill{display:inline-block;font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:700;
+    color:var(--gold);border:1px solid rgba(240,180,41,.35);background:rgba(240,180,41,.08);
+    padding:5px 12px;border-radius:99px;}
+  h1{font-size:clamp(24px,4vw,38px);line-height:1.15;font-weight:800;margin:14px 0 6px;letter-spacing:-.5px;}
+  h1 .vs{color:var(--muted);font-weight:400;font-size:.6em;padding:0 6px;}
+  .sub{color:var(--muted);font-size:14.5px;}
+  .scorebar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;
+    padding:18px 28px 24px;border-top:1px solid rgba(255,255,255,.06);margin-top:18px;}
+  .team{display:flex;align-items:center;gap:12px;}
+  .team.b{justify-content:flex-end;text-align:right;}
+  .flag{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:13px;flex:0 0 auto;}
+  .flag.sa{background:linear-gradient(135deg,#007a4d,#ffb612);color:#08130d;}
+  .flag.ban{background:linear-gradient(135deg,#006a4e,#f42a41);color:#fff;}
+  .name{font-weight:700;font-size:15px;}
+  .tag{font-size:12px;color:var(--muted);}
+  .vsbadge{font-size:11px;font-weight:800;letter-spacing:1px;color:var(--muted);border:1px solid var(--line);padding:8px 10px;border-radius:10px;}
+
+  /* ---------- LAYOUT ---------- */
+  section{margin-top:34px;}
+  .sec-head{display:flex;align-items:center;gap:12px;margin-bottom:16px;}
+  .sec-num{width:30px;height:30px;border-radius:9px;background:rgba(61,139,253,.14);color:#7fb4ff;
+    display:grid;place-items:center;font-size:13px;font-weight:800;border:1px solid rgba(61,139,253,.3);flex:0 0 auto;}
+  h2{font-size:clamp(18px,2.4vw,23px);font-weight:800;letter-spacing:-.2px;}
+  h3{font-size:15px;font-weight:700;margin-bottom:10px;color:#cfe0f5;}
+  .card{background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.01));
+    border:1px solid var(--line);border-radius:16px;padding:20px 22px;}
+  .grid{display:grid;gap:14px;}
+  .g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr));}
+  .g3{grid-template-columns:repeat(auto-fit,minmax(215px,1fr));}
+  .g4{grid-template-columns:repeat(auto-fit,minmax(160px,1fr));}
+  p{font-size:14.5px;color:#c7d5e8;}
+  p+p{margin-top:10px;}
+  ul{margin:8px 0 0 18px;}
+  li{font-size:14.5px;color:#c7d5e8;margin-bottom:7px;}
+  strong{color:#fff;}
+  .small{font-size:12.5px;color:var(--muted);}
+  .mono{font-family:'SF Mono',ui-monospace,Menlo,Consolas,monospace;font-size:13px;}
+  code{background:rgba(61,139,253,.12);color:#9cc6ff;padding:2px 6px;border-radius:6px;font-size:12.5px;
+    font-family:'SF Mono',ui-monospace,Menlo,Consolas,monospace;}
+
+  /* ---------- KPI ---------- */
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;}
+  .kpi .l{font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);font-weight:700;}
+  .kpi .v{font-size:24px;font-weight:800;margin:4px 0 2px;letter-spacing:-.5px;}
+  .kpi .n{font-size:12px;color:var(--muted);}
+  .v.gold{color:var(--gold);} .v.green{color:var(--green);} .v.red{color:var(--red);} .v.blue{color:#7fb4ff;}
+
+  /* ---------- TABLES ---------- */
+  .tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:520px;}
+  th{background:rgba(61,139,253,.1);color:#b9d4f5;font-size:11.5px;text-transform:uppercase;letter-spacing:.8px;
+    text-align:left;padding:11px 12px;font-weight:700;white-space:nowrap;}
+  td{padding:10px 12px;border-top:1px solid rgba(255,255,255,.055);color:#cfdcec;vertical-align:top;}
+  tr:hover td{background:rgba(255,255,255,.02);}
+  .r{text-align:right;} .c{text-align:center;}
+  .ok{color:var(--green);font-weight:700;} .warn{color:var(--amber);font-weight:700;} .bad{color:var(--red);font-weight:700;}
+
+  /* ---------- BARS ---------- */
+  .bars{display:flex;flex-direction:column;gap:9px;margin-top:6px;}
+  .bar-row{display:grid;grid-template-columns:74px 1fr 58px;align-items:center;gap:10px;font-size:12.5px;}
+  .track{height:11px;background:rgba(255,255,255,.06);border-radius:99px;overflow:hidden;}
+  .fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#3d8bfd,#8ec5ff);}
+  .fill.gold{background:linear-gradient(90deg,#c98c00,#f0b429);}
+  .fill.red{background:linear-gradient(90deg,#a01f24,#e0393e);}
+  .fill.green{background:linear-gradient(90deg,#15803d,#22c55e);}
+  .val{text-align:right;color:#dbe7f5;font-weight:700;}
+
+  /* ---------- CALLOUTS ---------- */
+  .note{border-left:3px solid var(--gold);background:rgba(240,180,41,.07);padding:13px 16px;border-radius:0 12px 12px 0;font-size:13.5px;color:#e4d8bd;}
+  .note.blue{border-color:var(--blue);background:rgba(61,139,253,.08);color:#c8dcf6;}
+  .note.red{border-color:var(--red);background:rgba(239,68,68,.08);color:#f6cdcd;}
+  .note.green{border-color:var(--green);background:rgba(34,197,94,.08);color:#c8f0d7;}
+
+  /* ---------- PHASE FLOW ---------- */
+  .phase{display:grid;grid-template-columns:88px 1fr;gap:14px;padding:14px 0;border-bottom:1px dashed var(--line);}
+  .phase:last-child{border-bottom:none;}
+  .phase .ov{font-weight:800;color:var(--gold);font-size:14px;}
+  .phase .ov span{display:block;font-weight:500;color:var(--muted);font-size:11.5px;}
+  .phase h4{font-size:14px;margin-bottom:6px;color:#fff;}
+  .phase p{font-size:13.5px;}
+
+  /* ---------- GROUND SVG ---------- */
+  .groundbox{display:grid;grid-template-columns:minmax(260px,1fr) minmax(240px,.9fr);gap:20px;align-items:center;}
+  svg.ground{width:100%;height:auto;border-radius:14px;background:radial-gradient(circle at 50% 50%,#0f2b1d 0%,#0a1a12 100%);border:1px solid var(--line);}
+  .legend{display:flex;flex-direction:column;gap:8px;font-size:13px;color:#c7d5e8;}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px;}
+
+  /* ---------- XI ---------- */
+  .xi{list-style:none;margin:0;display:grid;gap:6px;}
+  .xi li{display:flex;gap:10px;font-size:13.5px;margin:0;padding:7px 10px;border-radius:9px;background:rgba(255,255,255,.03);}
+  .xi li b{color:var(--gold);width:18px;flex:0 0 auto;font-size:12px;}
+  .xi li .role{margin-left:auto;color:var(--muted);font-size:11.5px;white-space:nowrap;}
+  .hint{font-size:11px;color:var(--muted);margin-top:10px;}
+
+  /* ---------- VERDICT ---------- */
+  .verdict{border:1px solid rgba(240,180,41,.4);border-radius:18px;padding:24px;background:
+    linear-gradient(135deg,rgba(240,180,41,.11),rgba(61,139,253,.07));}
+  .prob{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px;}
+  .prob > div{border-radius:13px;padding:14px;text-align:center;border:1px solid var(--line);background:rgba(0,0,0,.25);}
+  .prob .big{font-size:30px;font-weight:800;letter-spacing:-1px;}
+
+  footer{margin-top:46px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:12px;}
+  footer a{color:#9cc6ff;}
+  .src{font-size:12.5px;color:var(--muted);}
+  .src li{margin-bottom:5px;font-size:12.5px;color:var(--muted);}
+
+  @media print{
+    body{background:#fff;color:#111;}
+    .card,.kpi,.verdict,.tblwrap{border-color:#ccc;background:#fff;}
+    h1,h2,h3,h4,strong,.kpi .v{color:#111 !important;}
+    p,li,td,th{color:#222 !important;}
+    section{page-break-inside:avoid;}
+  }
+  @media(max-width:720px){
+    .groundbox{grid-template-columns:1fr;}
+    .scorebar{grid-template-columns:1fr;text-align:center;}
+    .team,.team.b{justify-content:center;text-align:center;}
+    .vsbadge{justify-self:center;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ================= HERO ================= -->
+<header class="hero">
+  <div class="hero-top">
+    <div>
+      <span class="pill">Match Math Report · 1st ODI</span>
+      <h1>South Africa <span class="vs">vs</span> Bangladesh</h1>
+      <div class="sub">Buffalo Park, KuGompo City (East London) · Tue, 1 Dec 2026 · 10:00 SAST / 13:30 IST · Day match</div>
+    </div>
+    <div style="text-align:right">
+      <div class="small" style="text-transform:uppercase;letter-spacing:1.5px;font-weight:700">Toss</div>
+      <div style="font-weight:800;font-size:15px;color:var(--gold)">Bangladesh won · chose to bat</div>
+      <div class="small">SA will bowl first</div>
+    </div>
+  </div>
+  <div class="scorebar">
+    <div class="team">
+      <div class="flag sa">SA</div>
+      <div><div class="name">South Africa</div><div class="tag">Bowling · Captain: Keshav Maharaj</div></div>
+    </div>
+    <div class="vsbadge">ODI No. 5068</div>
+    <div class="team b">
+      <div><div class="name">Bangladesh</div><div class="tag">Batting · Captain: Litton Das (wk)</div></div>
+      <div class="flag ban">BAN</div>
+    </div>
+  </div>
+</header>
+
+<!-- ================= TL;DR ================= -->
+<section>
+  <div class="sec-head"><div class="sec-num">✓</div><h2>Seedha jawaab (TL;DR) — math ka final hal</h2></div>
+  <div class="grid g4">
+    <div class="kpi"><div class="l">Par score</div><div class="v gold">260</div><div class="n">Model par: <strong>260</strong> · realistic band 245–285 (small ground + low bounce ka net effect)</div></div>
+    <div class="kpi"><div class="l">BAN projected</div><div class="v red">245–275</div><div class="n">Expected: <strong>265</strong> · most likely single line <strong>262/8</strong> (RR 5.24)</div></div>
+    <div class="kpi"><div class="l">SA win probability</div><div class="v green">70%</div><div class="n">Bangladesh 28% · Tie/NR 2%</div></div>
+    <div class="kpi"><div class="l">Projected result</div><div class="v blue">SA by 4–6 wkts</div><div class="n">Chase ~45–47 overs mein; agar BAN &lt; 230 all out to SA 55+ runs se</div></div>
+  </div>
+  <div class="note" style="margin-top:14px">
+    <strong>Ek line mein:</strong> Ground chhota hai (square 62–63 m), lekin pitch low-bounce + hawa tez + no dew — matlab "chhota ground = 320+ nahi". Bangladesh ko 5.3+ RPO se 50 overs khelne padenge, aur unka recent 50-over scoring rate ~4.5 RPO hai. Isi gap par SA ka 70% favourite model khada hai.
+  </div>
+</section>
+
+<!-- ================= 1. GEOMETRY ================= -->
+<section>
+  <div class="sec-head"><div class="sec-num">1</div><h2>Ground geometry &amp; boundary math</h2></div>
+  <div class="groundbox">
+    <svg class="ground" viewBox="0 0 440 400" role="img" aria-label="Buffalo Park boundary diagram">
+      <defs>
+        <radialGradient id="grass" cx="50%" cy="50%" r="60%">
+          <stop offset="0%" stop-color="#18452c"/><stop offset="100%" stop-color="#0b2416"/>
+        </radialGradient>
+        <marker id="arw" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+          <path d="M0,0 L9,4.5 L0,9 z" fill="#7fb4ff"/>
+        </marker>
+      </defs>
+      <ellipse cx="220" cy="200" rx="196" ry="172" fill="url(#grass)" stroke="#3c6b4d" stroke-width="2"/>
+      <ellipse cx="220" cy="200" rx="182" ry="158" fill="none" stroke="#65d19a" stroke-width="2" stroke-dasharray="7 5"/>
+      <ellipse cx="220" cy="200" rx="78" ry="72" fill="none" stroke="#c9a227" stroke-width="1.5" stroke-dasharray="4 4"/>
+      <rect x="208" y="163" width="24" height="74" rx="3" fill="#c9b58c" opacity=".9"/>
+      <circle cx="220" cy="168" r="3" fill="#fff"/><circle cx="220" cy="232" r="3" fill="#fff"/>
+      <text x="220" y="205" fill="#4a3a1d" font-size="9" text-anchor="middle" font-weight="700">22 yd PITCH</text>
+      <text x="220" y="196" fill="#4a3a1d" font-size="7.5" text-anchor="middle">20.12 m</text>
+      <!-- labels -->
+      <text x="220" y="34" fill="#f0b429" font-size="12" text-anchor="middle" font-weight="700">STRAIGHT ~68 m</text>
+      <text x="60" y="205" fill="#f0b429" font-size="12" text-anchor="middle" font-weight="700" transform="rotate(-90 60 205)">SQUARE 62 m</text>
+      <text x="382" y="205" fill="#f0b429" font-size="12" text-anchor="middle" font-weight="700" transform="rotate(90 382 205)">SQUARE 63 m</text>
+      <text x="220" y="380" fill="#f0b429" font-size="12" text-anchor="middle" font-weight="700">STRAIGHT ~68 m</text>
+      <!-- wind -->
+      <line x1="26" y1="352" x2="150" y2="330" stroke="#7fb4ff" stroke-width="2.5" marker-end="url(#arw)"/>
+      <text x="26" y="344" fill="#7fb4ff" font-size="10.5" font-weight="700">E wind 15–20 km/h</text>
+      <text x="220" y="120" fill="#9fe8c0" font-size="10" text-anchor="middle" opacity=".85">30-yd circle (r = 27.43 m)</text>
+    </svg>
+    <div class="legend">
+      <div><i style="background:#65d19a"></i><strong>Ring / boundary rope:</strong> square 62 m (leg) &amp; 63 m (off) — Pollock ke pitch report se confirmed. SA ke standard grounds se 8–12 m chhota.</div>
+      <div><i style="background:#f0b429"></i><strong>Straight:</strong> ~68 m (ground guide). Wankhede-type 72–75 m nahi hai.</div>
+      <div><i style="background:#c9a227"></i><strong>30-yard circle:</strong> r = 27.43 m → area 2,363 m².</div>
+      <div><i style="background:#7fb4ff"></i><strong>Wind:</strong> East 15–20 km/h (gusts 25), pitch ke across/aadha straight. Ye report ka sabse important variable hai.</div>
+    </div>
+  </div>
+
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card">
+      <h3>Area calculation — kitna "ghaas" defend karna hai</h3>
+      <ul>
+        <li>Quarter-circle area (r = 62 m): <code>πr²/4 = 3,019 m²</code> · (r = 63 m): <code>3,117 m²</code> · straight (r = 68 m): <code>3,631 m²</code></li>
+        <li>Total ground area ≈ <code>13,700 m²</code> (third-party dataset: 13,672 m²). Typical South African ODI ground 16,500–19,000 m² — matlab <strong>~20–25% kam area</strong>.</li>
+        <li>Boundary ke aakhri 5 m ka "catch band": r=62 par <code>π(62²−57²)/4 = 467 m²</code>; r=68 par <code>514 m²</code>.</li>
+        <li>30-yd circle ka share: <code>2,363 / 13,068 = 18.1%</code> — yaani <strong>81.9% ground par fielders khuli jagah cover kar rahe hain</strong>. Isi liye chhote ground par "gap hitting" hi asli strategy hai, six nahi.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Chauka vs chakka — run economics</h3>
+      <ul>
+        <li>300 runs banane ke liye: <code>300 ÷ 4 = 75 boundaries</code> = <strong>har 4th ball par boundary</strong> (300 balls). Ye possible nahi.</li>
+        <li>Realistic mix: <strong>22 fours + 6 sixes + 110 singles/2s = 88 + 36 + 110 = 234</strong> + extras ~14 = <strong>248</strong>.</li>
+        <li>62–63 m square par six ki zaroorat kam: 4 runs bhi same value deta hai, risk 1/3rd. <em>Boundary percentage</em> target: 18–22% balls.</li>
+        <li>Venue ODI history: 4 matches mein 204 boundaries (164 fours, 40 sixes) = <strong>four:six = 4.1 : 1</strong>. Yaani is ground par chauka hi currency hai.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <h3>Physics: six ke liye kitni bat-speed chahiye</h3>
+    <p class="small">Range formula <code>R = v² · sin(2θ) / g</code>, drag/hawa ka correction factor 0.88 lagaya gaya (real ball flight drag ke saath ~12% range loss). θ = 35° launch angle.</p>
+    <div class="tblwrap" style="margin-top:12px">
+      <table>
+        <tr><th>Distance</th><th class="r">Kahan pe</th><th class="r">Needed exit speed</th><th class="r">vs 62 m</th></tr>
+        <tr><td><strong>58 m</strong></td><td class="r">Chhota ground (Sharjah type)</td><td class="r">94.4 km/h</td><td class="r ok">−3.3%</td></tr>
+        <tr><td><strong>62 m</strong></td><td class="r">Buffalo Park — leg side</td><td class="r"><strong>97.6 km/h</strong></td><td class="r">baseline</td></tr>
+        <tr><td><strong>63 m</strong></td><td class="r">Buffalo Park — off side</td><td class="r"><strong>98.4 km/h</strong></td><td class="r">+0.8%</td></tr>
+        <tr><td><strong>65 m</strong></td><td class="r">Newlands-ish</td><td class="r">100.0 km/h</td><td class="r warn">+2.5%</td></tr>
+        <tr><td><strong>68 m</strong></td><td class="r">Buffalo straight</td><td class="r"><strong>102.2 km/h</strong></td><td class="r warn">+4.7%</td></tr>
+        <tr><td><strong>72 m</strong></td><td class="r">Bada ground (MCG type)</td><td class="r">105.2 km/h</td><td class="r bad">+7.8%</td></tr>
+      </table>
+    </div>
+    <div class="note blue" style="margin-top:12px">
+      <strong>Hawa ka asar (sabse bada):</strong> 62 m six ke liye 97.6 km/h chahiye. East wind 15–20 km/h = 4.2–5.3 m/s.<br>
+      • <strong>Hawa ke against</strong> (straight, wind aapke saamne): 97.6 + 15 = <strong>~113 km/h</strong> chahiye (+15%).<br>
+      • <strong>Hawa ke saath</strong> (square, wind aapke peeche): sirf <strong>~82 km/h</strong> kaafi hai (−15%).<br>
+      • <strong>Mishit (75% connection):</strong> carry sirf <code>0.75² = 56%</code> rehti hai — 62 m ka shot 35 m par gir jaata hai (safe catch), 72 m par wahi shot 40 m par (abar). <strong>Chhote ground par mishit six banta hai, isliye Bangladesh ko risk lena chahiye — lekin hawa straight mein unke khilaf hai.</strong>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 2. PITCH + WEATHER ================= -->
+<section>
+  <div class="sec-head"><div class="sec-num">2</div><h2>Pitch &amp; weather — "math" ka input layer</h2></div>
+  <div class="grid g3">
+    <div class="kpi"><div class="l">Surface</div><div class="v gold" style="font-size:17px">Low bounce, dry</div><div class="n">Litton: "typical bouncy wicket nahi, ball niche aayegi; dry hoke turn milega"</div></div>
+    <div class="kpi"><div class="l">Weather</div><div class="v blue" style="font-size:17px">18–24°C · clear</div><div class="n">Rain chance ~0% · humidity ~60% · day match, <strong>dew nahi</strong></div></div>
+    <div class="kpi"><div class="l">Wind</div><div class="v green" style="font-size:17px">E 15–20 km/h</div><div class="n">Gusts 25 · Pollock: "blustery, clearing the shorter side par asar padega"</div></div>
+  </div>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card">
+      <h3>Venue numbers (ODI history)</h3>
+      <div class="tblwrap"><table>
+        <tr><th>Metric</th><th class="r">Value</th><th class="r">Matlab</th></tr>
+        <tr><td>ODIs hosted</td><td class="r">24–25</td><td class="r">small sample</td></tr>
+        <tr><td>Bat-first wins</td><td class="r">10–12</td><td class="r warn">~50–55%</td></tr>
+        <tr><td>Chasing wins</td><td class="r">12–13</td><td class="r">~50%</td></tr>
+        <tr><td>Avg 1st inn (last 5)</td><td class="r">255</td><td class="r">par baseline</td></tr>
+        <tr><td>Avg 2nd inn (last 5)</td><td class="r">206</td><td class="r bad">−49 runs collapse</td></tr>
+        <tr><td>Highest score</td><td class="r">369/6 (SA vs BAN, 2017)</td><td class="r">same fixture!</td></tr>
+        <tr><td>Highest chase</td><td class="r">257/5</td><td class="r">300+ chase kabhi nahi</td></tr>
+        <tr><td>Last ODI here</td><td class="r">Mar 2023: WI 335/8, SA 287</td><td class="r">high-scoring</td></tr>
+      </table></div>
+      <p class="small" style="margin-top:10px">⚠️ Sample chhota hai (24 games, kai 1990s–2000s ke), isliye historical average ko blindly mat lo — model mein sirf 20% weight diya hai.</p>
+    </div>
+    <div class="card">
+      <h3>Pitch ka behavioural math</h3>
+      <ul>
+        <li><strong>Low bounce:</strong> ball ki vertical variation kam, horizontal zyada. Result: cuts/pulls short-arm se, aur <em>slower balls</em> game-changer.</li>
+        <li><strong>Drying surface:</strong> 50 overs mein ~2–3°C surface temp badhta hai, moisture kam hota hai → spin grip overs 25+ se badhti hai. Yaani <strong>2nd innings mein batting mushkil</strong> (ye bat-first decision ko justify karta hai).</li>
+        <li><strong>No dew (day match):</strong> chase karne wali team ko wet-ball/grip advantage nahi milega — dew ke hoti to 2nd innings ~8–10 runs bonus. Yahan <strong>0</strong>.</li>
+        <li><strong>Two-paced reputation:</strong> Buffalo Park ka purana record "slow, low, two-paced" — timing errors = leading edges. Model mein ye <strong>−8 runs</strong> par innings ka factor hai.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 3. FORM ================= -->
+<section>
+  <div class="sec-head"><div class="sec-num">3</div><h2>Form check — kaun kis halat mein hai</h2></div>
+  <div class="grid g2">
+    <div class="card">
+      <h3 style="color:#8ee6a2">South Africa — momentum high</h3>
+      <ul>
+        <li><strong>ODI series vs Australia: 2-1 win (Sept 2026)</strong> — 1st ODI 67 runs se, Maharaj Player of the Series (6 wkts).</li>
+        <li><strong>Corbin Bosch:</strong> series ke 3 ODIs mein 6 wkts; 3rd ODI mein 4/60. Team ka leading wicket-taker (16 ODIs, 19 wkts @ 44.3 — average mehnga hai, strike-rate theek).</li>
+        <li><strong>Quinton de Kock vs BAN:</strong> 10 innings, <strong>602 runs @ 66.88, SR 108, 2 hundreds</strong> — ye matchup uska favourite hai (2023 WC: 174 off 140).</li>
+        <li><strong>Test series 2-0</strong> (2nd Test innings &amp; 219 runs se) — confidence full, lekin XI badli hui hai.</li>
+        <li><strong>Warning:</strong> Rabada, Markram, Jansen, Rickelton rested; Coetzee + Maphaka injured. Nortje squad mein hai par <strong>XI mein nahi</strong> (aakhri ODI Sep 2023). Ngidi hamstring se laut raha hai → <strong>new-ball workload risk</strong>.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 style="color:#ff9a9d">Bangladesh — form neeche, par ek haath garam</h3>
+      <ul>
+        <li><strong>UAE Tri-series 2026:</strong> ZIM se 99 runs se haar (172 all out, 33.4 ov), AFG se 7 wkts se haar (160 all out, 41.2 ov). Final mein pahunche hi nahi. <strong>3/3 haare, 0 points.</strong></li>
+        <li>Scoring rate: <code>172/33.4 = 5.14</code> aur <code>160/41.2 = 3.87</code> → average <strong>~4.5 RPO</strong>. Top-order collapse pattern: 24/3, 28/4.</li>
+        <li>Stand-in captain Hridoy ka quote: <em>"our batting unit has been consistently poor abroad"</em> — mindset issue khud maan rahe hain.</li>
+        <li><strong>Positive:</strong> Litton Das form mein — Wanderers Test mein <strong>120 off 179</strong> (8th Test hundred). Hridoy ne wahi Test mein <strong>137</strong> maare.</li>
+        <li><strong>Positive:</strong> 2022 mein Bangladesh ne SA ko unhi ke ghar <strong>2-1</strong> haraya tha (314/7 defend kiya tha). Ye template yaad rakhna.</li>
+        <li><strong>Concern:</strong> Hasan Mahmud (elbow) out; pace attack Taskin–Shoriful–Mustafizur par poora load.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 4. XI ================= -->
+<section>
+  <div class="sec-head"><div class="sec-num">4</div><h2>Confirmed XIs — role by role</h2></div>
+  <div class="grid g2">
+    <div class="card">
+      <h3>South Africa (bowling first)</h3>
+      <ul class="xi">
+        <li><b>1</b> Quinton de Kock <span class="role">LHB · wk</span></li>
+        <li><b>2</b> Lhuan-dre Pretorius <span class="role">LHB · powerplay hitter</span></li>
+        <li><b>3</b> Tony de Zorzi <span class="role">LHB/Test form</span></li>
+        <li><b>4</b> Tristan Stubbs <span class="role">RHB · anchor+gear</span></li>
+        <li><b>5</b> Dewald Brevis <span class="role">RHB · spin hitter</span></li>
+        <li><b>6</b> Sinethemba Qeshile <span class="role">RHB · finisher</span></li>
+        <li><b>7</b> Corbin Bosch <span class="role">RHB · seam AR</span></li>
+        <li><b>8</b> Duan Jansen <span class="role">LHB · LH seam</span></li>
+        <li><b>9</b> Keshav Maharaj (c) <span class="role">SLA spin</span></li>
+        <li><b>10</b> Lungi Ngidi <span class="role">RF · new ball</span></li>
+        <li><b>11</b> Bjorn Fortuin <span class="role">SLA spin</span></li>
+      </ul>
+      <p class="hint">Bowling split: 3 seam (Ngidi, Bosch, Duan Jansen) + <strong>2 left-arm spinners (Maharaj, Fortuin) + Brevis leg-spin</strong> = 20–25 overs spin possible. Ye aaj ka plan hai.</p>
+    </div>
+    <div class="card">
+      <h3>Bangladesh (batting first)</h3>
+      <ul class="xi">
+        <li><b>1</b> Tanzid Hasan <span class="role">LHB · PP enforcer</span></li>
+        <li><b>2</b> Parvez Hossain Emon <span class="role">LHB · anchor-ish</span></li>
+        <li><b>3</b> Litton Das (c) <span class="role">RHB · wk, in form</span></li>
+        <li><b>4</b> Najmul Hossain Shanto <span class="role">LHB · No.3/4</span></li>
+        <li><b>5</b> Towhid Hridoy <span class="role">RHB · VC, form</span></li>
+        <li><b>6</b> Yasir Ali <span class="role">RHB · recall</span></li>
+        <li><b>7</b> Mehidy Hasan Miraz <span class="role">RHB · off-spin AR</span></li>
+        <li><b>8</b> Tanvir Islam <span class="role">LHB · SLA spin</span></li>
+        <li><b>9</b> Shoriful Islam <span class="role">LHB · LF seam</span></li>
+        <li><b>10</b> Taskin Ahmed <span class="role">RF · new ball</span></li>
+        <li><b>11</b> Mustafizur Rahman <span class="role">LHB · cutter king</span></li>
+      </ul>
+      <p class="hint">Top-4 mein <strong>3 left-handers</strong> (Tanzid, Emon, Shanto), poore XI mein 4 (Tanvir bhi). SA ke do left-arm spinners unke liye ball <strong>bahar</strong> ghumaenge = edge/slip risk. Ye Bangladesh ka structural problem hai.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 5. PAR MODEL ================= -->
+<section>
+  <div class="sec-head"><div class="sec-num">5</div><h2>Par score model — number kaise nikla</h2></div>
+  <div class="card">
+    <p>Base = 265 (modern ODI, chhota SA ground; 2017 mein yahan 369 bana, 2023 mein 335 — par wo dono strong batting days the).</p>
+    <div class="tblwrap" style="margin-top:12px">
+      <table>
+        <tr><th>Factor</th><th class="r">Runs impact</th><th>Logic</th></tr>
+        <tr><td>Base (recent venue/format)</td><td class="r">265</td><td>Avg 1st inn 255 + modern scoring drift</td></tr>
+        <tr><td>Square boundary 62–63 m</td><td class="r ok">+12</td><td>4 boundary-worthy shots per over short side par</td></tr>
+        <tr><td>Low bounce / two-paced</td><td class="r bad">−10</td><td>Timing errors, leading edges, cut shots ka faayda nahi</td></tr>
+        <tr><td>Wind 15–20 km/h (6-hitting)</td><td class="r bad">−6</td><td>Straight 113 km/h chahiye, mishit = catch</td></tr>
+        <tr><td>Drying pitch → spin overs 25+</td><td class="r bad">−5</td><td>Middle-overs scoring rate 5.0 tak girta hai</td></tr>
+        <tr><td>No dew (day match) → 2nd inn harder</td><td class="r ok">+7</td><td>Bat-first team ko "scoreboard +0 bonus" milta hai</td></tr>
+        <tr><td>BAN attack quality (Taskin/Mustafizur/Shoriful + 3 spinners)</td><td class="r bad">−3</td><td>Death overs mein cutter/yorker mix solid hai</td></tr>
+        <tr><td><strong>Model par</strong></td><td class="r"><strong>260</strong></td><td>Confidence band: <strong>270–290</strong> (batting day) / <strong>235–250</strong> (collapse day)</td></tr>
+      </table>
+    </div>
+    <div class="note" style="margin-top:12px"><strong>Rule of thumb:</strong> is ground par <strong>250 defendable hai</strong> (SA ne 2023 mein 335 chase nahi kiya, 287 par all out ho gayi), aur <strong>275+ almost out of reach</strong> agar 2nd innings mein spin grip pakad le.</div>
+  </div>
+</section>
+
+<!-- ================= 6. PHASE MATH ================= -->
+<section>
+  <div class="sec-head"><div class="sec-num">6</div><h2>Phase-wise run math — teen scenario</h2></div>
+  <div class="grid g3">
+    <div class="card">
+      <h3 style="color:#ff9a9d">Collapse (45% chance)</h3>
+      <div class="bars">
+        <div class="bar-row"><span>1–10 ov</span><div class="track"><div class="fill red" style="width:38%"></div></div><span class="val">42</span></div>
+        <div class="bar-row"><span>11–20</span><div class="track"><div class="fill red" style="width:30%"></div></div><span class="val">38</span></div>
+        <div class="bar-row"><span>21–30</span><div class="track"><div class="fill red" style="width:34%"></div></div><span class="val">46</span></div>
+        <div class="bar-row"><span>31–40</span><div class="track"><div class="fill red" style="width:40%"></div></div><span class="val">58</span></div>
+        <div class="bar-row"><span>41–50</span><div class="track"><div class="fill red" style="width:46%"></div></div><span class="val">64</span></div>
+      </div>
+      <p class="small" style="margin-top:10px">Total <strong>248/9</strong> · RR 4.96 · powerplay mein 2 wickets gire</p>
+    </div>
+    <div class="card">
+      <h3 style="color:var(--gold)">Base case (40% chance)</h3>
+      <div class="bars">
+        <div class="bar-row"><span>1–10 ov</span><div class="track"><div class="fill gold" style="width:48%"></div></div><span class="val">52</span></div>
+        <div class="bar-row"><span>11–20</span><div class="track"><div class="fill gold" style="width:40%"></div></div><span class="val">48</span></div>
+        <div class="bar-row"><span>21–30</span><div class="track"><div class="fill gold" style="width:42%"></div></div><span class="val">52</span></div>
+        <div class="bar-row"><span>31–40</span><div class="track"><div class="fill gold" style="width:44%"></div></div><span class="val">55</span></div>
+        <div class="bar-row"><span>41–50</span><div class="track"><div class="fill gold" style="width:48%"></div></div><span class="val">58</span></div>
+      </div>
+      <p class="small" style="margin-top:10px">Total <strong>265/7</strong> · RR 5.30 — 5 wickets se pehle rok liya jaaye to 280+ bhi</p>
+    </div>
+    <div class="card">
+      <h3 style="color:#8ee6a2">Big day (15% chance)</h3>
+      <div class="bars">
+        <div class="bar-row"><span>1–10 ov</span><div class="track"><div class="fill green" style="width:62%"></div></div><span class="val">68</span></div>
+        <div class="bar-row"><span>11–20</span><div class="track"><div class="fill green" style="width:50%"></div></div><span class="val">60</span></div>
+        <div class="bar-row"><span>21–30</span><div class="track"><div class="fill green" style="width:52%"></div></div><span class="val">63</span></div>
+        <div class="bar-row"><span>31–40</span><div class="track"><div class="fill green" style="width:56%"></div></div><span class="val">70</span></div>
+        <div class="bar-row"><span>41–50</span><div class="track"><div class="fill green" style="width:62%"></div></div><span class="val">82</span></div>
+      </div>
+      <p class="small" style="margin-top:10px">Total <strong>343/5</strong> — 2017 ka 369 pattern. Iske liye Tanzid + Litton dono ko 30+ overs khelna padega.</p>
+    </div>
+  </div>
+  <div class="note green" style="margin-top:14px">
+    <strong>Expected value calculation:</strong> <code>0.45 × 248 + 0.40 × 265 + 0.15 × 343 = 111.6 + 106.0 + 51.5 = 269.1</code>. Raw model <strong>269</strong> nikla, lekin Bangladesh ka pattern hai ki aakhri 5 wickets 40–50 runs mein gir jaate hain (UAE mein 172 all out, 160 all out) — isliye <strong>4 runs ka conservative haircut</strong> de kar final projection <strong>265</strong> rakha hai. Band: 248–290.
+  </div>
+</section>
+
+<!-- ================= 8. CHASE MATH ================= -->
+<section>
+  <div class="sec-head"><div class="sec-num">8</div><h2>Second innings — SA ka chase math</h2></div>
+  <div class="card">
+    <p>Assume target <strong>265</strong> (projected). Required rate = <code>265/50 = 5.30</code>. Ye comfortable hai, par pitch sookhi + no dew + scoreboard pressure = actual difficulty ~6.0 RPO jaisi lagti hai (psychological + spin grip).</p>
+    <div class="tblwrap" style="margin-top:12px">
+      <table>
+        <tr><th>Stage</th><th class="r">Score</th><th class="r">Baaki</th><th class="r">Required RR</th><th>Comment</th></tr>
+        <tr><td>At start</td><td class="r">0/0</td><td class="r">265 off 300</td><td class="r">5.30</td><td>Baseline</td></tr>
+        <tr><td>10 ov</td><td class="r">52/1</td><td class="r">213 off 240</td><td class="r">5.33</td><td class="ok">On track</td></tr>
+        <tr><td>10 ov (slow start)</td><td class="r">38/2</td><td class="r">227 off 240</td><td class="r">5.68</td><td class="warn">pressure</td></tr>
+        <tr><td>20 ov</td><td class="r">103/2</td><td class="r">162 off 180</td><td class="r">5.40</td><td class="ok">Stubbs/Brevis set</td></tr>
+        <tr><td>30 ov</td><td class="r">155/3</td><td class="r">110 off 120</td><td class="r">5.50</td><td class="ok">gear change</td></tr>
+        <tr><td>40 ov</td><td class="r">218/4</td><td class="r">47 off 60</td><td class="r">4.70</td><td class="ok">easy</td></tr>
+        <tr><td>40 ov (collapse)</td><td class="r">185/6</td><td class="r">80 off 60</td><td class="r bad">8.00</td><td class="bad">Mustafizur zone</td></tr>
+      </table>
+    </div>
+    <div class="grid g2" style="margin-top:14px">
+      <div class="note blue"><strong>SA ka chase template:</strong> de Kock ko powerplay mein 30+ chahiye (uska vs BAN record 66.88 avg). Pretorius/Stubbs mil kar 20–35 overs mein spin ko neutralize karenge. Brevis overs 30–45 ke liye reserved — wahi Miraz/Tanvir par six maarega (62 m square par 97 km/h kaafi). <strong>Prediction: ~46 overs mein target chase.</strong></div>
+      <div class="note red"><strong>Bangladesh ka win-script:</strong> 2 wickets powerplay mein (Tanzid ka catch deep mein, Emon ka lbw), phir Tanvir/Miraz se de Kock–Stubbs ke beech 12–25 overs mein 3 wickets @ 4.2 RPO. Fir 200/6 par SA ko rokna. Iske liye unhe <strong>250+ nahi, 235–245 bhi kaafi hai</strong> agar 3 spinners 28+ overs daalein.</div>
+    </div>
+    <p class="small" style="margin-top:12px">DLS note: rain chance ~0%, isliye DLS scenario practically nahi hai. Agar aaya, to chasing team ko 20-over par ~+15–20 runs extra chahiye hota hai (wickets factor) — Bangladesh ke liye ye accha nahi.</p>
+  </div>
+</section>
+
+<!-- ================= 9. MATCHUPS ================= -->
+<section>
+  <div class="sec-head"><div class="sec-num">9</div><h2>Player vs player — key matchups</h2></div>
+  <div class="tblwrap">
+    <table>
+      <tr><th>Matchup</th><th>Kya hoga</th><th class="r">Edge</th></tr>
+      <tr><td><strong>Ngidi/Bosch vs Tanzid Hasan (LHB)</strong></td><td>Bosch ka natural in-angle + low bounce → lbw/slip. Tanzid ka PP SR high par 3rd/4th stump line par control nahi.</td><td class="r ok">SA</td></tr>
+      <tr><td><strong>Shoriful (LF) vs de Kock (LHB)</strong></td><td>Left-arm angle se de Kock ko andar laana; par de Kock is matchup ka master hai (BAN ke against 66.88 avg).</td><td class="r warn">Neutral</td></tr>
+      <tr><td><strong>Taskin vs Pretorius/de Zorzi</strong></td><td>Taskin ka hard length 140+ par low bounce par skid karega. Naya batsman ke liye dangerous — pehle 3 overs mein SA 1 wicket de sakti hai.</td><td class="r ok">BAN</td></tr>
+      <tr><td><strong>Mustafizur (cutters) vs Brevis/Qeshile</strong></td><td>Ye Bangladesh ka sabse bada weapon hai. Brevis hard hands, cutter par top-edge. Death overs mein Mustafizur 2 wickets le sakta hai.</td><td class="r ok">BAN</td></tr>
+      <tr><td><strong>Miraz (off-spin) vs de Kock (LHB)</strong></td><td>Off-spin LHB ke andar aata hai = LBW candidate. Miraz ko PP ke baad turant laana chahiye, 8–10 overs ek spell.</td><td class="r ok">BAN</td></tr>
+      <tr><td><strong>Maharaj + Fortuin (SLA) vs BAN ke top-4 ke 3 lefties</strong></td><td>Dono ball bahar ghumaenge = edge/slip, cover par field. BAN ke lefties ko "against the turn" khelna padega. Ye <strong>SA ka biggest structural edge</strong> hai.</td><td class="r ok">SA</td></tr>
+      <tr><td><strong>Maharaj vs Hridoy/Shanto</strong></td><td>Dono spin ke acche player hain par footwork aggressive — stumping/leg-side trap ka risk. Hridoy form mein (137 in Test).</td><td class="r warn">Neutral</td></tr>
+      <tr><td><strong>Duan Jansen (LH, tall) vs Litton</strong></td><td>Litton back-foot player; Jansen ka extra bounce + low pitch = awkward. Litton ko sweep/ cut se counter karna padega.</td><td class="r ok">SA</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ================= 10. PLAYER PROJECTIONS ================= -->
+<section>
+  <div class="sec-head"><div class="sec-num">10</div><h2>Player-wise projection (model output)</h2></div>
+  <div class="grid g2">
+    <div class="card">
+      <h3>Bangladesh batting — expected runs</h3>
+      <div class="tblwrap"><table>
+        <tr><th>Player</th><th class="r">Range</th><th class="r">Most likely</th></tr>
+                <tr><td>Tanzid Hasan</td><td class="r">18–48</td><td class="r">33</td></tr>
+        <tr><td>Parvez Hossain Emon</td><td class="r">16–40</td><td class="r">28</td></tr>
+        <tr><td>Litton Das (c)</td><td class="r">30–68</td><td class="r">46</td></tr>
+        <tr><td>Najmul Hossain Shanto</td><td class="r">22–50</td><td class="r">35</td></tr>
+        <tr><td><strong>Towhid Hridoy</strong></td><td class="r">26–72</td><td class="r"><strong>47</strong></td></tr>
+        <tr><td>Yasir Ali</td><td class="r">12–33</td><td class="r">23</td></tr>
+        <tr><td>Mehidy Hasan Miraz</td><td class="r">14–35</td><td class="r">25</td></tr>
+        <tr><td>Tail (Tanvir/Shoriful/Taskin/Mustafizur)</td><td class="r">10–28</td><td class="r">18</td></tr>
+        <tr><td>Extras</td><td class="r">8–16</td><td class="r">12</td></tr>
+<tr><td><strong>Total</strong></td><td class="r"><strong>235–290</strong></td><td class="r"><strong>265</strong></td></tr>
+      </table></div>
+    </div>
+    <div class="card">
+      <h3>Key bowling projections</h3>
+      <div class="tblwrap"><table>
+        <tr><th>Bowler</th><th class="r">Overs</th><th class="r">Wkts</th><th class="r">Econ</th></tr>
+        <tr><td>Ngidi</td><td class="r">9–10</td><td class="r">1–2</td><td class="r">5.6</td></tr>
+        <tr><td>Corbin Bosch</td><td class="r">8–10</td><td class="r">1–2</td><td class="r">5.9</td></tr>
+        <tr><td>Duan Jansen</td><td class="r">7–9</td><td class="r">1</td><td class="r">6.0</td></tr>
+        <tr><td><strong>Maharaj</strong></td><td class="r">10</td><td class="r"><strong>2–3</strong></td><td class="r">4.6</td></tr>
+        <tr><td><strong>Fortuin</strong></td><td class="r">9–10</td><td class="r"><strong>1–2</strong></td><td class="r">4.9</td></tr>
+        <tr><td>Brevis (leg-spin)</td><td class="r">3–5</td><td class="r">0–1</td><td class="r">6.2</td></tr>
+        <tr><td colspan="4" class="small">SA total: 235–275 runs, 6–9 wickets. Best bowler pick: <strong>Maharaj</strong> (left-arm, BAN ke top-order lefties ke against).</td></tr>
+      </table></div>
+    </div>
+  </div>
+  <div class="note" style="margin-top:12px">
+    <strong>Top run-scorer picks:</strong> SA — Quinton de Kock (35–55, matchup record 66.88 avg) &gt; Stubbs (30–45). BAN — Hridoy/Litton (40+).<br>
+    <strong>Top wicket picks:</strong> Maharaj 2–3, Mustafizur 2 (SA ke death batsmen ke against), Taskin 1–2, Ngidi 1–2.
+  </div>
+</section>
+
+<!-- ================= 11. WIN PROB ================= -->
+<section>
+  <div class="sec-head"><div class="sec-num">11</div><h2>Win probability — weighted model</h2></div>
+  <div class="card">
+    <div class="grid g2">
+      <div>
+        <h3>Scoring model (base rates)</h3>
+        <table>
+          <tr><th>Factor</th><th class="r">SA</th><th class="r">BAN</th><th class="r">Wt</th></tr>
+          <tr><td>Bat-first advantage at venue (no dew)</td><td class="r">—</td><td class="r">+6</td><td class="r">10%</td></tr>
+          <tr><td>Recent form (SA 2-1 vs AUS · BAN 0-3)</td><td class="r">+7</td><td class="r">—</td><td class="r">20%</td></tr>
+          <tr><td>Squad strength / XI experience</td><td class="r">+5</td><td class="r">—</td><td class="r">15%</td></tr>
+          <tr><td>Spin match-up (2 SLA vs BAN ke 3 top-order lefties)</td><td class="r">+8</td><td class="r">—</td><td class="r">15%</td></tr>
+          <tr><td>Batting ability in SA conditions</td><td class="r">+6</td><td class="r">—</td><td class="r">15%</td></tr>
+          <tr><td>Death bowling (Mustafizur/Taskin edge)</td><td class="r">—</td><td class="r">+5</td><td class="r">10%</td></tr>
+          <tr><td>Head-to-head 19–6 (history)</td><td class="r">+4</td><td class="r">—</td><td class="r">10%</td></tr>
+          <tr><td>2022 series win memory / captaincy edge</td><td class="r">—</td><td class="r">+3</td><td class="r">5%</td></tr>
+          <tr><td><strong>Weighted total</strong></td><td class="r"><strong>+4.65</strong></td><td class="r"><strong>+1.25</strong></td><td class="r">100%</td></tr>
+        </table>
+      </div>
+      <div>
+        <h3>Scenario tree (result side)</h3>
+        <table>
+          <tr><th>BAN total</th><th class="r">Prob</th><th class="r">SA win %</th><th class="r">Contrib</th></tr>
+          <tr><td>&lt; 230</td><td class="r">28%</td><td class="r">88%</td><td class="r">24.6</td></tr>
+          <tr><td>230–249</td><td class="r">22%</td><td class="r">78%</td><td class="r">17.2</td></tr>
+          <tr><td>250–269</td><td class="r">25%</td><td class="r">66%</td><td class="r">16.5</td></tr>
+          <tr><td>270–289</td><td class="r">16%</td><td class="r">52%</td><td class="r">8.3</td></tr>
+          <tr><td>290+</td><td class="r">9%</td><td class="r">38%</td><td class="r">3.4</td></tr>
+          <tr><td colspan="2"><strong>Total</strong></td><td class="r"><strong>70.0%</strong></td><td class="r"><strong>70%</strong></td></tr>
+        </table>
+        <p class="small" style="margin-top:10px">Dono methods (weighted factor model aur score-scenario tree) ~69–70% par converge karte hain — isliye model number stable hai.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 12. VERDICT ================= -->
+<section>
+  <div class="sec-head"><div class="sec-num">12</div><h2>Final verdict</h2></div>
+  <div class="verdict">
+    <div class="prob">
+      <div><div class="small" style="letter-spacing:1.5px;font-weight:700">SOUTH AFRICA</div><div class="big" style="color:var(--sa)">70%</div><div class="small">Projected: chase in 46.2 overs</div></div>
+      <div><div class="small" style="letter-spacing:1.5px;font-weight:700">BANGLADESH</div><div class="big" style="color:var(--ban)">28%</div><div class="small">Needs 265+ and 3 powerplay-era wickets</div></div>
+    </div>
+    <div style="margin-top:20px">
+      <h3 style="color:#fff">Math ka hal — 6 bullet points</h3>
+      <ul>
+        <li><strong>Par = 260–270.</strong> Chhota ground (+12) ko low bounce (−10), tez hawa (−6) aur spin grip (−5) ne kaat diya. 320 ka koi chance nahi.</li>
+        <li><strong>Boundary business:</strong> square 62/63 m par six ke liye 97–98 km/h exit speed chahiye. Hawa ke against straight six ke liye 113 km/h. Isliye square-of-the-wicket hi asli scoring zone hai.</li>
+        <li><strong>Bangladesh ka core problem:</strong> 5.5 RPO chahiye, inka recent rate 4.5. Gap = 1 RPO = 50 overs mein <strong>50 runs short</strong>. Exact yahi 50-run gap model ka 70% hai.</li>
+        <li><strong>SA ka plan:</strong> 20–25 overs SLA spin (Maharaj + Fortuin) BAN ke top-order left-handers ke against, Bosch/Ngidi se new ball, Brevis se 4 overs leg-spin. Ye Plan A hai, aur wicket iske liye perfect hai.</li>
+        <li><strong>Bangladesh ka ek rasta:</strong> 245–255 banao, phir Tanvir + Miraz + Mustafizur se 28+ overs daalo aur SA ko 20–35 overs ke beech 4 wickets do. Chase 6.2 RPO par aa jaayega.</li>
+        <li><strong>Agar Bangladesh 280+ kare</strong> (18% chance) to SA ka chase 55/45 ho jaata hai — kyunki 2023 mein yahan 335 ka chase nahi hua, 257 highest successful chase hai.</li>
+      </ul>
+      <div class="note" style="margin-top:14px"><strong>Sabse zyada watch karne wali cheez:</strong> overs 12–25 mein Maharaj/Fortuin vs Litton-Shanto. Wahan agar BAN ka run-rate 4.2 se neeche gaya, match wahin khatam — chahe scoreboard 250+ pahunche, SA ka chase easy ho jaayega.</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p><strong>Sources:</strong> toss &amp; XIs — VAVEL / Sports Now live coverage (1 Dec 2026) · boundary sizes (62 &amp; 63 m, wind) — Shaun Pollock pitch report · straight boundary ~68 m &amp; area — cricketground.info ground database · venue ODI records — Advance Cricket / Sportskeeda / NDTV Sports scorecards · SA vs AUS ODI series 2026 — Wikipedia / news reports · Bangladesh UAE Tri-series 2026 — Cricbuzz / ESPNcricinfo · Litton 120 &amp; Hridoy 137 — ICC / Prothom Alo · weather — East London 1 Dec forecast (18–24°C, E 15–20 km/h).</p>
+  <p style="margin-top:10px"><strong>Disclaimer:</strong> Ye ek analytical/preview report hai — prediction model (par score, win probability, player ranges) probabilistic estimate hai, guarantee nahi. Cricket mein toss, ek catch, ek DRS call poora model badal sakta hai. Betting/financial decision ke liye isko alone use na karein.</p>
+  <p style="margin-top:10px">Report generated: 1 Dec 2026 · Ratan Patel</p>
+</footer>
+
+</div>
+</body>
+</html>
