@@ -17,6 +17,7 @@ This repo hosts the source for my personal cybersecurity portfolio. The site doc
 | Advanced Web & API Pentesting | [advanced-web-api-pentesting.html](https://ratan-patel.github.io/advanced-web-api-pentesting.html) | Course track |
 | Red Team Adversary Simulation | [red-team-adversary-simulation.html](https://ratan-patel.github.io/red-team-adversary-simulation.html) | Course track |
 | AI Security & LLM Red Teaming | [ai-security-llm-red-teaming.html](https://ratan-patel.github.io/ai-security-llm-red-teaming.html) | Course track |
+| **CV (PDF)** | [cv.html](https://ratan-patel.github.io/cv.html) · [ratan_patel_cv.pdf](https://ratan-patel.github.io/ratan_patel_cv.pdf) | 1-page CV — preview + PDF/PNG (300 DPI) download; source in `cv-source/build_cv.py` |
 | Portfolio | [ratan_patel_portfolio.html](https://ratan-patel.github.io/ratan_patel_portfolio.html) | Full portfolio |
 | Resume | [ratan_patel_resume.html](https://ratan-patel.github.io/ratan_patel_resume.html) | Print-friendly CV |
 | Monetization launch kit | [ratan-monetization-launch-kit.html](https://ratan-patel.github.io/ratan-monetization-launch-kit.html) | Services, courses, AI plans |

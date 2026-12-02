@@ -40,6 +40,7 @@ RatanSec OS is a self-engineered, AI-driven penetration testing environment by R
 - [Home / Portfolio](https://ratan-patel.github.io/): Main landing page with full background, skills, experience, education, gallery, contact.
 - [Red-Team Lab Simulator](https://ratan-patel.github.io/lab.html): Interactive browser-based hacking environment with missions, tools, and a live terminal.
 - [RatanSec OS](https://ratan-patel.github.io/ratansec-os.html): AI-driven penetration testing environment — Kali toolchain + AI copilot, dashboard, CLI/API, approvals, scope guardrails, free VM images (qcow2/raw ISO downloads).
+- [CV (PDF, 1 page)](https://ratan-patel.github.io/ratan_patel_cv.pdf): Current CV — CEH v12 · AI Red Team Lead & Ethical Hacking Trainer · Dark Web Analyst & Researcher (22 dark-web/OSINT tools). Preview + PNG download: https://ratan-patel.github.io/cv.html
 - [Resume](https://ratan-patel.github.io/ratan_patel_resume.html): Print-friendly CV version.
 
 ## Connect
