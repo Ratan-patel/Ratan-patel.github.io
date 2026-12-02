@@ -33,8 +33,9 @@ from reportlab.platypus import Flowable, HRFlowable, Paragraph, Spacer, Table, T
 from reportlab.platypus import BaseDocTemplate, Frame, PageTemplate
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT_PDF = os.path.join(ROOT, "ratan_patel_cv.pdf")
-OUT_PNG = os.path.join(ROOT, "ratan_patel_cv.png")
+_BASE = KNOBS.get("OUT") or ("ratan_patel_cv" if KNOBS.get("THEME", "dark") == "dark" else "ratan_patel_cv_print")
+OUT_PDF = os.path.join(ROOT, _BASE + ".pdf")
+OUT_PNG = os.path.join(ROOT, _BASE + ".png")
 PHOTO = os.path.join(ROOT, "assets", "ratan_enhanced_photo.png")
 
 # ----------------------------------------------------------------------------- fonts (DejaVu)
@@ -47,25 +48,42 @@ pdfmetrics.registerFontFamily("DJ", normal="DJ", bold="DJ-B", italic="DJ", boldI
 FONT, FONT_B = "DJ", "DJ-B"
 
 # ----------------------------------------------------------------------------- palette (green theme)
-GREEN = colors.HexColor("#166534")        # headings
-NAME_INK = colors.HexColor("#0B1220")     # name / job titles (near-black navy)
-NAVY = colors.HexColor("#0F172A")         # dark-web band background
-NAVY_LINK = colors.HexColor("#1E3A8A")     # links, dark-web title line
-MINT = colors.HexColor("#86EFAC")          # labels on the dark band
-BAND_TEXT = colors.HexColor("#E2E8F0")    # text on the dark band
-ACCENT = colors.HexColor("#16A34A")        # dashes, bullets, icons
-GREEN_MID = colors.HexColor("#15803D")    # company names / org lines
-GREEN_PILL_BG = colors.HexColor("#DCFCE7")
-GREEN_BOX_BG = colors.HexColor("#F0FDF4")
-GREEN_BOX_BORDER = colors.HexColor("#86EFAC")
-PANEL_BG = colors.HexColor("#F4F5F7")
-PANEL_BORDER = colors.HexColor("#CDD3D9")
-INK = colors.HexColor("#0F172A")
-BODY = colors.HexColor("#1F2937")
-MUTED = colors.HexColor("#64748B")
-LINE = colors.HexColor("#D5DAE0")
-CHIP_BORDER = colors.HexColor("#94A3B8")
-PHOTO_BORDER = colors.HexColor("#2F855A")
+THEME = KNOBS.get("THEME", "dark")
+
+PALETTES = {
+    # deep-navy "light dark" page, mint/green accents (matches ratan-patel.github.io dark site)
+    "dark": dict(
+        PAGE_BG=("#0B1324", "#152238"), GREEN="#4ADE80", GREEN_MID="#86EFAC", ACCENT="#86EFAC",
+        NAME_INK="#F8FAFC", KW="#4ADE80", NAVY="#0A1120", BAND_HEAD="#FFFFFF", MINT="#86EFAC",
+        BAND_TEXT="#CBD5E1", BAND_BORDER="#22C55E", NAVY_LINK="#7DD3FC", INK="#F1F5F9", BODY="#CBD5E1",
+        MUTED="#94A3B8", LINE="#2B3B57", CONTACT="#B6C2D6", PANEL_BG="#142036", PANEL_BORDER="#2B3B57",
+        WHITE_BOX="#1B2942", CHIP_BG="#1B2942", CHIP_BORDER="#475569", DW_CHIP_TEXT="#BBF7D0",
+        DW_CHIP_BG="#14532D", DW_CHIP_BORDER="#22C55E", GREEN_PILL_BG="#14532D", GREEN_BOX_BG="#14532D",
+        GREEN_BOX_BORDER="#22C55E", BADGE_BG="#22C55E", BADGE_TEXT="#052E16", PHOTO_BORDER="#22C55E",
+    ),
+    # white print-friendly version of the same design
+    "light": dict(
+        PAGE_BG=None, GREEN="#166534", GREEN_MID="#15803D", ACCENT="#16A34A",
+        NAME_INK="#0B1220", KW="#15803D", NAVY="#0F172A", BAND_HEAD="#FFFFFF", MINT="#86EFAC",
+        BAND_TEXT="#E2E8F0", BAND_BORDER=None, NAVY_LINK="#1E3A8A", INK="#0F172A", BODY="#1F2937",
+        MUTED="#64748B", LINE="#D5DAE0", CONTACT="#374151", PANEL_BG="#F4F5F7", PANEL_BORDER="#CDD3D9",
+        WHITE_BOX="#FFFFFF", CHIP_BG="#FFFFFF", CHIP_BORDER="#94A3B8", DW_CHIP_TEXT="#166534",
+        DW_CHIP_BG="#DCFCE7", DW_CHIP_BORDER="#16A34A", GREEN_PILL_BG="#DCFCE7", GREEN_BOX_BG="#F0FDF4",
+        GREEN_BOX_BORDER="#86EFAC", BADGE_BG="#166534", BADGE_TEXT="#FFFFFF", PHOTO_BORDER="#2F855A",
+    ),
+}
+_P = PALETTES[THEME if THEME in PALETTES else "dark"]
+PAGE_BG = _P["PAGE_BG"]
+for _k, _v in _P.items():
+    if _k != "PAGE_BG":
+        globals()[_k] = colors.HexColor(_v) if _v else None
+
+
+def hx(c):
+    """'#rrggbb' for a reportlab colour (for Paragraph markup)."""
+    return "#" + c.hexval()[2:]
+
+
 
 PAGE_W, PAGE_H = A4
 M_L = M_R = 30
@@ -102,8 +120,8 @@ def PM(markup, style):
 
 S_NAME = st("name", fontName="DJS-B", fontSize=18.5, leading=21.5, textColor=NAME_INK)
 S_TITLE = st("title", fontName=FONT_B, fontSize=8.6, leading=10.8, textColor=INK)
-S_CONTACT = st("contact", fontSize=7.4, leading=9.6, textColor=colors.HexColor("#374151"))
-S_BADGE_DARK = st("badge_dark", fontName=FONT_B, fontSize=7.4, leading=9, textColor=colors.white, alignment=TA_CENTER)
+S_CONTACT = st("contact", fontSize=7.4, leading=9.6, textColor=CONTACT)
+S_BADGE_DARK = st("badge_dark", fontName=FONT_B, fontSize=7.4, leading=9, textColor=BADGE_TEXT, alignment=TA_CENTER)
 S_BADGE_LIGHT = st("badge_light", fontName=FONT_B, fontSize=7.4, leading=9, textColor=GREEN, alignment=TA_CENTER)
 S_BODY = st("body", fontSize=knob("BOD", 8.4), leading=knob("BOD", 8.4) * 1.3, textColor=BODY)
 S_BULLET = st("bullet", fontSize=knob("BUL", 8.3), leading=knob("BUL", 8.3) * knob("BULR", 1.26), textColor=BODY, leftIndent=9, bulletIndent=-9,
@@ -310,7 +328,7 @@ HIGHLIGHT = ["CEH v12", "10+ years", "6+ years", "139-tool", "500+"]
 def summary_markup():
     m = esc(SUMMARY)
     for kw in HIGHLIGHT:
-        m = m.replace(esc(kw), '<b><font color="#15803D">%s</font></b>' % esc(kw), 1)
+        m = m.replace(esc(kw), '<b><font color="%s">%%s</font></b>' % hx(KW) % esc(kw), 1)
     return m
 
 
@@ -354,7 +372,7 @@ DARK_WEB_TOOLS = [
 def dark_web_tools_markup():
     lines = []
     for label, items in DARK_WEB_TOOLS:
-        lines.append('<font color="#86EFAC"><b>%s:</b></font> %s'
+        lines.append('<font color="%s"><b>%%s:</b></font> %%s' % hx(MINT)
                      % (esc(label), " · ".join(esc(t) for t in items)))
     return "<br/>".join(lines)
 
@@ -365,19 +383,19 @@ EDU = [
 ]
 
 SKILL_CHIPS = [
-    ("AI Security", INK, colors.white, CHIP_BORDER),
-    ("LLM Red Teaming", INK, colors.white, CHIP_BORDER),
-    ("Agentic AI Security", INK, colors.white, CHIP_BORDER),
-    ("Prompt Injection", INK, colors.white, CHIP_BORDER),
-    ("VAPT", INK, colors.white, CHIP_BORDER),
-    ("OWASP Top 10", INK, colors.white, CHIP_BORDER),
-    ("API Security", INK, colors.white, CHIP_BORDER),
-    ("Red Teaming", INK, colors.white, CHIP_BORDER),
-    ("Network Pentest", INK, colors.white, CHIP_BORDER),
-    ("Incident Response", INK, colors.white, CHIP_BORDER),
-    ("CTF Design", INK, colors.white, CHIP_BORDER),
-    ("Dark Web Analysis", GREEN, GREEN_PILL_BG, colors.HexColor("#16A34A")),
-    ("OSINT / Threat Intel", GREEN, GREEN_PILL_BG, colors.HexColor("#16A34A")),
+    ("AI Security", INK, CHIP_BG, CHIP_BORDER),
+    ("LLM Red Teaming", INK, CHIP_BG, CHIP_BORDER),
+    ("Agentic AI Security", INK, CHIP_BG, CHIP_BORDER),
+    ("Prompt Injection", INK, CHIP_BG, CHIP_BORDER),
+    ("VAPT", INK, CHIP_BG, CHIP_BORDER),
+    ("OWASP Top 10", INK, CHIP_BG, CHIP_BORDER),
+    ("API Security", INK, CHIP_BG, CHIP_BORDER),
+    ("Red Teaming", INK, CHIP_BG, CHIP_BORDER),
+    ("Network Pentest", INK, CHIP_BG, CHIP_BORDER),
+    ("Incident Response", INK, CHIP_BG, CHIP_BORDER),
+    ("CTF Design", INK, CHIP_BG, CHIP_BORDER),
+    ("Dark Web Analysis", DW_CHIP_TEXT, DW_CHIP_BG, DW_CHIP_BORDER),
+    ("OSINT / Threat Intel", DW_CHIP_TEXT, DW_CHIP_BG, DW_CHIP_BORDER),
 ]
 
 TOOLS = [
@@ -425,6 +443,8 @@ def build():
                   topPadding=0, bottomPadding=0, id="main")
     def on_page(c, doc_):
         c.saveState()
+        if PAGE_BG:
+            c.linearGradient(0, PAGE_H, 0, 0, [colors.HexColor(PAGE_BG[0]), colors.HexColor(PAGE_BG[1])])
         c.setFillColor(GREEN)
         c.rect(0, PAGE_H - 7, PAGE_W, 7, stroke=0, fill=1)
         c.setFillColor(ACCENT)
@@ -437,10 +457,10 @@ def build():
 
     # ---- header: photo | name / title / contacts | badges
     name_cell = [
-        PM('RATAN KUMAR <font color="#15803D">PATEL</font>', S_NAME),
+        PM('RATAN KUMAR <font color="%s">PATEL</font>' % hx(KW), S_NAME),
         Spacer(1, 0.5),
         PM(icon("●") + "<b>Cybersecurity Practitioner · AI Red Team Lead</b>", S_TITLE),
-        PM(icon("●") + "<b>Ethical Hacking Trainer · <font color=\"#1E3A8A\">Dark Web Analyst &amp; Researcher</font></b>", S_TITLE),
+        PM(icon("●") + "<b>Ethical Hacking Trainer · <font color=\"%s\">Dark Web Analyst &amp; Researcher</font></b>" % hx(NAVY_LINK), S_TITLE),
         Spacer(1, 2),
         PM(icon("⌂") + "South Extension, New Delhi &nbsp;&nbsp; " + icon("☎") + "+91 8700914564 &nbsp;&nbsp; "
            + icon("✈") + "Indian Passport (Valid 2029)", S_CONTACT),
@@ -460,7 +480,7 @@ def build():
         b.setStyle(TableStyle(ts))
         return b
 
-    badge_cell = [badge("READY TO JOIN", S_BADGE_DARK, 92, GREEN), Spacer(1, 4),
+    badge_cell = [badge("READY TO JOIN", S_BADGE_DARK, 92, BADGE_BG), Spacer(1, 4),
                   badge("CEH V12 CERTIFIED", S_BADGE_LIGHT, 92, GREEN_BOX_BG, GREEN_BOX_BORDER)]
     badges = Table([[badge_cell]], colWidths=[96])
     badges.setStyle(TableStyle([
@@ -503,7 +523,7 @@ def build():
 
     # ---- DARK WEB highlight box (green tint, full width)
     dw_inner = [
-        DashHeading(DARK_WEB_HEAD, size=9.8, rule=False, gap=2, color=colors.white, dash_color=MINT),
+        DashHeading(DARK_WEB_HEAD, size=9.8, rule=False, gap=2, color=BAND_HEAD, dash_color=MINT),
         P(DARK_WEB_BODY, S_DW_BODY),
         Spacer(1, 1.5),
         PM(dark_web_tools_markup(), S_DW_TOOLS),
@@ -512,6 +532,7 @@ def build():
     dw.setStyle(TableStyle([
         ("BACKGROUND", (0, 0), (-1, -1), NAVY),
         ("LINEBEFORE", (0, 0), (0, 0), 3.5, ACCENT),
+        ("BOX", (0, 0), (-1, -1), 0.9, BAND_BORDER if BAND_BORDER else NAVY),
         ("LEFTPADDING", (0, 0), (-1, -1), 10), ("RIGHTPADDING", (0, 0), (-1, -1), 9),
         ("TOPPADDING", (0, 0), (-1, -1), 4), ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
@@ -546,7 +567,7 @@ def build():
            P("CEH v12 — EC-Council", S_BOX_T),
            P("ECC92840 · Valid Jul 2024 – Jul 2027", S_BOX),
            Spacer(1, 2),
-           PM('<b><font color="#15803D">Bug Bounty Platforms:</font></b> Synack · Bugcrowd · HackerOne', S_BOX),
+           PM('<b><font color="%s">Bug Bounty Platforms:</font></b> Synack · Bugcrowd · HackerOne' % hx(KW), S_BOX),
            Spacer(1, 5)]
 
     rp += [DashHeading("Core Skills", size=9.2, gap=1.6), Spacer(1, 3), Chips(SKILL_CHIPS, font_size=knob("CHIPS", 6.8)), Spacer(1, 5.5)]
@@ -571,7 +592,7 @@ def build():
     rp += [tt]
     if PUBS_PANEL:
         rp += [Spacer(1, 5.5), DashHeading("Publications & Courses", size=9.2, gap=1.6), Spacer(1, 3)]
-        rp.append(box(pubs, PANEL_IN, bg=colors.white, border=PANEL_BORDER, pad=6))
+        rp.append(box(pubs, PANEL_IN, bg=WHITE_BOX, border=PANEL_BORDER, pad=6))
     pr_rp = Probe()
     rp.append(pr_rp)
 
