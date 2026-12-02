@@ -47,23 +47,29 @@ pdfmetrics.registerFontFamily("DJ", normal="DJ", bold="DJ-B", italic="DJ", boldI
 FONT, FONT_B = "DJ", "DJ-B"
 
 # ----------------------------------------------------------------------------- palette (green theme)
-GREEN = colors.HexColor("#166534")        # headings / accents
-GREEN_MID = colors.HexColor("#15803D")    # dash, small icons
+GREEN = colors.HexColor("#166534")        # headings
+NAME_INK = colors.HexColor("#0B1220")     # name / job titles (near-black navy)
+NAVY = colors.HexColor("#0F172A")         # dark-web band background
+NAVY_LINK = colors.HexColor("#1E3A8A")     # links, dark-web title line
+MINT = colors.HexColor("#86EFAC")          # labels on the dark band
+BAND_TEXT = colors.HexColor("#E2E8F0")    # text on the dark band
+ACCENT = colors.HexColor("#16A34A")        # dashes, bullets, icons
+GREEN_MID = colors.HexColor("#15803D")    # company names / org lines
 GREEN_PILL_BG = colors.HexColor("#DCFCE7")
 GREEN_BOX_BG = colors.HexColor("#F0FDF4")
 GREEN_BOX_BORDER = colors.HexColor("#86EFAC")
 PANEL_BG = colors.HexColor("#F4F5F7")
 PANEL_BORDER = colors.HexColor("#CDD3D9")
-INK = colors.HexColor("#111827")
+INK = colors.HexColor("#0F172A")
 BODY = colors.HexColor("#1F2937")
-MUTED = colors.HexColor("#6B7280")
+MUTED = colors.HexColor("#64748B")
 LINE = colors.HexColor("#D5DAE0")
-CHIP_BORDER = colors.HexColor("#9CA3AF")
+CHIP_BORDER = colors.HexColor("#94A3B8")
 PHOTO_BORDER = colors.HexColor("#2F855A")
 
 PAGE_W, PAGE_H = A4
 M_L = M_R = 30
-M_T = 18
+M_T = 21
 M_B = 14
 CONTENT_W = PAGE_W - M_L - M_R
 
@@ -94,29 +100,29 @@ def PM(markup, style):
     return Paragraph(markup, style)
 
 
-S_NAME = st("name", fontName="DJS-B", fontSize=18.5, leading=21.5, textColor=INK)
+S_NAME = st("name", fontName="DJS-B", fontSize=18.5, leading=21.5, textColor=NAME_INK)
 S_TITLE = st("title", fontName=FONT_B, fontSize=8.6, leading=10.8, textColor=INK)
 S_CONTACT = st("contact", fontSize=7.4, leading=9.6, textColor=colors.HexColor("#374151"))
 S_BADGE_DARK = st("badge_dark", fontName=FONT_B, fontSize=7.4, leading=9, textColor=colors.white, alignment=TA_CENTER)
 S_BADGE_LIGHT = st("badge_light", fontName=FONT_B, fontSize=7.4, leading=9, textColor=GREEN, alignment=TA_CENTER)
 S_BODY = st("body", fontSize=knob("BOD", 8.4), leading=knob("BOD", 8.4) * 1.3, textColor=BODY)
 S_BULLET = st("bullet", fontSize=knob("BUL", 8.3), leading=knob("BUL", 8.3) * knob("BULR", 1.26), textColor=BODY, leftIndent=9, bulletIndent=-9,
-              bulletFontName=FONT_B, bulletFontSize=knob("BUL", 8.3), bulletColor=GREEN_MID, spaceAfter=1.0)
-S_ROLE = st("role", fontName=FONT_B, fontSize=9.6, leading=11.6, textColor=INK)
-S_ORG = st("org", fontSize=8.0, leading=10.0, textColor=MUTED)
+              bulletFontName=FONT_B, bulletFontSize=knob("BUL", 8.3), bulletColor=ACCENT, spaceAfter=1.0)
+S_ROLE = st("role", fontName=FONT_B, fontSize=9.6, leading=11.6, textColor=NAME_INK)
+S_ORG = st("org", fontName=FONT_B, fontSize=8.0, leading=10.0, textColor=GREEN_MID)
 S_PILL = st("pill", fontName=FONT_B, fontSize=7.3, leading=9, textColor=GREEN, alignment=TA_CENTER,
             backColor=GREEN_PILL_BG, borderPadding=(2.5, 5, 2.5, 5), borderRadius=3)
 S_BOX_T = st("box_t", fontName=FONT_B, fontSize=8.1, leading=10.1, textColor=INK)
 S_BOX = st("box", fontSize=7.6, leading=9.6, textColor=BODY)
-S_STAT_N = st("stat_n", fontName=FONT_B, fontSize=12, leading=14, textColor=GREEN)
+S_STAT_N = st("stat_n", fontName=FONT_B, fontSize=12, leading=14, textColor=GREEN_MID)
 S_STAT_C = st("stat_c", fontSize=6.6, leading=8.2, textColor=MUTED)
-S_DW_BODY = st("dw_body", fontSize=8.3, leading=10.8, textColor=BODY)
-S_DW_TOOLS = st("dw_tools", fontSize=7.4, leading=9.6, textColor=BODY)
+S_DW_BODY = st("dw_body", fontSize=8.3, leading=10.8, textColor=BAND_TEXT)
+S_DW_TOOLS = st("dw_tools", fontSize=7.4, leading=9.6, textColor=BAND_TEXT)
 S_CARD_T = st("card_t", fontName=FONT_B, fontSize=8.5, leading=10.5, textColor=INK)
 S_CARD_SUB = st("card_sub", fontName=FONT_B, fontSize=7.5, leading=9.3, textColor=GREEN)
 S_CARD_BODY = st("card_body", fontSize=7.2, leading=9.1, textColor=MUTED)
-S_CARD_LINK = st("card_link", fontName=FONT_B, fontSize=7.3, leading=9.3, textColor=INK)
-S_TBL_H = st("tbl_h", fontName=FONT_B, fontSize=7.4, leading=9.0, textColor=INK)
+S_CARD_LINK = st("card_link", fontName=FONT_B, fontSize=7.3, leading=9.3, textColor=NAVY_LINK)
+S_TBL_H = st("tbl_h", fontName=FONT_B, fontSize=7.4, leading=9.0, textColor=GREEN)
 S_TBL = st("tbl", fontSize=7.2, leading=9.0, textColor=BODY)
 S_FOOT = st("foot", fontSize=6.9, leading=8.6, textColor=MUTED)
 S_FOOT_R = st("foot_r", fontSize=6.9, leading=8.6, textColor=MUTED, alignment=TA_RIGHT)
@@ -126,7 +132,7 @@ S_FOOT_R = st("foot_r", fontSize=6.9, leading=8.6, textColor=MUTED, alignment=TA
 class DashHeading(Flowable):
     """'— SECTION TITLE' : green em-dash + bold dark-green caps (+ optional hairline underneath)."""
 
-    def __init__(self, text, size=11.2, color=GREEN, dash_color=GREEN_MID, rule=True,
+    def __init__(self, text, size=11.2, color=GREEN, dash_color=ACCENT, rule=True,
                  rule_color=LINE, gap=3.5):
         super().__init__()
         self.text = text.upper()
@@ -282,7 +288,7 @@ def role(title, org, date, bullets, width):
 
 
 def icon(ch):
-    return '<font color="#15803D">%s</font> ' % ch
+    return '<font color="%s">%s</font> ' % (ACCENT.hexval().replace("0x", "#"), ch)
 
 
 # ----------------------------------------------------------------------------- content
@@ -297,6 +303,16 @@ STATS = [("10+ Years", "Security & Training (6+ front-line)"),
          ("500+", "Professionals & students trained"),
          ("139 Tools", "Integrated in RatanSec AI Agent"),
          ("5+ Repos", "Open-source security OS & labs")]
+
+HIGHLIGHT = ["CEH v12", "10+ years", "6+ years", "139-tool", "500+"]
+
+
+def summary_markup():
+    m = esc(SUMMARY)
+    for kw in HIGHLIGHT:
+        m = m.replace(esc(kw), '<b><font color="#15803D">%s</font></b>' % esc(kw), 1)
+    return m
+
 
 ROLES = [
     dict(title="Ethical Hacker & AI Red Team Lead", org="Swastik Equator · New Delhi", date="2024 – Present",
@@ -338,7 +354,7 @@ DARK_WEB_TOOLS = [
 def dark_web_tools_markup():
     lines = []
     for label, items in DARK_WEB_TOOLS:
-        lines.append('<font color="#166534"><b>%s:</b></font> %s'
+        lines.append('<font color="#86EFAC"><b>%s:</b></font> %s'
                      % (esc(label), " · ".join(esc(t) for t in items)))
     return "<br/>".join(lines)
 
@@ -407,16 +423,24 @@ def build():
                           subject="Cybersecurity Practitioner · AI Red Team Lead & Ethical Hacking Trainer · Dark Web Analyst & Researcher")
     frame = Frame(M_L, M_B, CONTENT_W, PAGE_H - M_T - M_B, leftPadding=0, rightPadding=0,
                   topPadding=0, bottomPadding=0, id="main")
-    doc.addPageTemplates([PageTemplate(id="page", frames=[frame])])
+    def on_page(c, doc_):
+        c.saveState()
+        c.setFillColor(GREEN)
+        c.rect(0, PAGE_H - 7, PAGE_W, 7, stroke=0, fill=1)
+        c.setFillColor(ACCENT)
+        c.rect(0, PAGE_H - 9.5, PAGE_W, 2.5, stroke=0, fill=1)
+        c.restoreState()
+
+    doc.addPageTemplates([PageTemplate(id="page", frames=[frame], onPage=on_page)])
 
     story = []
 
     # ---- header: photo | name / title / contacts | badges
     name_cell = [
-        P("RATAN KUMAR PATEL", S_NAME),
+        PM('RATAN KUMAR <font color="#15803D">PATEL</font>', S_NAME),
         Spacer(1, 0.5),
         PM(icon("●") + "<b>Cybersecurity Practitioner · AI Red Team Lead</b>", S_TITLE),
-        PM(icon("●") + "<b>Ethical Hacking Trainer · Dark Web Analyst &amp; Researcher</b>", S_TITLE),
+        PM(icon("●") + "<b>Ethical Hacking Trainer · <font color=\"#1E3A8A\">Dark Web Analyst &amp; Researcher</font></b>", S_TITLE),
         Spacer(1, 2),
         PM(icon("⌂") + "South Extension, New Delhi &nbsp;&nbsp; " + icon("☎") + "+91 8700914564 &nbsp;&nbsp; "
            + icon("✈") + "Indian Passport (Valid 2029)", S_CONTACT),
@@ -471,7 +495,7 @@ def build():
         ("TOPPADDING", (0, 0), (-1, -1), 2.5), ("BOTTOMPADDING", (0, 0), (-1, -1), 2.5),
         ("LINEBELOW", (0, 0), (-1, -1), 0.5, LINE),
         ("LINEAFTER", (0, 0), (-2, -1), 0.5, LINE),
-        ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#FAFBFC")),
+        ("BACKGROUND", (0, 0), (-1, -1), GREEN_BOX_BG),
     ]))
     pr_strip = Probe()
     if STRIP:
@@ -479,16 +503,15 @@ def build():
 
     # ---- DARK WEB highlight box (green tint, full width)
     dw_inner = [
-        DashHeading(DARK_WEB_HEAD, size=9.8, rule=False, gap=2),
+        DashHeading(DARK_WEB_HEAD, size=9.8, rule=False, gap=2, color=colors.white, dash_color=MINT),
         P(DARK_WEB_BODY, S_DW_BODY),
         Spacer(1, 1.5),
         PM(dark_web_tools_markup(), S_DW_TOOLS),
     ]
     dw = Table([[dw_inner]], colWidths=[CONTENT_W])
     dw.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, -1), GREEN_BOX_BG),
-        ("BOX", (0, 0), (-1, -1), 0.8, GREEN_BOX_BORDER),
-        ("LINEBEFORE", (0, 0), (0, 0), 3.5, GREEN),
+        ("BACKGROUND", (0, 0), (-1, -1), NAVY),
+        ("LINEBEFORE", (0, 0), (0, 0), 3.5, ACCENT),
         ("LEFTPADDING", (0, 0), (-1, -1), 10), ("RIGHTPADDING", (0, 0), (-1, -1), 9),
         ("TOPPADDING", (0, 0), (-1, -1), 4), ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
@@ -497,7 +520,7 @@ def build():
     story += [dw, pr_dw, Spacer(1, 7)]
 
     # ---- left column: summary, experience, publications
-    left = [DashHeading("Professional Summary"), Spacer(1, 3.5), P(SUMMARY, S_BODY), Spacer(1, 5),
+    left = [DashHeading("Professional Summary"), Spacer(1, 3.5), PM(summary_markup(), S_BODY), Spacer(1, 5),
             DashHeading("Professional Experience"), Spacer(1, 4)]
     for i, r in enumerate(ROLES):
         left += role(r["title"], r["org"], r["date"], r["bullets"], LEFT_W)
@@ -523,7 +546,7 @@ def build():
            P("CEH v12 — EC-Council", S_BOX_T),
            P("ECC92840 · Valid Jul 2024 – Jul 2027", S_BOX),
            Spacer(1, 2),
-           P("Bug Bounty Platforms: Synack · Bugcrowd · HackerOne", S_BOX),
+           PM('<b><font color="#15803D">Bug Bounty Platforms:</font></b> Synack · Bugcrowd · HackerOne', S_BOX),
            Spacer(1, 5)]
 
     rp += [DashHeading("Core Skills", size=9.2, gap=1.6), Spacer(1, 3), Chips(SKILL_CHIPS, font_size=knob("CHIPS", 6.8)), Spacer(1, 5.5)]
