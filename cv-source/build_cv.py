@@ -73,6 +73,7 @@ S_STAT_NUM = st("stat_num", fontName=FONT_B, fontSize=14, leading=16, textColor=
 S_STAT_CAP = st("stat_cap", fontSize=6.7, leading=8, textColor=MUTED)
 S_DW_HEAD = st("dw_head", fontName=FONT_B, fontSize=8.9, leading=10.6, textColor=PURPLE)
 S_DW_BODY = st("dw_body", fontSize=7.9, leading=9.7, textColor=BODY)
+S_DW_TOOLS = st("dw_tools", fontSize=7.3, leading=9.0, textColor=BODY)
 S_BODY = st("body", fontSize=8.7, leading=11.1, textColor=BODY)
 S_BULLET = st("bullet", fontSize=8.5, leading=10.9, textColor=BODY, leftIndent=9, bulletIndent=1,
               spaceAfter=1.8)
@@ -275,6 +276,25 @@ DARK_WEB_HEAD = "Dark Web Analyst & Researcher"
 DARK_WEB_BODY = ("Tor-based OSINT on dark-web forums, marketplaces and leak sites — tracking leaked "
                  "credentials, data dumps and threat-actor TTPs.")
 
+# Every tool below is one the user has actually used (from his Dark-Web Tools & OSINT reference sheet).
+DARK_WEB_TOOLS = [
+    ("Search & Discovery", ["Tor Browser", "Ahmia", "Haystack", "Tor66", "Torch", "Onion Engine",
+                            "Hidden Wiki", "Onion.live", "Tor.link", "TOR2web"]),
+    ("Breach & Leak Intel", ["Have I Been Pwned", "DeHashed", "LeakOSINT", "Library of Leaks",
+                             "Telegram bots", "Aleph"]),
+    ("Research & OPSEC", ["DeepDarkCTI", "DarkwebDaily", "TorCrawl.py", "PGP Tools", "Privacy Tools",
+                          "Kali Linux"]),
+]
+
+
+def dark_web_tools_markup():
+    from xml.sax.saxutils import escape
+    lines = []
+    for label, items in DARK_WEB_TOOLS:
+        lines.append('<font color="#6D28D9"><b>%s:</b></font> %s'
+                     % (escape(label), " · ".join(escape(t) for t in items)))
+    return "<br/>".join(lines)
+
 EDU = [
     ("MS — Cybersecurity & Information Assurance", "Western Governors University, USA · 2023"),
     ("Post Graduate Diploma — Computer Applications", "Board of Technical Education, U.P. · 2013"),
@@ -323,12 +343,12 @@ PROJECTS = [
 
 # ----------------------------------------------------------------------------- build
 def build():
-    # small photo -> light PDF
+    # crisp photo for high-res output (720 px ≈ 650 dpi at print size)
     from PIL import Image as PILImage
     im = PILImage.open(PHOTO).convert("RGB")
-    im = im.resize((360, 360), PILImage.LANCZOS)
+    im = im.resize((720, 720), PILImage.LANCZOS)
     buf = io.BytesIO()
-    im.save(buf, format="JPEG", quality=88, optimize=True)
+    im.save(buf, format="JPEG", quality=92, optimize=True)
     photo_bytes = buf.getvalue()
     photo_path = os.path.join(ROOT, "cv-source", "_photo_small.jpg")
     with open(photo_path, "wb") as f:
@@ -408,17 +428,18 @@ def build():
     story += [stat_t, Spacer(1, 8)]
 
     # ---- DARK WEB highlight band (purple)
-    dw = Table([[[P(DARK_WEB_HEAD, S_DW_HEAD), Spacer(1, 1.5), P(DARK_WEB_BODY, S_DW_BODY)]]],
+    dw = Table([[[P(DARK_WEB_HEAD, S_DW_HEAD), Spacer(1, 1.5), P(DARK_WEB_BODY, S_DW_BODY),
+                  Spacer(1, 2.5), Paragraph(dark_web_tools_markup(), S_DW_TOOLS)]]],
                colWidths=[CONTENT_W])
     dw.setStyle(TableStyle([
         ("BACKGROUND", (0, 0), (-1, -1), PURPLE_BG),
         ("LINEBEFORE", (0, 0), (0, 0), 3, PURPLE),
         ("ROUNDEDCORNERS", [3, 3, 3, 3]),
         ("LEFTPADDING", (0, 0), (-1, -1), 9), ("RIGHTPADDING", (0, 0), (-1, -1), 9),
-        ("TOPPADDING", (0, 0), (-1, -1), 5), ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+        ("TOPPADDING", (0, 0), (-1, -1), 4.5), ("BOTTOMPADDING", (0, 0), (-1, -1), 4.5),
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
     ]))
-    story += [dw, Spacer(1, 5)]
+    story += [dw, Spacer(1, 4)]
 
     # ---- two columns
     left = [SectionHeader("Professional Summary", space_before=2),
@@ -489,13 +510,13 @@ def build():
     try:
         import pymupdf
         d = pymupdf.open(OUT_PDF)
-        pix = d[0].get_pixmap(dpi=150)
+        pix = d[0].get_pixmap(dpi=300)
         pix.save(OUT_PNG)
         print("pages:", d.page_count)
     except Exception as e:  # pragma: no cover
         print("png preview skipped:", e)
     print("written:", OUT_PDF, os.path.getsize(OUT_PDF), "bytes")
-    print("written:", OUT_PNG)
+    print("written:", OUT_PNG, os.path.getsize(OUT_PNG), "bytes")
 
 
 if __name__ == "__main__":
