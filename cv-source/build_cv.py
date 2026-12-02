@@ -53,7 +53,7 @@ THEME = KNOBS.get("THEME", "dark")
 PALETTES = {
     # deep-navy page + soft watercolour wash, mint→sky→lavender gradient text
     "dark": dict(
-        PAGE_BG=("#0B1324", "#152238"), WASH=("#0B1324", ["#0F766E", "#5B21B6", "#0369A1"], 90),
+        PAGE_BG="#0F1A2E", WASH=None,
         GREEN="#6EE7B7", GREEN_MID="#86EFAC", ACCENT="#6EE7B7", HEAD_GRAD=("#6EE7B7", "#7DD3FC"),
         NAME_GRAD=("#A7F3D0", "#7DD3FC", "#C4B5FD"), NAME_INK="#F8FAFC", KW="#6EE7B7", ORG="#C4B5FD",
         NAVY="#0A1120", BAND_HEAD="#FFFFFF", MINT="#C4B5FD", BAND_TEXT="#CBD5E1",
@@ -66,7 +66,7 @@ PALETTES = {
     ),
     # white print version: same design, soft pastel wash, green→teal gradient headings
     "light": dict(
-        PAGE_BG=None, WASH=("#FFFFFF", ["#A7F3D0", "#DDD6FE", "#BAE6FD"], 70),
+        PAGE_BG=None, WASH=None,
         GREEN="#166534", GREEN_MID="#15803D", ACCENT="#16A34A", HEAD_GRAD=("#15803D", "#0E7490"),
         NAME_GRAD=("#0B1220", "#15803D", "#0E7490"), NAME_INK="#0B1220", KW="#15803D", ORG="#6D28D9",
         NAVY="#F5F3FF", BAND_HEAD="#4C1D95", MINT="#6D28D9", BAND_TEXT="#374151",
@@ -514,23 +514,6 @@ def build():
     with open(photo_path, "wb") as f:
         f.write(buf.getvalue())
 
-    # soft watercolour wash background (blurred pastel blobs on the base colour)
-    from PIL import Image as PILImage, ImageFilter, ImageDraw
-    base_hex, blob_hexes, blob_alpha = WASH
-    W_, H_ = 900, 1273
-    wash = PILImage.new("RGB", (W_, H_), tuple(int(colors.HexColor(base_hex).hexval()[2:][i:i + 2], 16) for i in (0, 2, 4)))
-    blob = PILImage.new("RGBA", (W_, H_), (0, 0, 0, 0))
-    dr = ImageDraw.Draw(blob)
-    spots = [(-120, -80, 520), (620, 120, 480), (80, 620, 560), (560, 920, 520), (-60, 1050, 420)]
-    for i, (cx, cy, r) in enumerate(spots):
-        hx_ = blob_hexes[i % len(blob_hexes)]
-        rgb = tuple(int(hx_[1:][j:j + 2], 16) for j in (0, 2, 4))
-        dr.ellipse([cx - r, cy - r, cx + r, cy + r], fill=rgb + (blob_alpha,))
-    blob = blob.filter(ImageFilter.GaussianBlur(110))
-    wash = PILImage.alpha_composite(wash.convert("RGBA"), blob).convert("RGB")
-    wash_path = os.path.join(ROOT, "cv-source", "_wash_%s.jpg" % THEME)
-    wash.save(wash_path, format="JPEG", quality=82, optimize=True)
-
     doc = BaseDocTemplate(OUT_PDF, pagesize=A4, leftMargin=M_L, rightMargin=M_R, topMargin=M_T,
                           bottomMargin=M_B, title="Ratan Kumar Patel — CEH v12 | AI Red Team Lead | Dark Web Researcher",
                           author="Ratan Kumar Patel",
@@ -539,7 +522,9 @@ def build():
                   topPadding=0, bottomPadding=0, id="main")
     def on_page(c, doc_):
         c.saveState()
-        c.drawImage(wash_path, 0, 0, PAGE_W, PAGE_H, preserveAspectRatio=False, mask=None)
+        if PAGE_BG:
+            c.setFillColor(colors.HexColor(PAGE_BG))
+            c.rect(0, 0, PAGE_W, PAGE_H, stroke=0, fill=1)
         c.setFillColor(GREEN)
         c.rect(0, PAGE_H - 7, PAGE_W, 7, stroke=0, fill=1)
         c.setFillColor(ACCENT)
