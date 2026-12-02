@@ -1,23 +1,35 @@
 #!/usr/bin/env python3
 """
-Build the one-page A4 CV of Ratan Kumar Patel  ->  ratan_patel_cv.pdf (+ ratan_patel_cv.png preview)
+Build the one-page A4 CV of Ratan Kumar Patel  ->  ratan_patel_cv.pdf (+ ratan_patel_cv.png, 300 dpi)
 
-Design mirrors the 1-page two-column CV (teal accents, 4 stat boxes, GitHub project cards) and adds a
-highlighted "Dark Web Analyst & Researcher" band (purple accent) + matching skill chip.
+Design = user's reference sample: white page, dark-green "— SECTION TITLE" headings, serif bold name,
+DejaVu Sans body text (large x-height, readable), grey bordered side panel on the right, green date pills,
+bordered skill chips, and a green-tinted highlight box for "Dark Web Analyst & Researcher".
 
 Run:  python3 cv-source/build_cv.py
-Deps: reportlab, pillow, pymupdf (for PNG preview)  -- pip install --user reportlab pillow pymupdf
+Deps: reportlab, pillow, pymupdf   (pip install --user --break-system-packages reportlab pillow pymupdf)
+      system fonts: DejaVu Sans / DejaVu Serif  (/usr/share/fonts/truetype/dejavu)
 """
 import io
 import os
+import sys
+
+# tunable layout knobs (CLI overrides for quick experiments, e.g.  PANEL_W=190 BUL=7.9)
+KNOBS = dict(a.split("=", 1) for a in sys.argv[1:] if "=" in a)
+
+
+def knob(name, default):
+    return type(default)(KNOBS.get(name, default))
+
 
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle
+from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.pdfmetrics import stringWidth
-from reportlab.platypus import (Flowable, HRFlowable, Paragraph, Spacer, Table,
-                                TableStyle)
+from reportlab.pdfbase.ttfonts import TTFont
+from reportlab.platypus import Flowable, HRFlowable, Paragraph, Spacer, Table, TableStyle
 from reportlab.platypus import BaseDocTemplate, Frame, PageTemplate
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -25,33 +37,42 @@ OUT_PDF = os.path.join(ROOT, "ratan_patel_cv.pdf")
 OUT_PNG = os.path.join(ROOT, "ratan_patel_cv.png")
 PHOTO = os.path.join(ROOT, "assets", "ratan_enhanced_photo.png")
 
-# ----------------------------------------------------------------------------- palette
-TEAL = colors.HexColor("#0F766E")
-TEAL_DARK = colors.HexColor("#134E4A")
-TEAL_BG = colors.HexColor("#F0FDFA")
-TEAL_BORDER = colors.HexColor("#99F6E4")
-INK = colors.HexColor("#111827")
-BODY = colors.HexColor("#374151")
-MUTED = colors.HexColor("#6B7280")
-LINE = colors.HexColor("#E5E7EB")
-BOX_BG = colors.HexColor("#F9FAFB")
-PURPLE = colors.HexColor("#6D28D9")
-PURPLE_BG = colors.HexColor("#F5F3FF")
-PURPLE_BORDER = colors.HexColor("#C4B5FD")
+# ----------------------------------------------------------------------------- fonts (DejaVu)
+FONT_DIR = "/usr/share/fonts/truetype/dejavu"
+pdfmetrics.registerFont(TTFont("DJ", os.path.join(FONT_DIR, "DejaVuSans.ttf")))
+pdfmetrics.registerFont(TTFont("DJ-B", os.path.join(FONT_DIR, "DejaVuSans-Bold.ttf")))
+pdfmetrics.registerFont(TTFont("DJS-B", os.path.join(FONT_DIR, "DejaVuSerif-Bold.ttf")))
+pdfmetrics.registerFontFamily("DJ", normal="DJ", bold="DJ-B", italic="DJ", boldItalic="DJ-B")
 
-FONT = "Helvetica"
-FONT_B = "Helvetica-Bold"
+FONT, FONT_B = "DJ", "DJ-B"
+
+# ----------------------------------------------------------------------------- palette (green theme)
+GREEN = colors.HexColor("#166534")        # headings / accents
+GREEN_MID = colors.HexColor("#15803D")    # dash, small icons
+GREEN_PILL_BG = colors.HexColor("#DCFCE7")
+GREEN_BOX_BG = colors.HexColor("#F0FDF4")
+GREEN_BOX_BORDER = colors.HexColor("#86EFAC")
+PANEL_BG = colors.HexColor("#F4F5F7")
+PANEL_BORDER = colors.HexColor("#CDD3D9")
+INK = colors.HexColor("#111827")
+BODY = colors.HexColor("#1F2937")
+MUTED = colors.HexColor("#6B7280")
+LINE = colors.HexColor("#D5DAE0")
+CHIP_BORDER = colors.HexColor("#9CA3AF")
+PHOTO_BORDER = colors.HexColor("#2F855A")
 
 PAGE_W, PAGE_H = A4
-M_L = M_R = 26
+M_L = M_R = 30
 M_T = 18
-M_B = 16
+M_B = 14
 CONTENT_W = PAGE_W - M_L - M_R
 
-LEFT_W = 336
-COL_GAP = 12
-RIGHT_W = CONTENT_W - LEFT_W          # includes COL_GAP as left padding
-RIGHT_INNER = RIGHT_W - COL_GAP
+COL_GAP = 10
+PANEL_W = knob("PANEL_W", 190)
+LEFT_W = CONTENT_W - PANEL_W - COL_GAP
+STRIP = knob("STRIP", 1)
+PUBS_PANEL = knob("PUBS_PANEL", 1)
+PANEL_IN = PANEL_W - 2 * 8
 
 # ----------------------------------------------------------------------------- helpers
 def esc(s: str) -> str:
@@ -59,71 +80,87 @@ def esc(s: str) -> str:
 
 
 def st(name, **kw):
-    base = dict(fontName=FONT, fontSize=8, leading=10.2, textColor=BODY)
+    base = dict(fontName=FONT, fontSize=8.4, leading=11.0, textColor=BODY)
     base.update(kw)
     return ParagraphStyle(name, **base)
 
 
-S_NAME = st("name", fontName=FONT_B, fontSize=21.5, leading=23.5, textColor=INK)
-S_TITLE = st("title", fontName=FONT_B, fontSize=10.6, leading=13.2, textColor=TEAL)
-S_CONTACT = st("contact", fontSize=8.2, leading=10.6, textColor=MUTED)
-S_BADGE = st("badge", fontName=FONT_B, fontSize=7.8, leading=9.2, textColor=colors.white, alignment=TA_CENTER)
-S_BADGE_SUB = st("badge_sub", fontSize=6.6, leading=8.2, textColor=MUTED, alignment=TA_RIGHT)
-S_STAT_NUM = st("stat_num", fontName=FONT_B, fontSize=14, leading=16, textColor=INK)
-S_STAT_CAP = st("stat_cap", fontSize=6.7, leading=8, textColor=MUTED)
-S_DW_HEAD = st("dw_head", fontName=FONT_B, fontSize=8.9, leading=10.6, textColor=PURPLE)
-S_DW_BODY = st("dw_body", fontSize=7.9, leading=9.7, textColor=BODY)
-S_DW_TOOLS = st("dw_tools", fontSize=7.3, leading=9.0, textColor=BODY)
-S_BODY = st("body", fontSize=8.7, leading=11.1, textColor=BODY)
-S_BULLET = st("bullet", fontSize=8.5, leading=10.9, textColor=BODY, leftIndent=9, bulletIndent=1,
-              spaceAfter=1.8)
-S_ROLE = st("role", fontName=FONT_B, fontSize=9.9, leading=11.8, textColor=INK)
-S_ORG = st("org", fontSize=8.2, leading=10, textColor=MUTED)
-S_PILL = st("pill", fontName=FONT_B, fontSize=7.2, leading=8.6, textColor=TEAL, alignment=TA_RIGHT,
-            backColor=TEAL_BG, borderColor=TEAL_BORDER, borderWidth=0.5, borderPadding=2.5, borderRadius=3)
-S_BOX = st("box", fontSize=8.0, leading=10.2, textColor=BODY)
-S_BOX_TITLE = st("box_title", fontName=FONT_B, fontSize=8.3, leading=10.2, textColor=INK)
-S_CARD_TITLE = st("card_title", fontName=FONT_B, fontSize=8.9, leading=10.7, textColor=INK)
-S_CARD_SUB = st("card_sub", fontName=FONT_B, fontSize=7.7, leading=9.4, textColor=TEAL)
-S_CARD_BODY = st("card_body", fontSize=7.5, leading=9.4, textColor=MUTED)
-S_CARD_LINK = st("card_link", fontName=FONT_B, fontSize=7.5, leading=9.4, textColor=INK)
-S_FOOT = st("foot", fontSize=6.9, leading=8.4, textColor=MUTED, alignment=TA_CENTER)
+def P(text, style):
+    return Paragraph(esc(text), style)
+
+
+def PM(markup, style):
+    """Paragraph from already-escaped markup."""
+    return Paragraph(markup, style)
+
+
+S_NAME = st("name", fontName="DJS-B", fontSize=18.5, leading=21.5, textColor=INK)
+S_TITLE = st("title", fontName=FONT_B, fontSize=8.6, leading=10.8, textColor=INK)
+S_CONTACT = st("contact", fontSize=7.4, leading=9.6, textColor=colors.HexColor("#374151"))
+S_BADGE_DARK = st("badge_dark", fontName=FONT_B, fontSize=7.4, leading=9, textColor=colors.white, alignment=TA_CENTER)
+S_BADGE_LIGHT = st("badge_light", fontName=FONT_B, fontSize=7.4, leading=9, textColor=GREEN, alignment=TA_CENTER)
+S_BODY = st("body", fontSize=knob("BOD", 8.4), leading=knob("BOD", 8.4) * 1.3, textColor=BODY)
+S_BULLET = st("bullet", fontSize=knob("BUL", 8.3), leading=knob("BUL", 8.3) * knob("BULR", 1.26), textColor=BODY, leftIndent=9, bulletIndent=-9,
+              bulletFontName=FONT_B, bulletFontSize=knob("BUL", 8.3), bulletColor=GREEN_MID, spaceAfter=1.0)
+S_ROLE = st("role", fontName=FONT_B, fontSize=9.6, leading=11.6, textColor=INK)
+S_ORG = st("org", fontSize=8.0, leading=10.0, textColor=MUTED)
+S_PILL = st("pill", fontName=FONT_B, fontSize=7.3, leading=9, textColor=GREEN, alignment=TA_CENTER,
+            backColor=GREEN_PILL_BG, borderPadding=(2.5, 5, 2.5, 5), borderRadius=3)
+S_BOX_T = st("box_t", fontName=FONT_B, fontSize=8.1, leading=10.1, textColor=INK)
+S_BOX = st("box", fontSize=7.6, leading=9.6, textColor=BODY)
+S_STAT_N = st("stat_n", fontName=FONT_B, fontSize=12, leading=14, textColor=GREEN)
+S_STAT_C = st("stat_c", fontSize=6.6, leading=8.2, textColor=MUTED)
+S_DW_BODY = st("dw_body", fontSize=8.3, leading=10.8, textColor=BODY)
+S_DW_TOOLS = st("dw_tools", fontSize=7.4, leading=9.6, textColor=BODY)
+S_CARD_T = st("card_t", fontName=FONT_B, fontSize=8.5, leading=10.5, textColor=INK)
+S_CARD_SUB = st("card_sub", fontName=FONT_B, fontSize=7.5, leading=9.3, textColor=GREEN)
+S_CARD_BODY = st("card_body", fontSize=7.2, leading=9.1, textColor=MUTED)
+S_CARD_LINK = st("card_link", fontName=FONT_B, fontSize=7.3, leading=9.3, textColor=INK)
+S_TBL_H = st("tbl_h", fontName=FONT_B, fontSize=7.4, leading=9.0, textColor=INK)
+S_TBL = st("tbl", fontSize=7.2, leading=9.0, textColor=BODY)
+S_FOOT = st("foot", fontSize=6.9, leading=8.6, textColor=MUTED)
+S_FOOT_R = st("foot_r", fontSize=6.9, leading=8.6, textColor=MUTED, alignment=TA_RIGHT)
 
 
 # ----------------------------------------------------------------------------- custom flowables
-class SectionHeader(Flowable):
-    """Small filled square + UPPERCASE bold title + hairline underneath."""
+class DashHeading(Flowable):
+    """'— SECTION TITLE' : green em-dash + bold dark-green caps (+ optional hairline underneath)."""
 
-    def __init__(self, text, color=TEAL, font_size=9.2, space_before=6, space_after=5):
+    def __init__(self, text, size=11.2, color=GREEN, dash_color=GREEN_MID, rule=True,
+                 rule_color=LINE, gap=3.5):
         super().__init__()
-        self.text = text
+        self.text = text.upper()
+        self.fs = size
         self.color = color
-        self.fs = font_size
-        self.sb = space_before
-        self.sa = space_after
-        self.h = 14.5
+        self.dash_color = dash_color
+        self.rule = rule
+        self.rule_color = rule_color
+        self.gap = gap
 
     def wrap(self, availWidth, availHeight):
         self.width = availWidth
+        self.h = self.fs * 1.2 + self.gap
         return availWidth, self.h
 
     def draw(self):
         c = self.canv
-        c.saveState()
-        c.setFillColor(self.color)
-        c.rect(0, self.h - 10.6, 5, 5, stroke=0, fill=1)
+        baseline = self.gap + 0.23 * self.fs
+        c.setFillColor(self.dash_color)
         c.setFont(FONT_B, self.fs)
-        c.drawString(10.5, self.h - 13.4, self.text.upper())
-        c.setStrokeColor(LINE)
-        c.setLineWidth(0.6)
-        c.line(0, 0.3, self.width, 0.3)
-        c.restoreState()
+        c.drawString(0, baseline, "—")
+        dash_w = stringWidth("—", FONT_B, self.fs)
+        c.setFillColor(self.color)
+        c.drawString(dash_w + 1.5, baseline, self.text)
+        if self.rule:
+            c.setStrokeColor(self.rule_color)
+            c.setLineWidth(0.6)
+            c.line(0, 0.3, self.width, 0.3)
 
 
-class RoundedPhoto(Flowable):
-    """Photo clipped to a rounded square with a teal frame."""
+class SquarePhoto(Flowable):
+    """Photo in a slightly rounded square with a thin green frame."""
 
-    def __init__(self, img_path, size=54, radius=9, border=TEAL, border_w=2.2):
+    def __init__(self, img_path, size=62, radius=3, border=PHOTO_BORDER, border_w=1.2):
         super().__init__()
         self.img_path = img_path
         self.size = size
@@ -138,17 +175,10 @@ class RoundedPhoto(Flowable):
         c = self.canv
         s, r = self.size, self.radius
         c.saveState()
+        c.setFillColor(colors.white)
+        c.roundRect(0, 0, s, s, r, stroke=0, fill=1)
         p = c.beginPath()
-        p.moveTo(0, r)
-        p.lineTo(0, s - r)
-        p.curveTo(0, s, 0, s, r, s)
-        p.lineTo(s - r, s)
-        p.curveTo(s, s, s, s, s, s - r)
-        p.lineTo(s, r)
-        p.curveTo(s, 0, s, 0, s - r, 0)
-        p.lineTo(r, 0)
-        p.curveTo(0, 0, 0, 0, 0, r)
-        p.close()
+        p.roundRect(0, 0, s, s, r)
         c.clipPath(p, stroke=0, fill=0)
         c.drawImage(self.img_path, 0, 0, s, s, preserveAspectRatio=True, anchor="c", mask="auto")
         c.restoreState()
@@ -160,9 +190,9 @@ class RoundedPhoto(Flowable):
 
 
 class Chips(Flowable):
-    """Flowable that lays out rounded 'chips' (tags) with wrapping."""
+    """Bordered rectangular chips (tags) with wrapping."""
 
-    def __init__(self, chips, font_size=7.5, h_pad=5, v_pad=2.8, gap=3.5, line_gap=4):
+    def __init__(self, chips, font_size=7.0, h_pad=4.5, v_pad=2.0, gap=3.2, line_gap=3.2):
         super().__init__()
         self.chips = chips           # list of (text, fg, bg, border)
         self.fs = font_size
@@ -171,7 +201,7 @@ class Chips(Flowable):
 
     def wrap(self, availWidth, availHeight):
         self.width = availWidth
-        self.chip_h = self.fs + 2 * self.vp + 0.6
+        self.chip_h = self.fs + 2 * self.vp + 0.8
         self.lines, line, x = [], [], 0
         for text, fg, bg, border in self.chips:
             w = stringWidth(text, FONT_B, self.fs) + 2 * self.hp
@@ -193,8 +223,8 @@ class Chips(Flowable):
             for text, fg, bg, border, w in line:
                 c.setFillColor(bg)
                 c.setStrokeColor(border)
-                c.setLineWidth(0.5)
-                c.roundRect(x, y, w, self.chip_h, 3.2, stroke=1, fill=1)
+                c.setLineWidth(0.6)
+                c.rect(x, y, w, self.chip_h, stroke=1, fill=1)
                 c.setFillColor(fg)
                 c.setFont(FONT_B, self.fs)
                 c.drawString(x + self.hp, y + self.vp, text)
@@ -202,20 +232,27 @@ class Chips(Flowable):
             y -= self.chip_h + self.lg
 
 
+class Probe(Flowable):
+    """Invisible marker: records the y position of the last flowable (page-space) for fit debugging."""
+
+    def __init__(self):
+        super().__init__()
+        self.y = None
+
+    def wrap(self, availWidth, availHeight):
+        return 0, 0
+
+    def draw(self):
+        self.y = self.canv.absolutePosition(0, 0)[1]
+
+
 # ----------------------------------------------------------------------------- layout helpers
-def P(text, style):
-    return Paragraph(esc(text), style)
-
-
-def PB(text, style):
-    return Paragraph(esc(text), style, bulletText="\u2022")
-
-
-def box(flowables, width, bg=BOX_BG, border=LINE, pad=7):
+def box(flowables, width, bg=PANEL_BG, border=PANEL_BORDER, pad=7, lw=0.8, radius=3):
     t = Table([[flowables]], colWidths=[width])
     t.setStyle(TableStyle([
         ("BACKGROUND", (0, 0), (-1, -1), bg),
-        ("BOX", (0, 0), (-1, -1), 0.5, border),
+        ("BOX", (0, 0), (-1, -1), lw, border),
+        ("ROUNDEDCORNERS", [radius, radius, radius, radius]),
         ("LEFTPADDING", (0, 0), (-1, -1), pad),
         ("RIGHTPADDING", (0, 0), (-1, -1), pad),
         ("TOPPADDING", (0, 0), (-1, -1), pad - 1),
@@ -226,20 +263,26 @@ def box(flowables, width, bg=BOX_BG, border=LINE, pad=7):
 
 
 def role(title, org, date, bullets, width):
+    pill_w = 78
     head = Table([[P(title, S_ROLE), P(date, S_PILL)],
                   [P(org, S_ORG), ""]],
-                 colWidths=[width - 74, 74])
+                 colWidths=[width - pill_w - 6, pill_w])
     head.setStyle(TableStyle([
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
         ("LEFTPADDING", (0, 0), (-1, -1), 0),
         ("RIGHTPADDING", (0, 0), (-1, -1), 0),
         ("TOPPADDING", (0, 0), (0, 0), 0),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 0.5),
+        ("BOTTOMPADDING", (0, 0), (0, 0), 1.5),
         ("TOPPADDING", (0, 1), (-1, -1), 0),
+        ("BOTTOMPADDING", (0, 1), (-1, -1), 1.5),
     ]))
-    out = [head, Spacer(1, 1.5)]
-    out += [PB(b, S_BULLET) for b in bullets]
+    out = [head]
+    out += [Paragraph(esc(b), S_BULLET, bulletText="›") for b in bullets]
     return out
+
+
+def icon(ch):
+    return '<font color="#15803D">%s</font> ' % ch
 
 
 # ----------------------------------------------------------------------------- content
@@ -249,6 +292,11 @@ SUMMARY = ("EC-Council CEH v12-certified Offensive Security Practitioner, AI Red
            "dark-web threat intelligence. Creator of RATAN OS, RatanSec (139-tool AI security agent with scope "
            "allow-lists and human-approval gates), and VAJRA v1.0. Proven track record of training 500+ "
            "professionals and students across six offensive cyber lab environments.")
+
+STATS = [("10+ Years", "Security & Training (6+ front-line)"),
+         ("500+", "Professionals & students trained"),
+         ("139 Tools", "Integrated in RatanSec AI Agent"),
+         ("5+ Repos", "Open-source security OS & labs")]
 
 ROLES = [
     dict(title="Ethical Hacker & AI Red Team Lead", org="Swastik Equator · New Delhi", date="2024 – Present",
@@ -274,7 +322,7 @@ ROLES = [
 
 DARK_WEB_HEAD = "Dark Web Analyst & Researcher"
 DARK_WEB_BODY = ("Tor-based OSINT on dark-web forums, marketplaces and leak sites — tracking leaked "
-                 "credentials, data dumps and threat-actor TTPs.")
+                 "credentials, data dumps and TTPs.")
 
 # Every tool below is one the user has actually used (from his Dark-Web Tools & OSINT reference sheet).
 DARK_WEB_TOOLS = [
@@ -288,12 +336,12 @@ DARK_WEB_TOOLS = [
 
 
 def dark_web_tools_markup():
-    from xml.sax.saxutils import escape
     lines = []
     for label, items in DARK_WEB_TOOLS:
-        lines.append('<font color="#6D28D9"><b>%s:</b></font> %s'
-                     % (escape(label), " · ".join(escape(t) for t in items)))
+        lines.append('<font color="#166534"><b>%s:</b></font> %s'
+                     % (esc(label), " · ".join(esc(t) for t in items)))
     return "<br/>".join(lines)
+
 
 EDU = [
     ("MS — Cybersecurity & Information Assurance", "Western Governors University, USA · 2023"),
@@ -301,25 +349,25 @@ EDU = [
 ]
 
 SKILL_CHIPS = [
-    ("AI Security", TEAL, TEAL_BG, TEAL_BORDER),
-    ("LLM Red Teaming", TEAL, TEAL_BG, TEAL_BORDER),
-    ("Agentic AI Security", TEAL, TEAL_BG, TEAL_BORDER),
-    ("Prompt Injection", TEAL, TEAL_BG, TEAL_BORDER),
-    ("VAPT", TEAL, TEAL_BG, TEAL_BORDER),
-    ("OWASP Top 10", TEAL, TEAL_BG, TEAL_BORDER),
-    ("API Security", TEAL, TEAL_BG, TEAL_BORDER),
-    ("Red Teaming", TEAL, TEAL_BG, TEAL_BORDER),
-    ("Network Pentest", TEAL, TEAL_BG, TEAL_BORDER),
-    ("Incident Response", TEAL, TEAL_BG, TEAL_BORDER),
-    ("CTF Design", TEAL, TEAL_BG, TEAL_BORDER),
-    ("Dark Web Analysis", PURPLE, PURPLE_BG, PURPLE_BORDER),
-    ("OSINT / Threat Intel", PURPLE, PURPLE_BG, PURPLE_BORDER),
+    ("AI Security", INK, colors.white, CHIP_BORDER),
+    ("LLM Red Teaming", INK, colors.white, CHIP_BORDER),
+    ("Agentic AI Security", INK, colors.white, CHIP_BORDER),
+    ("Prompt Injection", INK, colors.white, CHIP_BORDER),
+    ("VAPT", INK, colors.white, CHIP_BORDER),
+    ("OWASP Top 10", INK, colors.white, CHIP_BORDER),
+    ("API Security", INK, colors.white, CHIP_BORDER),
+    ("Red Teaming", INK, colors.white, CHIP_BORDER),
+    ("Network Pentest", INK, colors.white, CHIP_BORDER),
+    ("Incident Response", INK, colors.white, CHIP_BORDER),
+    ("CTF Design", INK, colors.white, CHIP_BORDER),
+    ("Dark Web Analysis", GREEN, GREEN_PILL_BG, colors.HexColor("#16A34A")),
+    ("OSINT / Threat Intel", GREEN, GREEN_PILL_BG, colors.HexColor("#16A34A")),
 ]
 
 TOOLS = [
-    ("Offensive:", "Metasploit · Nmap · Burp Suite · Wireshark · Aircrack-ng · Nuclei · SQLMap"),
-    ("Scanners & OS:", "Nessus · OWASP ZAP · Kali Linux · Parrot OS · RATAN OS"),
-    ("Virtual Labs:", "VAPT Lab · Exploit Lab · OWASP API Lab · Wireless Lab · CTF Arena · Linux Lab"),
+    ("Offensive", "Metasploit · Nmap · Burp Suite · Wireshark · Aircrack-ng · Nuclei · SQLMap"),
+    ("Scanners & OS", "Nessus · OWASP ZAP · Kali Linux · Parrot OS · RATAN OS"),
+    ("Virtual Labs", "VAPT Lab · Exploit Lab · OWASP API Lab · Wireless Lab · CTF Arena · Linux Lab"),
 ]
 
 PUBS = [
@@ -343,16 +391,15 @@ PROJECTS = [
 
 # ----------------------------------------------------------------------------- build
 def build():
-    # crisp photo for high-res output (720 px ≈ 650 dpi at print size)
+    # crisp photo for high-res output (720 px ≈ 800 dpi at print size)
     from PIL import Image as PILImage
     im = PILImage.open(PHOTO).convert("RGB")
     im = im.resize((720, 720), PILImage.LANCZOS)
     buf = io.BytesIO()
     im.save(buf, format="JPEG", quality=92, optimize=True)
-    photo_bytes = buf.getvalue()
     photo_path = os.path.join(ROOT, "cv-source", "_photo_small.jpg")
     with open(photo_path, "wb") as f:
-        f.write(photo_bytes)
+        f.write(buf.getvalue())
 
     doc = BaseDocTemplate(OUT_PDF, pagesize=A4, leftMargin=M_L, rightMargin=M_R, topMargin=M_T,
                           bottomMargin=M_B, title="Ratan Kumar Patel — CEH v12 | AI Red Team Lead | Dark Web Researcher",
@@ -364,131 +411,159 @@ def build():
 
     story = []
 
-    # ---- header: photo | name/title/contact | badge
+    # ---- header: photo | name / title / contacts | badges
     name_cell = [
         P("RATAN KUMAR PATEL", S_NAME),
-        Spacer(1, 1),
-        P("Cybersecurity Practitioner · AI Red Team Lead & Ethical Hacking Trainer", S_TITLE),
-        P("Dark Web Analyst & Researcher", S_TITLE),
-        Spacer(1, 2.5),
-        P("+91 8700914564 | Email: patelratan460@gmail.com | Location: South Extension, New Delhi", S_CONTACT),
-        P("Portfolio: ratan-patel.github.io | GitHub: github.com/Ratan-patel | Indian Passport (Valid 2029) · English, Hindi · Immediate Joiner", S_CONTACT),
+        Spacer(1, 0.5),
+        PM(icon("●") + "<b>Cybersecurity Practitioner · AI Red Team Lead</b>", S_TITLE),
+        PM(icon("●") + "<b>Ethical Hacking Trainer · Dark Web Analyst &amp; Researcher</b>", S_TITLE),
+        Spacer(1, 2),
+        PM(icon("⌂") + "South Extension, New Delhi &nbsp;&nbsp; " + icon("☎") + "+91 8700914564 &nbsp;&nbsp; "
+           + icon("✈") + "Indian Passport (Valid 2029)", S_CONTACT),
+        PM(icon("✉") + "patelratan460@gmail.com &nbsp;&nbsp; " + icon("♁") +
+           "ratan-patel.github.io · github.com/Ratan-patel &nbsp;&nbsp; English, Hindi", S_CONTACT),
     ]
-    badge = Table([[P("CEH v12 CERTIFIED", S_BADGE)]], colWidths=[98], rowHeights=[15])
-    badge.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, -1), TEAL),
-        ("ROUNDEDCORNERS", [4, 4, 4, 4]),
-        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+
+    def badge(text, style, width, bg, border=None):
+        b = Table([[P(text, style)]], colWidths=[width], rowHeights=[15])
+        ts = [("BACKGROUND", (0, 0), (-1, -1), bg),
+              ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+              ("LEFTPADDING", (0, 0), (-1, -1), 0), ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+              ("TOPPADDING", (0, 0), (-1, -1), 0), ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
+              ("ROUNDEDCORNERS", [3, 3, 3, 3])]
+        if border is not None:
+            ts.append(("BOX", (0, 0), (-1, -1), 0.8, border))
+        b.setStyle(TableStyle(ts))
+        return b
+
+    badge_cell = [badge("READY TO JOIN", S_BADGE_DARK, 92, GREEN), Spacer(1, 4),
+                  badge("CEH V12 CERTIFIED", S_BADGE_LIGHT, 92, GREEN_BOX_BG, GREEN_BOX_BORDER)]
+    badges = Table([[badge_cell]], colWidths=[96])
+    badges.setStyle(TableStyle([
+        ("VALIGN", (0, 0), (-1, -1), "TOP"), ("ALIGN", (0, 0), (-1, -1), "RIGHT"),
         ("LEFTPADDING", (0, 0), (-1, -1), 0), ("RIGHTPADDING", (0, 0), (-1, -1), 0),
-        ("TOPPADDING", (0, 0), (-1, -1), 0), ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
-    ]))
-    badge_cell = [badge, Spacer(1, 2), P("EC-Council Accredited", S_BADGE_SUB)]
-    header = Table([[RoundedPhoto(photo_path), name_cell, badge_cell]],
-                   colWidths=[62, CONTENT_W - 62 - 104, 104])
+        ("TOPPADDING", (0, 0), (-1, -1), 1), ("BOTTOMPADDING", (0, 0), (-1, -1), 0)]))
+    badges.hAlign = "RIGHT"
+
+    photo = SquarePhoto(photo_path, size=64)
+    header = Table([[photo, name_cell, badges]],
+                   colWidths=[74, CONTENT_W - 74 - 100, 100])
     header.setStyle(TableStyle([
-        ("VALIGN", (0, 0), (0, 0), "TOP"),
-        ("VALIGN", (1, 0), (2, 0), "TOP"),
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
         ("LEFTPADDING", (0, 0), (-1, -1), 0),
-        ("RIGHTPADDING", (0, 0), (0, 0), 8),
-        ("RIGHTPADDING", (1, 0), (1, 0), 0),
-        ("RIGHTPADDING", (2, 0), (2, 0), 0),
+        ("RIGHTPADDING", (0, 0), (0, 0), 10),
+        ("RIGHTPADDING", (1, 0), (2, 0), 0),
         ("TOPPADDING", (0, 0), (-1, -1), 0),
         ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
-        ("TOPPADDING", (2, 0), (2, 0), 2),
     ]))
-    story += [header, Spacer(1, 8), HRFlowable(width="100%", thickness=0.6, color=LINE, spaceAfter=8)]
+    pr_hdr = Probe()
+    story += [header, pr_hdr, Spacer(1, 5), HRFlowable(width="100%", thickness=1.1, color=GREEN, spaceAfter=5)]
 
-    # ---- stat boxes
-    stats = [("10+ Years", "Security & Training (6+ Front-line)"),
-             ("500+", "Professionals & Students Trained"),
-             ("139 Tools", "Integrated in RatanSec AI Agent"),
-             ("5+ Repos", "Open-Source Security OS & Labs")]
-    gap_w = 8
-    stat_w = (CONTENT_W - 3 * gap_w) / 4
-    row, widths = [], []
-    for i, (num, cap) in enumerate(stats):
-        row.append([P(num, S_STAT_NUM), P(cap, S_STAT_CAP)])
-        widths.append(stat_w)
-        if i < 3:
-            row.append("")
-            widths.append(gap_w)
-    stat_t = Table([row], colWidths=widths)
-    style = [("VALIGN", (0, 0), (-1, -1), "TOP"),
-             ("LEFTPADDING", (0, 0), (-1, -1), 6), ("RIGHTPADDING", (0, 0), (-1, -1), 4),
-             ("TOPPADDING", (0, 0), (-1, -1), 4), ("BOTTOMPADDING", (0, 0), (-1, -1), 4)]
-    for i in range(4):
-        c = i * 2
-        style += [("LINEABOVE", (c, 0), (c, 0), 2.2, TEAL),
-                  ("BACKGROUND", (c, 0), (c, 0), colors.white)]
-    for i in range(3):
-        c = i * 2 + 1
-        style += [("LEFTPADDING", (c, 0), (c, 0), 0), ("RIGHTPADDING", (c, 0), (c, 0), 0),
-                  ("TOPPADDING", (c, 0), (c, 0), 0), ("BOTTOMPADDING", (c, 0), (c, 0), 0)]
-    stat_t.setStyle(TableStyle(style))
-    story += [stat_t, Spacer(1, 8)]
+    # ---- stats strip
+    cells, widths = [], []
+    for i, (num, cap) in enumerate(STATS):
+        cells.append([P(num, S_STAT_N), P(cap, S_STAT_C)])
+        widths.append(CONTENT_W / 4.0)
+    strip = Table([cells], colWidths=widths)
+    strip.setStyle(TableStyle([
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("LEFTPADDING", (0, 0), (-1, -1), 8), ("RIGHTPADDING", (0, 0), (-1, -1), 6),
+        ("TOPPADDING", (0, 0), (-1, -1), 2.5), ("BOTTOMPADDING", (0, 0), (-1, -1), 2.5),
+        ("LINEBELOW", (0, 0), (-1, -1), 0.5, LINE),
+        ("LINEAFTER", (0, 0), (-2, -1), 0.5, LINE),
+        ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#FAFBFC")),
+    ]))
+    pr_strip = Probe()
+    if STRIP:
+        story += [strip, pr_strip, Spacer(1, 5)]
 
-    # ---- DARK WEB highlight band (purple)
-    dw = Table([[[P(DARK_WEB_HEAD, S_DW_HEAD), Spacer(1, 1.5), P(DARK_WEB_BODY, S_DW_BODY),
-                  Spacer(1, 2.5), Paragraph(dark_web_tools_markup(), S_DW_TOOLS)]]],
-               colWidths=[CONTENT_W])
+    # ---- DARK WEB highlight box (green tint, full width)
+    dw_inner = [
+        DashHeading(DARK_WEB_HEAD, size=9.8, rule=False, gap=2),
+        P(DARK_WEB_BODY, S_DW_BODY),
+        Spacer(1, 1.5),
+        PM(dark_web_tools_markup(), S_DW_TOOLS),
+    ]
+    dw = Table([[dw_inner]], colWidths=[CONTENT_W])
     dw.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, -1), PURPLE_BG),
-        ("LINEBEFORE", (0, 0), (0, 0), 3, PURPLE),
-        ("ROUNDEDCORNERS", [3, 3, 3, 3]),
-        ("LEFTPADDING", (0, 0), (-1, -1), 9), ("RIGHTPADDING", (0, 0), (-1, -1), 9),
-        ("TOPPADDING", (0, 0), (-1, -1), 4.5), ("BOTTOMPADDING", (0, 0), (-1, -1), 4.5),
+        ("BACKGROUND", (0, 0), (-1, -1), GREEN_BOX_BG),
+        ("BOX", (0, 0), (-1, -1), 0.8, GREEN_BOX_BORDER),
+        ("LINEBEFORE", (0, 0), (0, 0), 3.5, GREEN),
+        ("LEFTPADDING", (0, 0), (-1, -1), 10), ("RIGHTPADDING", (0, 0), (-1, -1), 9),
+        ("TOPPADDING", (0, 0), (-1, -1), 4), ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
     ]))
-    story += [dw, Spacer(1, 4)]
+    pr_dw = Probe()
+    story += [dw, pr_dw, Spacer(1, 7)]
 
-    # ---- two columns
-    left = [SectionHeader("Professional Summary", space_before=2),
-            P(SUMMARY, S_BODY),
-            SectionHeader("Professional Experience")]
-    for r in ROLES:
+    # ---- left column: summary, experience, publications
+    left = [DashHeading("Professional Summary"), Spacer(1, 3.5), P(SUMMARY, S_BODY), Spacer(1, 5),
+            DashHeading("Professional Experience"), Spacer(1, 4)]
+    for i, r in enumerate(ROLES):
         left += role(r["title"], r["org"], r["date"], r["bullets"], LEFT_W)
-        left.append(Spacer(1, 6.5))
-    left.pop()  # drop trailing spacer
-
-    right = [SectionHeader("Education", space_before=2)]
-    for t, s in EDU:
-        right += [P(t, S_BOX_TITLE), P(s, S_BOX), Spacer(1, 3.5)]
-    right.append(SectionHeader("Certifications & Bug Bounty"))
-    right.append(box([P("CEH v12 — EC-Council", S_BOX_TITLE),
-                      P("ECC92840 · Valid Jul 2024 – Jul 2027", S_BOX),
-                      Spacer(1, 2),
-                      P("Bug Bounty Platforms:", S_BOX_TITLE),
-                      P("Synack · Bugcrowd · HackerOne", S_BOX)], RIGHT_INNER))
-    right.append(SectionHeader("Core Skills"))
-    right.append(Chips(SKILL_CHIPS))
-    right.append(SectionHeader("Security Tools & Labs"))
-    tools = []
-    for k, v in TOOLS:
-        tools.append(Paragraph("<b>%s</b> %s" % (esc(k), esc(v)), S_BOX))
-    right.append(box(tools, RIGHT_INNER))
-    right.append(SectionHeader("Publications & Courses"))
+        left.append(Spacer(1, 4.5 if i < len(ROLES) - 1 else 5))
     pubs = []
     for t, d in PUBS:
-        pubs += [P(t, S_BOX_TITLE), P(d, S_BOX)]
-    right.append(box(pubs, RIGHT_INNER))
+        pubs += [P(t, S_BOX_T), Spacer(1, 1.5), P(d, S_BOX)]
+    if not PUBS_PANEL:
+        left += [DashHeading("Publications & Courses"), Spacer(1, 4)]
+        left.append(box(pubs, LEFT_W, pad=7))
+    pr_left = Probe()
+    left.append(pr_left)
 
-    cols = Table([[left, right]], colWidths=[LEFT_W, RIGHT_W])
-    cols.setStyle(TableStyle([
+    # ---- right panel (grey bordered): education, certifications, skills, tools
+    rp = [DashHeading("Education", size=9.2, gap=1.6), Spacer(1, 3)]
+    for i, (t, s_) in enumerate(EDU):
+        rp += [P(t, S_BOX_T), P(s_, S_BOX)]
+        if i < len(EDU) - 1:
+            rp.append(Spacer(1, 3))
+    rp.append(Spacer(1, 5))
+
+    rp += [DashHeading("Certifications & Bug Bounty", size=9.2, gap=1.6), Spacer(1, 3),
+           P("CEH v12 — EC-Council", S_BOX_T),
+           P("ECC92840 · Valid Jul 2024 – Jul 2027", S_BOX),
+           Spacer(1, 2),
+           P("Bug Bounty Platforms: Synack · Bugcrowd · HackerOne", S_BOX),
+           Spacer(1, 5)]
+
+    rp += [DashHeading("Core Skills", size=9.2, gap=1.6), Spacer(1, 3), Chips(SKILL_CHIPS, font_size=knob("CHIPS", 6.8)), Spacer(1, 5.5)]
+
+    rp += [DashHeading("Security Tools & Labs", size=9.2, gap=1.6), Spacer(1, 3)]
+    cols_tools = [[x.strip() for x in v.split("·")] for _, v in TOOLS]
+    n_rows = max(len(c) for c in cols_tools)
+    trows = [[P(k, S_TBL_H) for k, _ in TOOLS]]
+    for ri in range(n_rows):
+        trows.append([P(c[ri], S_TBL) if ri < len(c) else "" for c in cols_tools])
+    cw = PANEL_IN / 3.0
+    tt = Table(trows, colWidths=[cw] * 3)
+    tt.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, 0), GREEN_BOX_BG),
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
-        ("LEFTPADDING", (0, 0), (0, 0), 0), ("RIGHTPADDING", (0, 0), (0, 0), 0),
-        ("LEFTPADDING", (1, 0), (1, 0), COL_GAP), ("RIGHTPADDING", (1, 0), (1, 0), 0),
-        ("TOPPADDING", (0, 0), (-1, -1), 0), ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
+        ("BOX", (0, 0), (-1, -1), 0.6, PANEL_BORDER),
+        ("LINEBELOW", (0, 0), (-1, 0), 0.5, PANEL_BORDER),
+        ("INNERGRID", (0, 0), (-1, 0), 0.5, LINE),
+        ("LEFTPADDING", (0, 0), (-1, -1), 4), ("RIGHTPADDING", (0, 0), (-1, -1), 3),
+        ("TOPPADDING", (0, 0), (-1, -1), 1.0), ("BOTTOMPADDING", (0, 0), (-1, -1), 1.0),
     ]))
-    story += [cols, Spacer(1, 8)]
+    rp += [tt]
+    if PUBS_PANEL:
+        rp += [Spacer(1, 5.5), DashHeading("Publications & Courses", size=9.2, gap=1.6), Spacer(1, 3)]
+        rp.append(box(pubs, PANEL_IN, bg=colors.white, border=PANEL_BORDER, pad=6))
+    pr_rp = Probe()
+    rp.append(pr_rp)
 
-    # ---- projects row (full width)
-    story.append(SectionHeader("Selected Open-Source & Security Projects (GitHub)", space_before=2))
+    panel = box(rp, PANEL_W, bg=PANEL_BG, border=PANEL_BORDER, pad=7, lw=0.9, radius=4)
+
+    # ---- project cards (full width, below the columns)
     pgap = 8
     card_w = (CONTENT_W - 2 * pgap) / 3
     prow, pwidths = [], []
     for i, (t, sub, body, link) in enumerate(PROJECTS):
-        prow.append(box([P(t, S_CARD_TITLE), P(sub, S_CARD_SUB), Spacer(1, 2), P(body, S_CARD_BODY),
-                         Spacer(1, 2.5), P(link, S_CARD_LINK)], card_w, pad=6))
+        # break long links after the user-name segment instead of mid-word
+        link_markup = esc(link).replace("Ratan-patel/Ratan-patel.github.io",
+                                        "Ratan-patel/<br/>Ratan-patel.github.io")
+        prow.append(box([P(t, S_CARD_T), P(sub, S_CARD_SUB), Spacer(1, 1.5), P(body, S_CARD_BODY),
+                         Spacer(1, 1.5), PM(link_markup, S_CARD_LINK)], card_w, pad=6))
         pwidths.append(card_w)
         if i < 2:
             prow.append("")
@@ -497,16 +572,37 @@ def build():
     proj.setStyle(TableStyle([
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
         ("LEFTPADDING", (0, 0), (-1, -1), 0), ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+        ("TOPPADDING", (0, 0), (-1, -1), 0), ("BOTTOMPADDING", (0, 0), (-1, -1), 0)]))
+
+    cols = Table([[left, panel]], colWidths=[LEFT_W, PANEL_W])
+    cols.setStyle(TableStyle([
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("LEFTPADDING", (0, 0), (-1, -1), 0), ("RIGHTPADDING", (0, 0), (-1, -1), 0),
         ("TOPPADDING", (0, 0), (-1, -1), 0), ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
     ]))
-    story += [proj, Spacer(1, 8),
-              HRFlowable(width="100%", thickness=0.6, color=LINE, spaceAfter=3),
-              P("Ratan Kumar Patel · Cybersecurity Practitioner · +91 8700914564 · patelratan460@gmail.com · "
-                "Portfolio: ratan-patel.github.io · GitHub: github.com/Ratan-patel", S_FOOT)]
+    pr_cols = Probe()
+    story += [cols, pr_cols, Spacer(1, 5),
+              DashHeading("Selected Open-Source & Security Projects (GitHub)"), Spacer(1, 4),
+              proj, Spacer(1, 4)]
+
+    # ---- footer
+    foot = Table([[P("Ratan Kumar Patel — Cybersecurity Practitioner | Contact: +91 8700914564", S_FOOT),
+                   P("Page 1 of 1", S_FOOT_R)]], colWidths=[CONTENT_W - 70, 70])
+    foot.setStyle(TableStyle([
+        ("VALIGN", (0, 0), (-1, -1), "BOTTOM"),
+        ("LEFTPADDING", (0, 0), (-1, -1), 0), ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+        ("TOPPADDING", (0, 0), (-1, -1), 3), ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
+        ("LINEABOVE", (0, 0), (-1, 0), 0.6, LINE),
+    ]))
+    probe = Probe()
+    story += [foot, probe]
 
     doc.build(story)
+    print("leftover (pt above bottom margin):", None if probe.y is None else round(probe.y - M_B, 1))
+    for nm, pr in [("after header", pr_hdr), ("after strip", pr_strip), ("after dw", pr_dw), ("left end", pr_left), ("panel end", pr_rp), ("after cols", pr_cols)]:
+        print("  y", nm, None if pr.y is None else round(pr.y, 1))
 
-    # ---- PNG preview (150 dpi)
+    # ---- PNG preview (300 dpi)
     try:
         import pymupdf
         d = pymupdf.open(OUT_PDF)
