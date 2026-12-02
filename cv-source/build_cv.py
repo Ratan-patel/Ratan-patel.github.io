@@ -69,13 +69,13 @@ PALETTES = {
         PAGE_BG=None, WASH=None,
         GREEN="#166534", GREEN_MID="#15803D", ACCENT="#16A34A", HEAD_GRAD=("#15803D", "#0E7490"),
         NAME_GRAD=("#0B1220", "#15803D", "#0E7490"), NAME_INK="#0B1220", KW="#15803D", ORG="#6D28D9",
-        NAVY="#F5F3FF", BAND_HEAD="#4C1D95", MINT="#6D28D9", BAND_TEXT="#374151",
-        DW_BORDER="#8B5CF6", DW_BAR="#8B5CF6", TITLE_DW="#6D28D9", NAVY_LINK="#1D4ED8",
+        NAVY="#FFFFFF", BAND_HEAD="#5B21B6", MINT="#6D28D9", BAND_TEXT="#374151",
+        DW_BORDER="#CDD3D9", DW_BAR="#FFFFFF", TITLE_DW="#6D28D9", NAVY_LINK="#1D4ED8",
         INK="#0F172A", BODY="#1F2937", MUTED="#64748B", LINE="#D5DAE0", CONTACT="#374151",
         PANEL_BG="#F4F5F7", PANEL_BORDER="#CDD3D9", WHITE_BOX="#FFFFFF", CHIP_BG="#FFFFFF", CHIP_BORDER="#94A3B8",
-        PILL_BG="#EDE9FE", PILL_TEXT="#5B21B6", DW_CHIP_TEXT="#5B21B6", DW_CHIP_BG="#EDE9FE", DW_CHIP_BORDER="#A78BFA",
-        GREEN_BOX_BG="#F0FDF4", GREEN_BOX_BORDER="#86EFAC", BADGE_BG="#166534", BADGE_TEXT="#FFFFFF",
-        PHOTO_BORDER="#2F855A",
+        PILL_BG="#FFFFFF", PILL_TEXT="#5B21B6", DW_CHIP_TEXT="#5B21B6", DW_CHIP_BG="#FFFFFF", DW_CHIP_BORDER="#94A3B8",
+        GREEN_BOX_BG="#FFFFFF", GREEN_BOX_BORDER="#CDD3D9", BADGE_BG="#FFFFFF", BADGE_TEXT="#15803D",
+        PHOTO_BORDER="#CDD3D9",
     ),
 }
 _P = PALETTES[THEME if THEME in PALETTES else "light"]
@@ -525,10 +525,8 @@ def build():
         if PAGE_BG:
             c.setFillColor(colors.HexColor(PAGE_BG))
             c.rect(0, 0, PAGE_W, PAGE_H, stroke=0, fill=1)
-        c.setFillColor(GREEN)
-        c.rect(0, PAGE_H - 7, PAGE_W, 7, stroke=0, fill=1)
-        c.setFillColor(ACCENT)
-        c.rect(0, PAGE_H - 9.5, PAGE_W, 2.5, stroke=0, fill=1)
+        c.setFillColor(LINE)
+        c.rect(0, PAGE_H - 5, PAGE_W, 5, stroke=0, fill=1)
         c.restoreState()
 
     doc.addPageTemplates([PageTemplate(id="page", frames=[frame], onPage=on_page)])
@@ -560,7 +558,7 @@ def build():
         b.setStyle(TableStyle(ts))
         return b
 
-    badge_cell = [badge("READY TO JOIN", S_BADGE_DARK, 92, BADGE_BG), Spacer(1, 4),
+    badge_cell = [badge("READY TO JOIN", S_BADGE_DARK, 92, BADGE_BG, LINE), Spacer(1, 4),
                   badge("CEH V12 CERTIFIED", S_BADGE_LIGHT, 92, GREEN_BOX_BG, GREEN_BOX_BORDER)]
     badges = Table([[badge_cell]], colWidths=[96])
     badges.setStyle(TableStyle([
@@ -581,7 +579,7 @@ def build():
         ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
     ]))
     pr_hdr = Probe()
-    story += [header, pr_hdr, Spacer(1, 5), HRFlowable(width="100%", thickness=1.1, color=GREEN, spaceAfter=5)]
+    story += [header, pr_hdr, Spacer(1, 5), HRFlowable(width="100%", thickness=1.0, color=LINE, spaceAfter=5)]
 
     # ---- stats strip
     cells, widths = [], []
@@ -595,7 +593,7 @@ def build():
         ("TOPPADDING", (0, 0), (-1, -1), 2.5), ("BOTTOMPADDING", (0, 0), (-1, -1), 2.5),
         ("LINEBELOW", (0, 0), (-1, -1), 0.5, LINE),
         ("LINEAFTER", (0, 0), (-2, -1), 0.5, LINE),
-        ("BACKGROUND", (0, 0), (-1, -1), GREEN_BOX_BG),
+        ("BACKGROUND", (0, 0), (-1, -1), colors.white),
     ]))
     pr_strip = Probe()
     if STRIP:
@@ -603,7 +601,7 @@ def build():
 
     # ---- DARK WEB highlight box (green tint, full width)
     dw_inner = [
-        DashHeading(DARK_WEB_HEAD, size=9.8, rule=False, gap=2, color=BAND_HEAD, dash_color=MINT, grad=None),
+        DashHeading(DARK_WEB_HEAD, size=9.8, rule=False, gap=2, color=BAND_HEAD, dash_color=MINT, grad=("#6D28D9", "#1D4ED8")),
         P(DARK_WEB_BODY, S_DW_BODY),
         Spacer(1, 1.5),
         PM(dark_web_tools_markup(), S_DW_TOOLS),
