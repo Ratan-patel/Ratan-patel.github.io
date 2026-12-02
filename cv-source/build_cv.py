@@ -51,32 +51,40 @@ FONT, FONT_B = "DJ", "DJ-B"
 THEME = KNOBS.get("THEME", "dark")
 
 PALETTES = {
-    # deep-navy "light dark" page, mint/green accents (matches ratan-patel.github.io dark site)
+    # deep-navy page + soft watercolour wash, mint→sky→lavender gradient text
     "dark": dict(
-        PAGE_BG=("#0B1324", "#152238"), GREEN="#4ADE80", GREEN_MID="#86EFAC", ACCENT="#86EFAC",
-        NAME_INK="#F8FAFC", KW="#4ADE80", NAVY="#0A1120", BAND_HEAD="#FFFFFF", MINT="#86EFAC",
-        BAND_TEXT="#CBD5E1", BAND_BORDER="#22C55E", NAVY_LINK="#7DD3FC", INK="#F1F5F9", BODY="#CBD5E1",
-        MUTED="#94A3B8", LINE="#2B3B57", CONTACT="#B6C2D6", PANEL_BG="#142036", PANEL_BORDER="#2B3B57",
-        WHITE_BOX="#1B2942", CHIP_BG="#1B2942", CHIP_BORDER="#475569", DW_CHIP_TEXT="#BBF7D0",
-        DW_CHIP_BG="#14532D", DW_CHIP_BORDER="#22C55E", GREEN_PILL_BG="#14532D", GREEN_BOX_BG="#14532D",
-        GREEN_BOX_BORDER="#22C55E", BADGE_BG="#22C55E", BADGE_TEXT="#052E16", PHOTO_BORDER="#22C55E",
+        PAGE_BG=("#0B1324", "#152238"), WASH=("#0B1324", ["#0F766E", "#5B21B6", "#0369A1"], 90),
+        GREEN="#6EE7B7", GREEN_MID="#86EFAC", ACCENT="#6EE7B7", HEAD_GRAD=("#6EE7B7", "#7DD3FC"),
+        NAME_GRAD=("#A7F3D0", "#7DD3FC", "#C4B5FD"), NAME_INK="#F8FAFC", KW="#6EE7B7", ORG="#C4B5FD",
+        NAVY="#0A1120", BAND_HEAD="#FFFFFF", MINT="#C4B5FD", BAND_TEXT="#CBD5E1",
+        DW_BORDER="#A78BFA", DW_BAR="#A78BFA", TITLE_DW="#C4B5FD", NAVY_LINK="#7DD3FC",
+        INK="#F1F5F9", BODY="#CBD5E1", MUTED="#94A3B8", LINE="#2B3B57", CONTACT="#B6C2D6",
+        PANEL_BG="#142036", PANEL_BORDER="#2B3B57", WHITE_BOX="#1B2942", CHIP_BG="#1B2942", CHIP_BORDER="#475569",
+        PILL_BG="#1E1B4B", PILL_TEXT="#C4B5FD", DW_CHIP_TEXT="#DDD6FE", DW_CHIP_BG="#2E1065", DW_CHIP_BORDER="#A78BFA",
+        GREEN_BOX_BG="#14532D", GREEN_BOX_BORDER="#22C55E", BADGE_BG="#22C55E", BADGE_TEXT="#052E16",
+        PHOTO_BORDER="#22C55E",
     ),
-    # white print-friendly version of the same design
+    # white print version: same design, soft pastel wash, green→teal gradient headings
     "light": dict(
-        PAGE_BG=None, GREEN="#166534", GREEN_MID="#15803D", ACCENT="#16A34A",
-        NAME_INK="#0B1220", KW="#15803D", NAVY="#0F172A", BAND_HEAD="#FFFFFF", MINT="#86EFAC",
-        BAND_TEXT="#E2E8F0", BAND_BORDER=None, NAVY_LINK="#1E3A8A", INK="#0F172A", BODY="#1F2937",
-        MUTED="#64748B", LINE="#D5DAE0", CONTACT="#374151", PANEL_BG="#F4F5F7", PANEL_BORDER="#CDD3D9",
-        WHITE_BOX="#FFFFFF", CHIP_BG="#FFFFFF", CHIP_BORDER="#94A3B8", DW_CHIP_TEXT="#166534",
-        DW_CHIP_BG="#DCFCE7", DW_CHIP_BORDER="#16A34A", GREEN_PILL_BG="#DCFCE7", GREEN_BOX_BG="#F0FDF4",
-        GREEN_BOX_BORDER="#86EFAC", BADGE_BG="#166534", BADGE_TEXT="#FFFFFF", PHOTO_BORDER="#2F855A",
+        PAGE_BG=None, WASH=("#FFFFFF", ["#A7F3D0", "#DDD6FE", "#BAE6FD"], 70),
+        GREEN="#166534", GREEN_MID="#15803D", ACCENT="#16A34A", HEAD_GRAD=("#15803D", "#0E7490"),
+        NAME_GRAD=("#0B1220", "#15803D", "#0E7490"), NAME_INK="#0B1220", KW="#15803D", ORG="#6D28D9",
+        NAVY="#F5F3FF", BAND_HEAD="#4C1D95", MINT="#6D28D9", BAND_TEXT="#374151",
+        DW_BORDER="#8B5CF6", DW_BAR="#8B5CF6", TITLE_DW="#6D28D9", NAVY_LINK="#1D4ED8",
+        INK="#0F172A", BODY="#1F2937", MUTED="#64748B", LINE="#D5DAE0", CONTACT="#374151",
+        PANEL_BG="#F4F5F7", PANEL_BORDER="#CDD3D9", WHITE_BOX="#FFFFFF", CHIP_BG="#FFFFFF", CHIP_BORDER="#94A3B8",
+        PILL_BG="#EDE9FE", PILL_TEXT="#5B21B6", DW_CHIP_TEXT="#5B21B6", DW_CHIP_BG="#EDE9FE", DW_CHIP_BORDER="#A78BFA",
+        GREEN_BOX_BG="#F0FDF4", GREEN_BOX_BORDER="#86EFAC", BADGE_BG="#166534", BADGE_TEXT="#FFFFFF",
+        PHOTO_BORDER="#2F855A",
     ),
 }
 _P = PALETTES[THEME if THEME in PALETTES else "dark"]
 PAGE_BG = _P["PAGE_BG"]
 for _k, _v in _P.items():
-    if _k != "PAGE_BG":
-        globals()[_k] = colors.HexColor(_v) if _v else None
+    if _k not in ("PAGE_BG", "WASH"):
+        globals()[_k] = colors.HexColor(_v) if (isinstance(_v, str) and _v) else (None if _v is None else _v)
+WASH = _P["WASH"]
+BAND_BORDER = DW_BORDER
 
 
 def hx(c):
@@ -127,9 +135,9 @@ S_BODY = st("body", fontSize=knob("BOD", 8.4), leading=knob("BOD", 8.4) * 1.3, t
 S_BULLET = st("bullet", fontSize=knob("BUL", 8.3), leading=knob("BUL", 8.3) * knob("BULR", 1.26), textColor=BODY, leftIndent=9, bulletIndent=-9,
               bulletFontName=FONT_B, bulletFontSize=knob("BUL", 8.3), bulletColor=ACCENT, spaceAfter=1.0)
 S_ROLE = st("role", fontName=FONT_B, fontSize=9.6, leading=11.6, textColor=NAME_INK)
-S_ORG = st("org", fontName=FONT_B, fontSize=8.0, leading=10.0, textColor=GREEN_MID)
-S_PILL = st("pill", fontName=FONT_B, fontSize=7.3, leading=9, textColor=GREEN, alignment=TA_CENTER,
-            backColor=GREEN_PILL_BG, borderPadding=(2.5, 5, 2.5, 5), borderRadius=3)
+S_ORG = st("org", fontName=FONT_B, fontSize=8.0, leading=10.0, textColor=ORG)
+S_PILL = st("pill", fontName=FONT_B, fontSize=7.3, leading=9, textColor=PILL_TEXT, alignment=TA_CENTER,
+            backColor=PILL_BG, borderPadding=(2.5, 5, 2.5, 5), borderRadius=3)
 S_BOX_T = st("box_t", fontName=FONT_B, fontSize=8.1, leading=10.1, textColor=INK)
 S_BOX = st("box", fontSize=7.6, leading=9.6, textColor=BODY)
 S_STAT_N = st("stat_n", fontName=FONT_B, fontSize=12, leading=14, textColor=GREEN_MID)
@@ -147,11 +155,78 @@ S_FOOT_R = st("foot_r", fontSize=6.9, leading=8.6, textColor=MUTED, alignment=TA
 
 
 # ----------------------------------------------------------------------------- custom flowables
+_GT_CACHE = {}
+
+
+def _gradient_png(text, font_name, size, grad_hexes):
+    """Render 'text' filled with a horizontal watercolour gradient -> PNG path (cached)."""
+    from PIL import Image as PILImage, ImageFont
+    key = (text, font_name, round(size, 2), tuple(grad_hexes))
+    if key in _GT_CACHE:
+        return _GT_CACHE[key]
+    S = 6  # px per pt  (~430 dpi)
+    ttf = {"DJS-B": "DejaVuSerif-Bold.ttf", "DJ-B": "DejaVuSans-Bold.ttf", "DJ": "DejaVuSans.ttf"}[font_name]
+    f = ImageFont.truetype(os.path.join(FONT_DIR, ttf), int(size * S))
+    l, t, r, b = f.getbbox(text)
+    ascent, _descent = f.getmetrics()
+    w, h = max(1, r - l), max(1, b - t)
+    # 1-D horizontal gradient
+    cols = [tuple(int(hx_[1:][j:j + 2], 16) for j in (0, 2, 4)) for hx_ in grad_hexes]
+    grad = PILImage.new("RGB", (w, 1))
+    px = grad.load()
+    n = len(cols) - 1
+    for x in range(w):
+        u = (x / max(1, w - 1)) * n
+        i = min(int(u), n - 1) if n else 0
+        f_ = u - i if n else 0
+        px[x, 0] = tuple(int(cols[i][k] + (cols[i + 1][k] - cols[i][k]) * f_) for k in range(3)) if n else cols[0]
+    grad = grad.resize((w, h))
+    # text mask
+    mask = PILImage.new("L", (w, h), 0)
+    from PIL import ImageDraw
+    ImageDraw.Draw(mask).text((-l, -t), text, font=f, fill=255)
+    out = PILImage.new("RGBA", (w, h), (0, 0, 0, 0))
+    out.paste(grad, (0, 0), mask)
+    path = os.path.join(ROOT, "cv-source", "_gt_%s.png" % abs(hash(key)))
+    out.save(path, optimize=True)
+    _GT_CACHE[key] = (path, w / S, h / S, l / S, (b - ascent) / S)   # last = ink below baseline
+    return _GT_CACHE[key]
+
+
+def gradient_text(c, x, y, text, font, size, grad_cols):
+    """Watercolour-gradient text: PNG overlay + invisible real text (stays selectable / ATS-readable)."""
+    path, w, h, l, below = _gradient_png(text, font, size, tuple(grad_cols))
+    c.saveState()
+    c.setFont(font, size)
+    c._code.append("3 Tr")               # text render mode 3 = invisible (keeps text selectable / ATS-readable)
+    c.drawString(x, y, text)
+    c._code.append("0 Tr")
+    c.restoreState()
+    # place the image so that its glyph baseline coincides with y
+    c.drawImage(path, x + l, y - below, width=w, height=h, mask="auto")
+    return stringWidth(text, font, size)
+
+
+class GradientName(Flowable):
+    """Big serif name filled with a watercolour gradient (still real, extractable text)."""
+
+    def __init__(self, text, size=18.5, leading=21.5, grad=NAME_GRAD, font="DJS-B"):
+        super().__init__()
+        self.text, self.size, self.leading, self.grad, self.font = text, size, leading, grad, font
+
+    def wrap(self, availWidth, availHeight):
+        self.width = availWidth
+        return availWidth, self.leading
+
+    def draw(self):
+        gradient_text(self.canv, 0, 2.5, self.text, self.font, self.size, self.grad)
+
+
 class DashHeading(Flowable):
-    """'— SECTION TITLE' : green em-dash + bold dark-green caps (+ optional hairline underneath)."""
+    """'— SECTION TITLE' : em-dash + bold caps filled with a watercolour gradient (+ hairline)."""
 
     def __init__(self, text, size=11.2, color=GREEN, dash_color=ACCENT, rule=True,
-                 rule_color=LINE, gap=3.5):
+                 rule_color=LINE, gap=3.5, grad=None):
         super().__init__()
         self.text = text.upper()
         self.fs = size
@@ -160,6 +235,7 @@ class DashHeading(Flowable):
         self.rule = rule
         self.rule_color = rule_color
         self.gap = gap
+        self.grad = grad or HEAD_GRAD
 
     def wrap(self, availWidth, availHeight):
         self.width = availWidth
@@ -169,12 +245,15 @@ class DashHeading(Flowable):
     def draw(self):
         c = self.canv
         baseline = self.gap + 0.23 * self.fs
-        c.setFillColor(self.dash_color)
-        c.setFont(FONT_B, self.fs)
-        c.drawString(0, baseline, "—")
-        dash_w = stringWidth("—", FONT_B, self.fs)
-        c.setFillColor(self.color)
-        c.drawString(dash_w + 1.5, baseline, self.text)
+        if self.grad:
+            gradient_text(c, 0, baseline, "— " + self.text, FONT_B, self.fs, self.grad)
+        else:
+            c.setFillColor(self.dash_color)
+            c.setFont(FONT_B, self.fs)
+            c.drawString(0, baseline, "—")
+            dash_w = stringWidth("—", FONT_B, self.fs)
+            c.setFillColor(self.color)
+            c.drawString(dash_w + 1.5, baseline, self.text)
         if self.rule:
             c.setStrokeColor(self.rule_color)
             c.setLineWidth(0.6)
@@ -435,6 +514,23 @@ def build():
     with open(photo_path, "wb") as f:
         f.write(buf.getvalue())
 
+    # soft watercolour wash background (blurred pastel blobs on the base colour)
+    from PIL import Image as PILImage, ImageFilter, ImageDraw
+    base_hex, blob_hexes, blob_alpha = WASH
+    W_, H_ = 900, 1273
+    wash = PILImage.new("RGB", (W_, H_), tuple(int(colors.HexColor(base_hex).hexval()[2:][i:i + 2], 16) for i in (0, 2, 4)))
+    blob = PILImage.new("RGBA", (W_, H_), (0, 0, 0, 0))
+    dr = ImageDraw.Draw(blob)
+    spots = [(-120, -80, 520), (620, 120, 480), (80, 620, 560), (560, 920, 520), (-60, 1050, 420)]
+    for i, (cx, cy, r) in enumerate(spots):
+        hx_ = blob_hexes[i % len(blob_hexes)]
+        rgb = tuple(int(hx_[1:][j:j + 2], 16) for j in (0, 2, 4))
+        dr.ellipse([cx - r, cy - r, cx + r, cy + r], fill=rgb + (blob_alpha,))
+    blob = blob.filter(ImageFilter.GaussianBlur(110))
+    wash = PILImage.alpha_composite(wash.convert("RGBA"), blob).convert("RGB")
+    wash_path = os.path.join(ROOT, "cv-source", "_wash_%s.jpg" % THEME)
+    wash.save(wash_path, format="JPEG", quality=82, optimize=True)
+
     doc = BaseDocTemplate(OUT_PDF, pagesize=A4, leftMargin=M_L, rightMargin=M_R, topMargin=M_T,
                           bottomMargin=M_B, title="Ratan Kumar Patel — CEH v12 | AI Red Team Lead | Dark Web Researcher",
                           author="Ratan Kumar Patel",
@@ -443,8 +539,7 @@ def build():
                   topPadding=0, bottomPadding=0, id="main")
     def on_page(c, doc_):
         c.saveState()
-        if PAGE_BG:
-            c.linearGradient(0, PAGE_H, 0, 0, [colors.HexColor(PAGE_BG[0]), colors.HexColor(PAGE_BG[1])])
+        c.drawImage(wash_path, 0, 0, PAGE_W, PAGE_H, preserveAspectRatio=False, mask=None)
         c.setFillColor(GREEN)
         c.rect(0, PAGE_H - 7, PAGE_W, 7, stroke=0, fill=1)
         c.setFillColor(ACCENT)
@@ -457,10 +552,10 @@ def build():
 
     # ---- header: photo | name / title / contacts | badges
     name_cell = [
-        PM('RATAN KUMAR <font color="%s">PATEL</font>' % hx(KW), S_NAME),
+        GradientName("RATAN KUMAR PATEL"),
         Spacer(1, 0.5),
         PM(icon("●") + "<b>Cybersecurity Practitioner · AI Red Team Lead</b>", S_TITLE),
-        PM(icon("●") + "<b>Ethical Hacking Trainer · <font color=\"%s\">Dark Web Analyst &amp; Researcher</font></b>" % hx(NAVY_LINK), S_TITLE),
+        PM(icon("●") + "<b>Ethical Hacking Trainer · <font color=\"%s\">Dark Web Analyst &amp; Researcher</font></b>" % hx(TITLE_DW), S_TITLE),
         Spacer(1, 2),
         PM(icon("⌂") + "South Extension, New Delhi &nbsp;&nbsp; " + icon("☎") + "+91 8700914564 &nbsp;&nbsp; "
            + icon("✈") + "Indian Passport (Valid 2029)", S_CONTACT),
@@ -523,7 +618,7 @@ def build():
 
     # ---- DARK WEB highlight box (green tint, full width)
     dw_inner = [
-        DashHeading(DARK_WEB_HEAD, size=9.8, rule=False, gap=2, color=BAND_HEAD, dash_color=MINT),
+        DashHeading(DARK_WEB_HEAD, size=9.8, rule=False, gap=2, color=BAND_HEAD, dash_color=MINT, grad=None),
         P(DARK_WEB_BODY, S_DW_BODY),
         Spacer(1, 1.5),
         PM(dark_web_tools_markup(), S_DW_TOOLS),
@@ -531,8 +626,8 @@ def build():
     dw = Table([[dw_inner]], colWidths=[CONTENT_W])
     dw.setStyle(TableStyle([
         ("BACKGROUND", (0, 0), (-1, -1), NAVY),
-        ("LINEBEFORE", (0, 0), (0, 0), 3.5, ACCENT),
-        ("BOX", (0, 0), (-1, -1), 0.9, BAND_BORDER if BAND_BORDER else NAVY),
+        ("LINEBEFORE", (0, 0), (0, 0), 3.5, DW_BAR),
+        ("BOX", (0, 0), (-1, -1), 0.9, DW_BORDER),
         ("LEFTPADDING", (0, 0), (-1, -1), 10), ("RIGHTPADDING", (0, 0), (-1, -1), 9),
         ("TOPPADDING", (0, 0), (-1, -1), 4), ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
