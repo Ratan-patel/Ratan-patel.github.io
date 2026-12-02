@@ -33,7 +33,7 @@ from reportlab.platypus import Flowable, HRFlowable, Paragraph, Spacer, Table, T
 from reportlab.platypus import BaseDocTemplate, Frame, PageTemplate
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-_BASE = KNOBS.get("OUT") or ("ratan_patel_cv" if KNOBS.get("THEME", "dark") == "dark" else "ratan_patel_cv_print")
+_BASE = KNOBS.get("OUT") or ("ratan_patel_cv" if KNOBS.get("THEME", "light") == "light" else "ratan_patel_cv_dark")
 OUT_PDF = os.path.join(ROOT, _BASE + ".pdf")
 OUT_PNG = os.path.join(ROOT, _BASE + ".png")
 PHOTO = os.path.join(ROOT, "assets", "ratan_enhanced_photo.png")
@@ -48,7 +48,7 @@ pdfmetrics.registerFontFamily("DJ", normal="DJ", bold="DJ-B", italic="DJ", boldI
 FONT, FONT_B = "DJ", "DJ-B"
 
 # ----------------------------------------------------------------------------- palette (green theme)
-THEME = KNOBS.get("THEME", "dark")
+THEME = KNOBS.get("THEME", "light")   # default = white background
 
 PALETTES = {
     # deep-navy page + soft watercolour wash, mint→sky→lavender gradient text
@@ -78,7 +78,7 @@ PALETTES = {
         PHOTO_BORDER="#2F855A",
     ),
 }
-_P = PALETTES[THEME if THEME in PALETTES else "dark"]
+_P = PALETTES[THEME if THEME in PALETTES else "light"]
 PAGE_BG = _P["PAGE_BG"]
 for _k, _v in _P.items():
     if _k not in ("PAGE_BG", "WASH"):
