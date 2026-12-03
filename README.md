@@ -1,5 +1,10 @@
 # Ratan Kumar Patel — Offensive Security Practitioner
 
+[![CI](https://github.com/Ratan-patel/Ratan-patel.github.io/actions/workflows/ci.yml/badge.svg)](https://github.com/Ratan-patel/Ratan-patel.github.io/actions/workflows/ci.yml)
+[![Live site](https://img.shields.io/badge/live-ratan--patel.github.io-00ffc8)](https://ratan-patel.github.io/)
+[![License: MIT](https://img.shields.io/badge/code-MIT-blue.svg)](LICENSE)
+[![GitHub stars](https://img.shields.io/github/stars/Ratan-patel/Ratan-patel.github.io?style=social)](https://github.com/Ratan-patel/Ratan-patel.github.io/stargazers)
+
 > **CEH v12 · Red Team Operations · VAPT · AI Security · Corporate Cybersecurity Training**
 
 Live site: **[ratan-patel.github.io](https://ratan-patel.github.io/)**
@@ -66,13 +71,25 @@ and every command lands in a hash-chained audit + evidence bundle.
 - **Portfolio website** — pure HTML/CSS/JS at the repo root (GitHub Pages).
 - **[RatanSec OS](ratansec-os/README.md)** — Kali-based AI pentesting environment: AI copilot (OpenRouter tool-calling), 6 scan profiles (nmap/nikto/nuclei/sqlmap/gobuster...), web dashboard, CLI, human-in-the-loop approvals, scope allowlist, AI reports aur audit log. Docker + Render deploy ready. **Start karna hai?** → [CHALANE_KA_TARIKA.md](ratansec-os/CHALANE_KA_TARIKA.md) (Windows/Kali/phone/cloud, ek-command setup).
 
+## Open-source ecosystem
+
+| Repository | What it provides | Start here |
+|---|---|---|
+| [Ratan-patel.github.io](https://github.com/Ratan-patel/Ratan-patel.github.io) | Portfolio, course handbooks, browser lab, RatanSec OS and Super Agent | [Live website](https://ratan-patel.github.io/) |
+| [ratan-os](https://github.com/Ratan-patel/ratan-os) | Debian live OS with curated security labs and an offline AI edition | [Release & Trust Center](https://ratan-patel.github.io/ratan-os-release.html) |
+| [ratan-os-vm](https://github.com/Ratan-patel/ratan-os-vm) | Codespaces-ready QEMU/noVNC launcher with checksum-verified downloads | [Quick start](https://github.com/Ratan-patel/ratan-os-vm#quick-start) |
+| [agent-starter](https://github.com/Ratan-patel/agent-starter) | Cloudflare Workers AI agent starter: streaming, vision, MCP, tools and approvals | [Deploy guide](https://github.com/Ratan-patel/agent-starter#deploy) |
+| [Ratan-Kumar-patel-](https://github.com/Ratan-patel/Ratan-Kumar-patel-) | Lightweight cybersecurity trainer portfolio | [Live profile](https://ratan-patel.github.io/Ratan-Kumar-patel-/) |
+
+If a project saved you time or helped you learn, a **GitHub star** helps other people discover it. Issues and focused pull requests are also welcome.
+
 ## Site technical
 
 - Pure HTML/CSS/JS, hosted on GitHub Pages
 - GEO score: **100/100** (AI-ready)
 - Structured data: Person + Organization + WebSite + ItemList JSON-LD
 - AI crawlers (GPTBot, ClaudeBot, PerplexityBot, Google-Extended, CCBot) explicitly allowed in robots.txt
-- Sitemap at `/sitemap.xml` (9 URLs), llms.txt for AI engines
+- Sitemap at `/sitemap.xml` (14 canonical URLs), llms.txt for AI engines
 
 ---
 
