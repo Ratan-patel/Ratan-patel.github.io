@@ -1,5 +1,10 @@
 # Ratan Kumar Patel — Offensive Security Practitioner
 
+[![CI](https://github.com/Ratan-patel/Ratan-patel.github.io/actions/workflows/ci.yml/badge.svg)](https://github.com/Ratan-patel/Ratan-patel.github.io/actions/workflows/ci.yml)
+[![Live site](https://img.shields.io/badge/live-ratan--patel.github.io-00ffc8)](https://ratan-patel.github.io/)
+[![License: MIT](https://img.shields.io/badge/code-MIT-blue.svg)](LICENSE)
+[![GitHub stars](https://img.shields.io/github/stars/Ratan-patel/Ratan-patel.github.io?style=social)](https://github.com/Ratan-patel/Ratan-patel.github.io/stargazers)
+
 > **CEH v12 · Red Team Operations · VAPT · AI Security · Corporate Cybersecurity Training**
 
 Live site: **[ratan-patel.github.io](https://ratan-patel.github.io/)**
@@ -84,7 +89,7 @@ If a project saved you time or helped you learn, a **GitHub star** helps other p
 - GEO score: **100/100** (AI-ready)
 - Structured data: Person + Organization + WebSite + ItemList JSON-LD
 - AI crawlers (GPTBot, ClaudeBot, PerplexityBot, Google-Extended, CCBot) explicitly allowed in robots.txt
-- Sitemap at `/sitemap.xml` (9 URLs), llms.txt for AI engines
+- Sitemap at `/sitemap.xml` (14 canonical URLs), llms.txt for AI engines
 
 ---
 
