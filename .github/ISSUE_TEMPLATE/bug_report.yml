@@ -1,0 +1,52 @@
+name: Bug report
+description: Report a reproducible problem in the website or RatanSec tooling
+labels: [bug, triage]
+body:
+  - type: dropdown
+    id: project
+    attributes:
+      label: Project
+      options:
+        - Portfolio website
+        - RatanSec OS
+        - Super Agent
+        - Build / deployment
+        - Documentation
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Include expected vs actual behaviour.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Reproduction steps
+      placeholder: |
+        1. ...
+        2. ...
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, browser/Python/Docker version, and relevant configuration. Remove secrets.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs
+      render: shell
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Safety
+      options:
+        - label: I removed credentials, tokens, personal data, and third-party target data.
+          required: true
+        - label: This report does not request or enable unauthorized testing.
+          required: true

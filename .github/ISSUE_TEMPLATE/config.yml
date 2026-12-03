@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Private security report
+    url: mailto:patelratan460@gmail.com
+    about: Report vulnerabilities privately. Do not open a public issue with exploit details.
+  - name: Live website
+    url: https://ratan-patel.github.io/
+    about: View the deployed portfolio and documentation.

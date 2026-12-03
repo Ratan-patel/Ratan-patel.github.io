@@ -1,0 +1,9 @@
+Contact: mailto:patelratan460@gmail.com
+Expires: 2027-12-03T00:00:00.000Z
+Preferred-Languages: en, hi
+Canonical: https://ratan-patel.github.io/.well-known/security.txt
+Policy: https://ratan-patel.github.io/acceptable-use.html
+Hiring: https://ratan-patel.github.io/
+
+# Security research must be authorized, non-destructive and privacy-preserving.
+# See the policy above for scope and safe-harbour expectations.

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Acceptable Use, Privacy &amp; Disclosure | Ratan Kumar Patel</title>
+  <meta name="description" content="Acceptable-use boundaries, authorization requirements, privacy practices and responsible vulnerability disclosure for Ratan Patel's cybersecurity projects and training.">
+  <meta name="author" content="Ratan Kumar Patel">
+  <meta name="theme-color" content="#04060a">
+  <link rel="canonical" href="https://ratan-patel.github.io/acceptable-use.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Acceptable Use &amp; Responsible Disclosure">
+  <meta property="og:description" content="Authorization first: scope, safety, privacy and disclosure rules for every RatanSec project.">
+  <meta property="og:url" content="https://ratan-patel.github.io/acceptable-use.html">
+  <meta property="og:image" content="https://ratan-patel.github.io/assets/og-cover.png">
+  <style>
+    :root{--bg:#04060a;--panel:#0a1017;--text:#dbe7ef;--muted:#8ba0b2;--mint:#00ffc8;--cyan:#00d4ff;--red:#ff2e5b;--line:rgba(0,255,200,.16);--max:960px}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,rgba(0,212,255,.08),transparent 35%),var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}a{color:var(--mint)}a:hover{color:var(--cyan)}header,main,footer{width:min(var(--max),92%);margin:auto}header{padding:28px 0;border-bottom:1px solid var(--line)}nav{display:flex;gap:18px;flex-wrap:wrap;align-items:center;justify-content:space-between}.brand{font-weight:800;letter-spacing:.5px;color:var(--text);text-decoration:none}.brand span{color:var(--mint)}nav a{font-size:14px}main{padding:64px 0}.eyebrow{color:var(--mint);font:700 12px/1.4 ui-monospace,monospace;letter-spacing:2px;text-transform:uppercase}h1{font-size:clamp(34px,6vw,58px);line-height:1.08;margin:12px 0 20px}h2{margin-top:42px;line-height:1.25}p,li{color:var(--muted)}.lead{font-size:19px;max-width:760px}.card{background:rgba(10,16,23,.82);border:1px solid var(--line);border-radius:16px;padding:24px;margin:22px 0}.warning{border-color:rgba(255,46,91,.4);background:rgba(255,46,91,.06)}.warning strong{color:#ff9db4}code{background:rgba(0,255,200,.07);border:1px solid var(--line);border-radius:5px;padding:2px 6px;color:var(--text)}ul{padding-left:22px}footer{border-top:1px solid var(--line);padding:28px 0 48px;color:var(--muted);font-size:14px}.updated{font:12px ui-monospace,monospace;color:var(--muted)}
+  </style>
+</head>
+<body>
+<header>
+  <nav aria-label="Primary">
+    <a class="brand" href="./">🛡️ RATAN<span>_PATEL</span></a>
+    <div>
+      <a href="./ratan-os-release.html">Ratan OS releases</a> ·
+      <a href="./SECURITY.md">Security policy</a> ·
+      <a href="mailto:patelratan460@gmail.com">Contact</a>
+    </div>
+  </nav>
+</header>
+<main>
+  <div class="eyebrow">Authorization first · Last updated 3 December 2026</div>
+  <h1>Acceptable use, privacy &amp; disclosure</h1>
+  <p class="lead">These projects exist for education, defensive analysis, controlled labs and assessments covered by explicit written authorization. The presence of a security tool is never permission to use it.</p>
+
+  <div class="card warning">
+    <strong>Non-negotiable boundary:</strong>
+    <p>Do not test a third-party system, network, account, API, model or dataset without verifiable permission from its owner. An AI response, a public IP address, a bug-bounty scope page that does not list the asset, or a tool being installed does not constitute authorization.</p>
+  </div>
+
+  <h2>1. Required engagement controls</h2>
+  <ul>
+    <li>Written authorization identifying the asset owner and tester.</li>
+    <li>An explicit in-scope asset list and out-of-scope exclusions.</li>
+    <li>A testing window, rate limits, data-handling rules and emergency stop conditions.</li>
+    <li>Human review before intrusive, destructive, high-traffic or state-changing actions.</li>
+    <li>Evidence minimization: collect only what is needed and protect it in transit and at rest.</li>
+  </ul>
+
+  <h2>2. Prohibited use</h2>
+  <p>The projects must not be used for DDoS, phishing, credential theft, malware deployment, persistence, stealth, evasion, data exfiltration, destructive payloads, unauthorized access, or testing outside an agreed scope. Do not place production credentials, regulated data, customer information or private keys into a demo, browser lab or local AI assistant.</p>
+
+  <h2>3. Browser labs and AI output</h2>
+  <p>Browser-based terminal experiences are simulations unless explicitly documented otherwise. They must not be represented as proof that a real system was tested. AI-generated commands, findings and reports can be wrong; a qualified person must validate scope, safety and technical accuracy.</p>
+
+  <h2>4. Privacy</h2>
+  <p>This static website does not set analytics cookies or run an advertising tracker. Hosting providers and external websites linked from these pages may process standard request logs under their own policies. Email is used only to respond to the conversation and is not sold. Do not email secrets or third-party personal data.</p>
+
+  <h2>5. Training and services</h2>
+  <p>Scope, deliverables, fees, scheduling, cancellation and refund terms for corporate training or assessments are agreed in writing before an engagement. No service includes unauthorized testing, guaranteed vulnerability discovery, or a promise of GitHub stars, rankings or bug-bounty rewards.</p>
+
+  <h2>6. Responsible vulnerability disclosure</h2>
+  <p>Report suspected vulnerabilities privately to <a href="mailto:patelratan460@gmail.com?subject=SECURITY%3A%20responsible%20disclosure">patelratan460@gmail.com</a>. Include the affected project/version, reproduction steps, impact and suggested remediation. Use only your own test data, avoid service disruption, and allow a reasonable remediation window before public disclosure. See the full <a href="./SECURITY.md">security policy</a> and <a href="./.well-known/security.txt">security.txt</a>.</p>
+
+  <h2>7. License and third-party components</h2>
+  <p>Repository source code is licensed as stated in each repository. Third-party operating-system packages, models, tools and assets retain their own licenses and notices. Personal biography, photographs, CV content, course material and brand assets are not licensed for republication as your own.</p>
+
+  <p class="updated">Canonical URL: https://ratan-patel.github.io/acceptable-use.html</p>
+</main>
+<footer>© 2026 Ratan Kumar Patel · <a href="./">Portfolio</a> · <a href="https://github.com/Ratan-patel">GitHub</a></footer>
+</body>
+</html>
