@@ -1,10 +1,12 @@
-# Ratan Kumar Patel — Cyber Security Trainer & Ethical Hacking Expert
+# Ratan Kumar Patel — Ethical Hacker, AI Red Team Lead & Dark Web Analyst / Researcher
 
-> CEH v12 certified ethical hacker, red team operator, and corporate cybersecurity trainer based in New Delhi, India. 6+ years of hands-on experience. 500+ students trained. Available for remote training, VAPT, and security consulting worldwide.
+> CEH v12 certified Ethical Hacker, AI Red Team Lead at Swastik Equator (New Delhi), Dark Web Analyst & Researcher, and corporate cybersecurity trainer. 10+ years in security (6+ years front-line). 500+ students trained. Available for remote training, VAPT, and security consulting worldwide.
 
 ## About
 - **Name:** Ratan Kumar Patel
-- **Title:** Cyber Security Trainer & Ethical Hacking Expert
+- **Title:** Ethical Hacker & AI Red Team Lead · Dark Web Analyst & Researcher
+- **Current Organization:** Swastik Equator · New Delhi (2024 – Present)
+- **Prior Experience:** Ethical Hacking Trainer & Security Consultant @ Appin Technology (2020 – 2024) · Ethical Hacking Trainer @ Cyber Huntez, Lucknow (2014 – 2020)
 - **Location:** South Extension, New Delhi, India
 - **Availability:** Immediate joiner, remote-first
 - **Languages:** Hindi, English
@@ -14,13 +16,15 @@
 ## Credentials
 - Certified Ethical Hacker (CEH v12) — EC-Council (ECC92840, valid Jul 2024 – Jul 2027)
 - Master of Science in Cybersecurity & Information Assurance — Western Governors University (2023)
-- PG Diploma in Mass Communication — BTE, U.P. Lucknow (2013)
+- Post Graduate Diploma in Computer Applications — Board of Technical Education, U.P. (2013)
 
 ## Core Competencies
-Ethical Hacking, Penetration Testing, Vulnerability Assessment (VAPT), Network Security, Web Application Security (OWASP), Incident Response, Threat Intelligence, Red Team Exercises, CTF Design, Bug Bounty Hunting.
+Dark Web Analysis & Tor-based OSINT, AI Security & LLM Red Teaming, Ethical Hacking, Penetration Testing, Vulnerability Assessment (VAPT), Network Security, Web Application Security (OWASP), Incident Response, Threat Intelligence, Red Team Exercises, CTF Design, Bug Bounty Hunting.
 
-## Tools
-Metasploit, Burp Suite, Nmap, Wireshark, Aircrack-ng, Kali Linux, Parrot OS, Nessus, OpenVAS, OWASP ZAP, Mimikatz, Hydra, John the Ripper, sqlmap.
+## Tools & Dark Web Stack
+- **Offensive & Labs:** Metasploit, Burp Suite, Nmap, Wireshark, Aircrack-ng, Nuclei, sqlmap, Kali Linux, Parrot OS, Nessus, OpenVAS, OWASP ZAP, RatanSec OS.
+- **Dark Web Search & Discovery:** Tor Browser, Ahmia, Haystack, Tor66, Torch, Onion Engine, Hidden Wiki, Onion.live, Tor.link, TOR2web.
+- **Breach Intel & OPSEC:** Have I Been Pwned, DeHashed, LeakOSINT, Library of Leaks, Telegram bots, Aleph, DeepDarkCTI, DarkwebDaily, TorCrawl.py, PGP Tools, Privacy Tools.
 
 ## Training Services
 - Corporate ethical hacking workshops & bootcamps

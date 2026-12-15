@@ -46,29 +46,31 @@ function runTerminalCommand(cmd) {
     case 'whoami':
       response.innerHTML = `
         <span class="text-white font-bold">Ratan Kumar Patel</span><br>
-        Role: <span class="text-emerald-400">CEH Cyber Security Trainer & Hacking Expert</span><br>
-        Exp : <span class="text-cyan-400">6+ Years in Ethical Hacking & VAPT</span><br>
-        Bio : Specializes in training corporate networks, setting up CTF labs, and auditing system servers. Trained 500+ security aspirants with practical workshops.
+        Role: <span class="text-emerald-400">Ethical Hacker, AI Red Team Lead & Dark Web Researcher (CEH v12)</span><br>
+        Org : <span class="text-cyan-400">Swastik Equator · New Delhi (2024 – Present) | 10+ Years Security</span><br>
+        Bio : Tor-based Dark Web OSINT (Ahmia, DeHashed, DeepDarkCTI, TorCrawl.py, PGP), AI/LLM Red Teaming, VAPT, and Creator of RatanSec OS & VAJRA v2.5. Trained 500+ professionals.
       `;
       break;
 
     case 'skills':
       response.innerHTML = `
         <span class="text-white font-bold">Core Competencies:</span><br>
-        [+] <span class="text-emerald-400">Penetration Testing</span> : Web apps (OWASP), Networks, Firewall hardening<br>
-        [+] <span class="text-emerald-400">Offensive Technologies</span> : Red Teaming, CTF Lab Engineering, Exploit Building<br>
-        [+] <span class="text-emerald-400">Tool Stack</span> : Metasploit, Burp Suite, Nmap, Wireshark, Nessus, Kali Linux
+        [+] <span class="text-emerald-400">Dark Web & OSINT</span> : Tor Browser, Ahmia, Haystack, DeHashed, LeakOSINT, DeepDarkCTI, TorCrawl.py, PGP<br>
+        [+] <span class="text-emerald-400">Penetration Testing</span> : Web apps (OWASP), APIs, Networks, Firewall hardening, VAPT<br>
+        [+] <span class="text-emerald-400">AI & Red Teaming</span> : LLM Red Teaming, Agentic Security (139-tool RatanSec, VAJRA v2.5), CTF Labs<br>
+        [+] <span class="text-emerald-400">Tool Stack</span> : Metasploit, Burp Suite, Nmap, Wireshark, Nessus, Kali Linux, RatanSec OS
       `;
       break;
 
     case 'exp':
       response.innerHTML = `
         <span class="text-white font-bold">Work Experience Summary:</span><br>
-        1. <span class="text-emerald-400">Equator Cyber Solutions (2020-2026)</span> : Technical Security Manager & Trainer<br>
-           - Designing OWASP curricula & custom practical labs<br>
-           - Delivered corporate workshops & cyber security bootcamps<br>
-        2. <span class="text-cyan-400">Silent Front & Software Solutions (2018-2020)</span> : Tech Security Executive<br>
-           - Executed comprehensive VAPT audits on enterprise web interfaces
+        1. <span class="text-emerald-400">Swastik Equator · New Delhi (2024–Present)</span> : Ethical Hacker & AI Red Team Lead<br>
+           - Authorized Web/API, network & cloud VAPT, Dark Web threat intel & AI/LLM red-teaming curricula<br>
+           - Engineered RatanSec OS, 139-tool Super Agent & Operation Vajra<br>
+        2. <span class="text-cyan-400">Appin Technology · New Delhi (2020–2024)</span> : Ethical Hacking Trainer & Security Consultant<br>
+           - VAPT across network perimeters, firewalls & enterprise web apps<br>
+        3. <span class="text-cyan-400">Cyber Huntez · Lucknow (2014–2020)</span> : Ethical Hacking Trainer
       `;
       break;
 
