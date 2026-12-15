@@ -1,6 +1,16 @@
 User-agent: *
 Allow: /
 
+# Major search engine crawlers
+User-agent: Googlebot
+Allow: /
+
+User-agent: Googlebot-Image
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
 # Explicit allow for major AI / LLM crawlers (GEO)
 User-agent: GPTBot
 Allow: /

@@ -1,22 +1,23 @@
-# Ratan Kumar Patel — Offensive Security Practitioner
+# Ratan Kumar Patel — Ethical Hacker, AI Red Team Lead & Dark Web Researcher
 
 [![CI](https://github.com/Ratan-patel/Ratan-patel.github.io/actions/workflows/ci.yml/badge.svg)](https://github.com/Ratan-patel/Ratan-patel.github.io/actions/workflows/ci.yml)
 [![Live site](https://img.shields.io/badge/live-ratan--patel.github.io-00ffc8)](https://ratan-patel.github.io/)
 [![License: MIT](https://img.shields.io/badge/code-MIT-blue.svg)](LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/Ratan-patel/Ratan-patel.github.io?style=social)](https://github.com/Ratan-patel/Ratan-patel.github.io/stargazers)
 
-> **CEH v12 · Red Team Operations · VAPT · AI Security · Corporate Cybersecurity Training**
+> **CEH v12 · Swastik Equator · Dark Web Analyst & Researcher (Tor OSINT) · AI Red Team Lead · VAPT · 500+ trained**
 
-Live site: **[ratan-patel.github.io](https://ratan-patel.github.io/)**
+Official portfolio & website: **[https://ratan-patel.github.io/](https://ratan-patel.github.io/)**
 
-This repo hosts the source for my personal cybersecurity portfolio. The site documents 6+ years of adversarial simulation, VAPT engagements, AI/LLM security research, and 500+ professionals trained.
+This repository hosts the personal portfolio and open-source cybersecurity platform of **Ratan Kumar Patel** (Ethical Hacker & AI Red Team Lead at **Swastik Equator, New Delhi**; 10+ years in security, 6+ years front-line across VAPT, Dark Web OSINT via Ahmia/DeHashed/LeakOSINT/DeepDarkCTI/TorCrawl.py, AI/LLM security research, and 500+ professionals trained).
 
 ## What you'll find on the live site
 
 | Section | URL | Description |
 |---|---|---|
-| Home | [/](https://ratan-patel.github.io/) | Main landing page — background, skills, experience, gallery |
-| Red-Team Lab | [lab.html](https://ratan-patel.github.io/lab.html) | Browser-based hacking simulator (nmap, nikto, sqlmap, hydra, mimikatz, terminal) |
+| Home | [/](https://ratan-patel.github.io/) | Main landing page — 3D Dark Web hero stage, trajectory, skills, pricing (INR) |
+| Interactive Lab | [lab/](https://ratan-patel.github.io/lab/) | Browser-based WebCrypto JWT Inspector, Security Header Grader, CIDR math & DoH DNS |
+| Red-Team Lab Shell | [lab.html](https://ratan-patel.github.io/lab.html) | Browser-based terminal hacking simulator (nmap, nikto, sqlmap, hydra, mimikatz) |
 | **Super Agent** | [ratansec-superagent.html](https://ratan-patel.github.io/ratansec-superagent.html) · [docs](ratansec-os/superagent/README.md) | AI security agent — 139 Kali tools, terminal, mobile PWA console, RoE records + hash-chained evidence |
 | **Operation Vajra (VAJRA v2.5)** | [vajra.html](https://ratan-patel.github.io/vajra.html) · [docs](vajra/README.md) | Zero-dependency Termux/Linux AI agent — 40 tools, 5 mission playbooks, passive HTTP/TLS probe, Nmap XML correlator, SHA-256 audit chain, SARIF/JSON/HTML/MD reports |
 | **Ratan Agent v2.1** | [ratan-agent/README.md](ratan-agent/README.md) | Phone terminal AI agent (Termux + Ubuntu 26.04 proot, HF & multi-provider presets, edit_file, export) |
