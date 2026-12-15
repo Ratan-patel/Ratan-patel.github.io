@@ -1,12 +1,9 @@
-# RATAN agent — phone ke terminal ke liye AI agent (Hugging Face powered)
+# RATAN agent v2.2 — phone ke terminal ke liye AI agent (Multi-Provider)
 
-`ratan` ek **terminal AI agent** hai jo aapke phone par chalta hai: Termux ke andar
-**Ubuntu 26.04 LTS (Resolute Raccoon)** userspace, aur model **Hugging Face Inference
-Providers** se aata hai (ek free HF token chahiye).
+`ratan` v2.2 ek **terminal AI agent** hai jo aapke phone par chalta hai: Termux ke andar
+**Ubuntu 26.04 LTS (Resolute Raccoon)** userspace (ya koi bhi Linux/macOS terminal), aur model **Hugging Face Inference Providers**, **Groq**, **Google Gemini**, **OpenRouter**, ya local **Ollama** se aata hai.
 
-Yeh purane `agent-starter` (Cloudflare web agent) wale features ko replace karta hai.
-Naye features terminal-first hain: shell chalana, file padhna/likhna, grep, sysinfo,
-Hugging Face Hub search, streaming replies, session save/load — sab terminal mein.
+Key features: `shell`, `read_file`, `write_file`, `edit_file` (automatic backups + `/undo`), `list_dir`, `search_files`, `sysinfo`, `hf_search_models`, `@file` inline context attachment, `RATAN.md` project instructions loader, provider `/preset` switching, `/diff`, `/stats`, `--json`, aur Markdown `/export`.
 
 ---
 
@@ -18,10 +15,10 @@ Termux kholiye (F-Droid wala Termux best hai), phir:
 curl -fsSL https://ratan-patel.github.io/ratan-agent/install-termux.sh | bash
 ```
 
-> Agar yeh branch abhi `main` par merge nahi hua, to branch wali URL use kijiye:
-> ```bash
-> curl -fsSL https://raw.githubusercontent.com/Ratan-patel/Ratan-patel.github.io/arena/45640110-ratan-patel-github-io/ratan-agent/install-termux.sh | bash
-> ```
+Ya `main` branch ke raw installer se:
+```bash
+curl -fsSL https://raw.githubusercontent.com/Ratan-patel/Ratan-patel.github.io/main/ratan-agent/install-termux.sh | bash
+```
 
 Installer yeh karta hai:
 

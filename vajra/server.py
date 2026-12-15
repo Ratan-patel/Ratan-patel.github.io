@@ -146,7 +146,7 @@ class Handler(BaseHTTPRequestHandler):
         parsed = urlparse(self.path)
         path = parsed.path
         if path == "/healthz":
-            return self._json({"ok": True, "version": "2.0.0"})
+            return self._json({"ok": True, "version": "2.5.0"})
         if not self._is_authorized(parsed):
             return self._json({"error": "Token required (X-Vajra-Token)"}, 401)
 
@@ -176,11 +176,15 @@ class Handler(BaseHTTPRequestHandler):
             return self._json({"findings": executor.finding_list()})
         if path == "/api/audit/verify":
             return self._json(executor.verify_audit())
+        if path == "/api/doctor":
+            return self._json(executor.doctor_summary())
+        if path == "/api/sessions":
+            return self._json({"sessions": executor.session_list()})
         if path == "/api/scope":
             return self._json({"scope": executor.scope_list()})
         if path == "/api/report":
             fmt = (parse_qs(parsed.query).get("fmt", ["md"])[0] or "md").lower()
-            if fmt not in ("md", "html"):
+            if fmt not in ("md", "html", "sarif", "json"):
                 fmt = "md"
             p = executor.generate_report(fmt=fmt)
             with open(p, "r", encoding="utf-8") as f:
@@ -265,6 +269,42 @@ class Handler(BaseHTTPRequestHandler):
             with LOCK:
                 st.session.history = []
             return self._json({"ok": True})
+
+        if path == "/api/sessions":
+            action = str(body.get("action") or "save").strip()
+            name = str(body.get("name") or "default").strip()
+            with LOCK:
+                if action == "load":
+                    try:
+                        data = executor.session_load(name)
+                        st.session.history = list(data.get("history") or [])
+                        return self._json({"ok": True, "name": data.get("name"), "messages": len(st.session.history)})
+                    except FileNotFoundError as exc:
+                        return self._json({"error": str(exc)}, 404)
+                if action == "delete":
+                    return self._json({"ok": executor.session_delete(name), "sessions": executor.session_list()})
+                saved = executor.session_save(name, st.session.history, meta={"mission": st.session.active_mission})
+                return self._json({"ok": True, "saved": saved, "sessions": executor.session_list()})
+
+        if path == "/api/probe":
+            target = str(body.get("target") or "").strip()
+            try:
+                res = executor.passive_http_probe(target, auto_record=bool(body.get("auto_record", True)))
+                return self._json({"ok": True, "result": res})
+            except PermissionError as exc:
+                return self._json({"ok": False, "error": str(exc)}, 403)
+            except Exception as exc:
+                return self._json({"ok": False, "error": str(exc)}, 400)
+
+        if path == "/api/nmap/import":
+            xml_text = str(body.get("xml") or "").strip()
+            if not xml_text:
+                return self._json({"error": "XML content required"}, 400)
+            try:
+                res = executor.import_nmap_xml_string(xml_text)
+                return self._json({"ok": True, "summary": res})
+            except Exception as exc:
+                return self._json({"error": "Invalid Nmap XML: %s" % exc}, 400)
 
         if path == "/api/mission/start":
             mid = str(body.get("mission_id", "")).strip()

@@ -98,14 +98,15 @@ class RealDnsResolver {
         };
     }
 
-    async resolve(domain) {
+    async resolve(domain, recordType = "A") {
         const clean = String(domain || "localhost").trim().toLowerCase();
-        let output = `DNS Resolution Query\nDomain: ${clean}\nTime: ${new Date().toLocaleString()}\n================================================\n\n`;
-        if (this.dnsRecords[clean]) {
+        const rtype = String(recordType || "A").toUpperCase();
+        let output = `DNS Resolution Query\nDomain: ${clean} (${rtype})\nTime: ${new Date().toLocaleString()}\n================================================\n\n`;
+        if (rtype === "A" && this.dnsRecords[clean]) {
             output += `[+] A Record: ${clean} -> ${this.dnsRecords[clean]} (TTL 3600)\n`;
         } else if (typeof fetch === "function") {
             try {
-                const res = await fetch(`https://dns.google/resolve?name=${encodeURIComponent(clean)}&type=A`);
+                const res = await fetch(`https://dns.google/resolve?name=${encodeURIComponent(clean)}&type=${encodeURIComponent(rtype)}`);
                 if (res.ok) {
                     const data = await res.json();
                     const answers = data.Answer || [];
@@ -375,6 +376,49 @@ function initializeRealTools() {
             outputDiv.textContent = result;
         } catch (e) {
             outputDiv.textContent = `[ERROR] ${e.message}`;
+        }
+    };
+
+    window.runInteractiveTool = async function (toolName) {
+        const outId = toolName === "crack" ? "hash-output" : `${toolName}-output`;
+        const outEl = document.getElementById(outId);
+        if (!outEl) return;
+        outEl.textContent = "[*] Running...\n";
+        try {
+            if (toolName === "nmap") {
+                const t = document.getElementById("nmap-target")?.value || "192.168.1.1";
+                const p = document.getElementById("nmap-ports")?.value || "1-1000";
+                outEl.textContent = await window.realTools.nmap.scan(t, p);
+            } else if (toolName === "dns") {
+                const d = document.getElementById("dns-domain")?.value || "ratan-patel.github.io";
+                const rt = document.getElementById("dns-type")?.value || "A";
+                outEl.textContent = await window.realTools.dns.resolve(d, rt);
+            } else if (toolName === "subnet") {
+                const ip = document.getElementById("subnet-ip")?.value || "10.20.30.45";
+                const cidr = document.getElementById("subnet-cidr")?.value || "26";
+                outEl.textContent = window.realTools.subnet.calculate(ip, cidr);
+            } else if (toolName === "jwt") {
+                const tok = document.getElementById("jwt-input")?.value || "";
+                outEl.textContent = window.realTools.jwt.inspectJwt(tok);
+            } else if (toolName === "headers") {
+                const raw = document.getElementById("headers-input")?.value || "";
+                outEl.textContent = window.realTools.jwt.auditHeaders(raw);
+            } else if (toolName === "hash") {
+                const txt = document.getElementById("hash-text")?.value || "";
+                const alg = document.getElementById("hash-alg")?.value || "sha256";
+                outEl.textContent = await window.realTools.hash.generateHash(txt, alg);
+            } else if (toolName === "crack") {
+                const txt = document.getElementById("hash-text")?.value || "";
+                const hex = /^[0-9a-f]{64}$/i.test(txt.trim())
+                    ? txt.trim()
+                    : await window.realTools.hash.digestHex(txt, "sha256");
+                outEl.textContent = await window.realTools.hash.crackHash(hex);
+            } else if (toolName === "cmd") {
+                const cmd = document.getElementById("lab-cmd")?.value || "help";
+                outEl.textContent = await window.realTools.executor.execute(cmd);
+            }
+        } catch (e) {
+            outEl.textContent = `[ERROR] ${e.message}`;
         }
     };
 }

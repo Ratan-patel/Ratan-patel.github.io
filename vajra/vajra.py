@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-VAJRA v2.0 (Operation Vajra) — Advanced AI Ethical Hacking Agent for Termux & Linux.
+VAJRA v2.5 (Operation Vajra) — Advanced AI Ethical Hacking Agent for Termux & Linux.
 """
 
 import argparse
@@ -18,7 +18,7 @@ from agent import executor, missions, registry                 # noqa: E402
 from agent.chat import VajraSession                              # noqa: E402
 from agent.llm import DEFAULTS, FAST_MODELS, LLM, VajraError     # noqa: E402
 
-VERSION = "2.0.0"
+VERSION = "2.5.0"
 
 BANNER = r"""
 \033[1;35m██╗   ██╗ █████╗ ████████╗ █████╗ \033[0m
@@ -27,7 +27,7 @@ BANNER = r"""
 \033[1;35m╚██╗ ██╔╝██╔══██║   ██║   ██╔══██║\033[0m
 \033[1;35m ╚████╔╝ ██║  ██║   ██║   ██║  ██║\033[0m
 \033[1;35m  ╚═══╝  ╚═╝  ╚═╝   ╚═╝   ╚═╝  ╚═╝\033[0m
-  \033[1;32m⚡ OPERATION VAJRA v2.0 — AI Ethical Hacking Agent ⚡\033[0m
+  \033[1;32m⚡ OPERATION VAJRA v2.5 — AI Ethical Hacking Agent ⚡\033[0m
   \033[2mAuthorized testing only. Scope: /scope add <target> | Missions: /mission\033[0m
 """
 
@@ -167,7 +167,11 @@ HELP = """
   /finding       — findings list / add (/finding high "XSS" example.com "detail")
   /scope         — authorized targets (/scope add example.com | *.acme.in | 10.0.0.0/24)
   /verify        — audit SHA-256 chain verify karo
-  /report [html] — Markdown ya HTML pentest report banao
+  /doctor        — system, scope, audit & installed tool status dekho
+  /probe <url>   — built-in scope-guarded HTTP security headers + TLS check
+  /import-nmap <file.xml> — Nmap XML (-oX) se findings import karo
+  /save [name]   — engagement session save karo (/load <name>, /sessions)
+  /report [md|html|sarif|json] — security assessment report export karo
   /key           — API key update
   /backend       — backend badlo (groq/gemini/huggingface/openrouter/openai/ollama/custom)
   /model         — model badlo
@@ -262,6 +266,45 @@ def repl():
             elif cmd == "/verify":
                 res = executor.verify_audit()
                 print(col("g" if res["ok"] else "r") + json.dumps(res, indent=2) + col("0"))
+            elif cmd == "/doctor":
+                print(col("c") + json.dumps(executor.doctor_summary(), indent=2) + col("0"))
+            elif cmd == "/probe":
+                if len(parts) < 2:
+                    print(col("y") + "Usage: /probe <url-or-domain>" + col("0"))
+                else:
+                    try:
+                        print(col("c") + json.dumps(executor.passive_http_probe(parts[1], auto_record=True), indent=2) + col("0"))
+                    except Exception as exc:
+                        print(col("r") + "Probe failed: %s" % exc + col("0"))
+            elif cmd == "/import-nmap":
+                if len(parts) < 2:
+                    print(col("y") + "Usage: /import-nmap <scan.xml>" + col("0"))
+                else:
+                    try:
+                        print(col("g") + json.dumps(executor.import_nmap_xml(parts[1]), indent=2) + col("0"))
+                    except Exception as exc:
+                        print(col("r") + "Nmap import failed: %s" % exc + col("0"))
+            elif cmd == "/save":
+                sname = parts[1] if len(parts) > 1 else "default"
+                saved = executor.session_save(sname, session.history, meta={"mission": session.active_mission})
+                print(col("g") + "✓ Session saved: %s (%d msgs)" % (saved["name"], saved["messages"]) + col("0"))
+            elif cmd == "/load":
+                if len(parts) < 2:
+                    print(col("y") + "Usage: /load <name> (see /sessions)" + col("0"))
+                else:
+                    try:
+                        data = executor.session_load(parts[1])
+                        session.history = list(data.get("history") or [])
+                        print(col("g") + "✓ Loaded session '%s' (%d msgs)" % (data["name"], len(session.history)) + col("0"))
+                    except FileNotFoundError as exc:
+                        print(col("r") + str(exc) + col("0"))
+            elif cmd == "/sessions":
+                items = executor.session_list()
+                if not items:
+                    print(col("y") + "Koi saved session nahi hai." + col("0"))
+                else:
+                    for item in items:
+                        print("  • %-18s %3d msgs  (%s)" % (item["name"], item["messages"], item["updated"]))
             elif cmd == "/scope":
                 if len(parts) >= 3 and parts[1] == "add":
                     executor.scope_add(parts[2])
@@ -313,7 +356,8 @@ def repl():
                 save_config(cfg)
                 print(col("y") + "Yolo mode: %s" % ("ON" if session.yolo else "OFF") + col("0"))
             elif cmd == "/report":
-                fmt = "html" if len(parts) > 1 and parts[1].lower() == "html" else "md"
+                req_fmt = parts[1].lower() if len(parts) > 1 else "md"
+                fmt = req_fmt if req_fmt in ("md", "html", "sarif", "json") else "md"
                 p = executor.generate_report(fmt=fmt)
                 print(col("g") + "✓ Report ban gayi (%s): %s" % (fmt.upper(), p) + col("0"))
             elif cmd == "/reset":
@@ -359,6 +403,11 @@ def main():
     p.add_argument("--findings", action="store_true", help="recorded findings print karo")
     p.add_argument("--report", action="store_true", help="Markdown report generate karo")
     p.add_argument("--html-report", action="store_true", help="HTML report generate karo")
+    p.add_argument("--sarif-report", action="store_true", help="SARIF 2.1.0 report generate karo")
+    p.add_argument("--json-report", action="store_true", help="JSON report generate karo")
+    p.add_argument("--doctor", action="store_true", help="environment, tools & audit chain doctor")
+    p.add_argument("--probe", metavar="TARGET", help="run built-in passive HTTP/TLS probe on in-scope target")
+    p.add_argument("--import-nmap", metavar="XML_FILE", help="import Nmap -oX XML findings")
     p.add_argument("--verify-audit", action="store_true", help="verify SHA-256 audit log chain")
     p.add_argument("--selftest", action="store_true", help="self test")
     p.add_argument("--version", action="version", version="vajra %s" % VERSION)
@@ -384,6 +433,21 @@ def main():
         return
     if args.html_report:
         print("✓ HTML Report:", executor.generate_report(fmt="html"))
+        return
+    if args.sarif_report:
+        print("✓ SARIF Report:", executor.generate_report(fmt="sarif"))
+        return
+    if args.json_report:
+        print("✓ JSON Report:", executor.generate_report(fmt="json"))
+        return
+    if args.doctor:
+        print(json.dumps(executor.doctor_summary(), indent=2))
+        return
+    if args.probe:
+        print(json.dumps(executor.passive_http_probe(args.probe, auto_record=True), indent=2))
+        return
+    if args.import_nmap:
+        print(json.dumps(executor.import_nmap_xml(args.import_nmap), indent=2))
         return
     if args.server:
         import server
@@ -444,9 +508,17 @@ def selftest():
         check("Wildcard scope match", lambda: (executor.scope_check("nmap api.lab.local")[0] is True, ""))
         executor.finding_add(title="SelfTest Check", severity="info", target="api.lab.local", detail="ok")
         check("Findings & audit verify", lambda: (executor.verify_audit()["ok"] and len(executor.finding_list()) == 1, ""))
-        check("HTML + MD report", lambda: (
-            os.path.isfile(executor.generate_report("md")) and os.path.isfile(executor.generate_report("html")), ""
+        check("HTML + MD + SARIF + JSON report", lambda: (
+            os.path.isfile(executor.generate_report("md"))
+            and os.path.isfile(executor.generate_report("html"))
+            and os.path.isfile(executor.generate_report("sarif"))
+            and os.path.isfile(executor.generate_report("json")), ""
         ))
+        executor.session_save("selftest", [{"role": "user", "content": "hi"}])
+        loaded = executor.session_load("selftest")
+        check("Session save/load", lambda: (len(loaded.get("history") or []) == 1, ""))
+        nmap_res = executor.import_nmap_xml_string("<nmaprun><host><address addr='127.0.0.1'/><ports><port protocol='tcp' portid='22'><state state='open'/><service name='ssh'/></port></ports></host></nmaprun>")
+        check("Nmap XML parser", lambda: (nmap_res["findings_added"] >= 1, ""))
     finally:
         if prev_home is None:
             os.environ.pop("VAJRA_HOME", None)

@@ -455,6 +455,19 @@ class TestFileTools(BaseRatanTest):
         })
         self.assertIn("Edited", edited)
         self.assertIn("RATAN_V2_MARKER", agent.run_tool("read_file", {"path": "hello.txt"}))
+        restored = ratan.undo_last_edit()
+        self.assertIn("Restored", restored)
+        self.assertIn("RATAN_MARKER", agent.run_tool("read_file", {"path": "hello.txt"}))
+
+    def test_at_file_and_project_instructions(self):
+        with open(os.path.join(self.workdir, "RATAN.md"), "w", encoding="utf-8") as fh:
+            fh.write("Always respond concisely in Hinglish.")
+        with open(os.path.join(self.workdir, "note.txt"), "w", encoding="utf-8") as fh:
+            fh.write("SECRET_NOTE_LINE")
+        agent = self.make_agent(auto_approve=True)
+        self.assertIn("RATAN.md", agent.system_prompt())
+        expanded = ratan.expand_at_files("check @note.txt", self.workdir)
+        self.assertIn("SECRET_NOTE_LINE", expanded)
 
 
 class TestConfigAndCommands(BaseRatanTest):

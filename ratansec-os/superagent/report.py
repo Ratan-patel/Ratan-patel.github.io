@@ -174,3 +174,55 @@ def _inline(text: str) -> str:
     safe = re.sub(r"(?<!\*)\*([^*]+)\*(?!\*)", r"<em>\1</em>", safe)
     safe = re.sub(r"\[([^\]]+)\]\((https?://[^)\s]+)\)", r'<a href="\2" target="_blank" rel="noopener">\1</a>', safe)
     return safe
+
+
+def build_sarif(title: str, markdown: str) -> dict:
+    """Convert markdown report findings/headings into SARIF 2.1.0 JSON."""
+    sev_map = {
+        "critical": "error",
+        "high": "error",
+        "medium": "warning",
+        "low": "note",
+        "info": "note",
+    }
+    rules: list[dict] = []
+    results: list[dict] = []
+    for idx, line in enumerate((markdown or "").splitlines(), 1):
+        clean = line.strip()
+        m = re.search(r"\b(critical|high|medium|low)\b[:\-\]\s]+(.+)", clean, re.IGNORECASE)
+        if not m:
+            continue
+        sev = m.group(1).lower()
+        msg = m.group(2).strip()[:300]
+        rule_id = f"RSA-{sev.upper()}-{len(results) + 1}"
+        rules.append({
+            "id": rule_id,
+            "name": msg[:80],
+            "shortDescription": {"text": msg},
+        })
+        results.append({
+            "ruleId": rule_id,
+            "level": sev_map.get(sev, "note"),
+            "message": {"text": msg},
+            "locations": [{
+                "physicalLocation": {
+                    "artifactLocation": {"uri": title or "superagent-report.md"},
+                    "region": {"startLine": idx},
+                }
+            }],
+        })
+    return {
+        "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+        "version": "2.1.0",
+        "runs": [{
+            "tool": {
+                "driver": {
+                    "name": "RatanSec Super Agent",
+                    "version": "2.1.0",
+                    "informationUri": "https://ratan-patel.github.io/ratansec-superagent.html",
+                    "rules": rules,
+                }
+            },
+            "results": results,
+        }],
+    }

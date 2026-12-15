@@ -38,7 +38,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-VERSION = "2.1.0"
+VERSION = "2.2.0"
 APP_DIR_NAME = ".ratan"
 CONFIG_NAME = "config.json"
 
@@ -123,6 +123,77 @@ def config_path() -> str:
 
 def sessions_dir() -> str:
     return os.path.join(app_dir(), "sessions")
+
+
+def backups_dir() -> str:
+    return os.path.join(app_dir(), "backups")
+
+
+def record_backup(path: str, existed: bool, original: str = "") -> str:
+    os.makedirs(backups_dir(), exist_ok=True)
+    stamp = f"{time.time_ns()}_{os.getpid()}.json"
+    bpath = os.path.join(backups_dir(), stamp)
+    with open(bpath, "w", encoding="utf-8") as fh:
+        json.dump({"path": path, "existed": existed, "original": original}, fh)
+    return bpath
+
+
+def undo_last_edit() -> str:
+    bdir = backups_dir()
+    if not os.path.isdir(bdir):
+        raise ToolError("nothing to undo (no file backups yet)")
+    files = sorted(f for f in os.listdir(bdir) if f.endswith(".json"))
+    if not files:
+        raise ToolError("nothing to undo")
+    latest = os.path.join(bdir, files[-1])
+    with open(latest, "r", encoding="utf-8") as fh:
+        meta = json.load(fh)
+    target = meta["path"]
+    if meta.get("existed"):
+        os.makedirs(os.path.dirname(target) or ".", exist_ok=True)
+        with open(target, "w", encoding="utf-8") as fh:
+            fh.write(meta.get("original", ""))
+        os.remove(latest)
+        return f"Restored {target}"
+    if os.path.exists(target):
+        os.remove(target)
+    os.remove(latest)
+    return f"Removed newly created {target}"
+
+
+def load_project_instructions(cwd: str) -> str:
+    for rel in (os.path.join(".ratan", "RATAN.md"), "RATAN.md"):
+        full = os.path.join(cwd, rel)
+        if os.path.isfile(full):
+            try:
+                with open(full, "r", encoding="utf-8", errors="replace") as fh:
+                    return fh.read(4000).strip()
+            except OSError:
+                pass
+    return ""
+
+
+def expand_at_files(user_text: str, cwd: str) -> str:
+    """Attach readable workspace files referenced as @path inline."""
+    refs = re.findall(r"(?<!\S)@([A-Za-z0-9._/\-]+)", user_text or "")
+    attachments = []
+    seen = set()
+    for ref in refs[:4]:
+        if ref in seen:
+            continue
+        seen.add(ref)
+        full = _safe_path(ref, cwd)
+        if not full.startswith(os.path.abspath(cwd) + os.sep) and full != os.path.abspath(cwd):
+            continue
+        if os.path.isfile(full) and os.path.getsize(full) <= 100_000:
+            try:
+                with open(full, "r", encoding="utf-8", errors="replace") as fh:
+                    attachments.append(f"\n--- @{ref} ---\n{fh.read(4000)}")
+            except OSError:
+                continue
+    if not attachments:
+        return user_text
+    return user_text + "\n\n[Attached workspace context]" + "".join(attachments)
 
 
 DEFAULTS = {
@@ -365,6 +436,14 @@ def _write_file(path: str, content: str, cwd: str, approve) -> str:
     existed = os.path.exists(p)
     if not approve(f"{'overwrite' if existed else 'create'} file: {p} ({len(content)} chars)"):
         return "REFUSED: user declined the file write."
+    prev = ""
+    if existed and os.path.isfile(p):
+        try:
+            with open(p, "r", encoding="utf-8", errors="replace") as rf:
+                prev = rf.read()
+        except OSError:
+            prev = ""
+    record_backup(p, existed, prev)
     os.makedirs(os.path.dirname(p) or ".", exist_ok=True)
     try:
         with open(p, "w", encoding="utf-8") as fh:
@@ -390,6 +469,7 @@ def _edit_file(path: str, target: str, replacement: str, cwd: str, approve) -> s
         raise ToolError(f"target text not found in {p}")
     if not approve(f"edit {p}: replace {count} occurrence(s)"):
         return "REFUSED: user declined the file edit."
+    record_backup(p, True, original)
     updated = original.replace(target, replacement)
     try:
         with open(p, "w", encoding="utf-8") as fh:
@@ -857,7 +937,11 @@ class Agent:
 
     # -- prompts -----------------------------------------------------------
     def system_prompt(self) -> str:
-        return SYSTEM_PROMPT_TEMPLATE.format(env=environment_summary(self.env))
+        base = SYSTEM_PROMPT_TEMPLATE.format(env=environment_summary(self.env))
+        proj = load_project_instructions(self.cwd)
+        if proj:
+            base += f"\n\nProject instructions (RATAN.md):\n{proj}"
+        return base
 
     def refresh_system(self) -> None:
         self.env = detect_environment()
@@ -955,7 +1039,8 @@ class Agent:
         return head + body
 
     def ask(self, user_text: str, show: bool = True) -> str:
-        self.messages.append({"role": "user", "content": user_text})
+        expanded = expand_at_files(user_text, self.cwd)
+        self.messages.append({"role": "user", "content": expanded})
         final_text = ""
         for _ in range(MAX_TOOL_ROUNDS):
             acc = StreamAccumulator()
@@ -1331,7 +1416,8 @@ HELP_TEXT = f"""{bold('Ratan')} - terminal AI agent (Hugging Face & multi-provid
 
 {bold('IN CHAT')}
   /help /model [id] /models [q] /preset [name] /tools /yes /clear /sysinfo /doctor
-  /save [name] /load <name> /export [file.md] /sessions /cwd <dir> /exit
+  /save [name] /load <name> /export [file.md] /sessions /undo /diff /stats /cwd <dir> /exit
+  @file.py         attach a workspace file inline in your prompt
   !<command>       run a shell command directly, e.g.  !ls -la
 """
 
@@ -1446,6 +1532,21 @@ def _slash_command(agent: Agent, line: str, session: str):
         target = rest[0] if rest else os.path.join(agent.cwd, f"ratan_transcript_{session}.md")
         saved = export_session_markdown(agent.messages, target)
         print(green(f"exported {saved}"))
+    elif cmd == "/undo":
+        try:
+            print(green(undo_last_edit()))
+        except ToolError as exc:
+            print(yellow(str(exc)))
+    elif cmd == "/diff":
+        proc = subprocess.run(["git", "status", "-s"], cwd=agent.cwd, capture_output=True, text=True)
+        diff = subprocess.run(["git", "diff", "--stat"], cwd=agent.cwd, capture_output=True, text=True)
+        out = (proc.stdout + diff.stdout).strip()
+        print(out or dim("(not a git repo or clean working tree)"))
+    elif cmd == "/stats":
+        chars = sum(len(str(m.get("content") or "")) for m in agent.messages)
+        tools_used = sum(len(m.get("tool_calls") or []) for m in agent.messages)
+        bcount = len(os.listdir(backups_dir())) if os.path.isdir(backups_dir()) else 0
+        print(f"messages={len(agent.messages)}  est_tokens={chars // 4}  tool_calls={tools_used}  undo_stack={bcount}")
     elif cmd == "/preset":
         if not rest:
             cmd_preset(argparse.Namespace(name=""))

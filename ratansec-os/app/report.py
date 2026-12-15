@@ -115,3 +115,18 @@ def delete_report(name: str) -> bool:
         path.unlink()
         return True
     return False
+
+
+def build_json_summary(run: Run, ai_summary: str | None = None) -> dict:
+    """Machine-readable JSON summary of a scan run for API/export consumers."""
+    return {
+        "run_id": run.id,
+        "target": run.target,
+        "profile": run.profile,
+        "status": run.status,
+        "actor": run.actor,
+        "created": _timestamp(run.created),
+        "finished": _timestamp(run.finished),
+        "steps": run_summary_table(run),
+        "ai_summary": (ai_summary or "").strip(),
+    }

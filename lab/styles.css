@@ -118,6 +118,42 @@ button:hover {
     overflow-y: auto;
     border-radius: 4px;
     white-space: pre-wrap;
+    font-family: 'Fira Code', 'Cascadia Code', monospace;
+    font-size: 0.9rem;
+}
+
+.input-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.tool-example input,
+.tool-example select,
+.tool-example textarea {
+    background-color: #0f0f1a;
+    color: #e0e0e0;
+    border: 1px solid #1f4068;
+    border-radius: 5px;
+    padding: 9px 12px;
+    font-family: 'Fira Code', 'Cascadia Code', monospace;
+    font-size: 0.9rem;
+}
+
+.tool-example input {
+    flex: 1;
+    min-width: 150px;
+}
+
+.tool-example textarea {
+    width: 100%;
+    box-sizing: border-box;
+    margin-bottom: 6px;
+}
+
+.tool-example .input-row button {
+    margin-top: 0;
 }
 
 footer {

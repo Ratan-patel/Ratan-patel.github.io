@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
 """
-VAJRA v2.0 (Operation Vajra) — Safe Command Executor, Scope Guard,
-SHA-256 Hash-Chained Audit Ledger, Findings Store, and Report Generator.
+VAJRA v2.5 (Operation Vajra) — Safe Command Executor, Scope Guard,
+SHA-256 Hash-Chained Audit Ledger, Findings Store, Session Store,
+Passive HTTP/TLS Probe, Nmap XML Correlator, and Report Generator.
 """
 
 import datetime
@@ -13,10 +14,16 @@ import os
 import queue
 import re
 import shlex
+import socket
+import ssl
 import subprocess
 import threading
 import time
+import urllib.error
+import urllib.parse
+import urllib.request
 import uuid
+import xml.etree.ElementTree as ET
 
 VAJRA_HOME = os.path.abspath(
     os.path.expanduser(os.environ.get("VAJRA_HOME") or os.path.join("~", ".vajra"))
@@ -357,6 +364,298 @@ def finding_clear():
     _finding_save([])
 
 
+# ---------------------------------------------------------------- sessions & doctor
+def _sessions_dir():
+    d = _path("sessions")
+    os.makedirs(d, exist_ok=True)
+    return d
+
+
+def _safe_session_name(name):
+    clean = re.sub(r"[^A-Za-z0-9._-]+", "_", (name or "default").strip()).strip("._")
+    return (clean or "default")[:64]
+
+
+def session_save(name, history, meta=None):
+    sname = _safe_session_name(name)
+    spath = os.path.join(_sessions_dir(), sname + ".json")
+    payload = {
+        "name": sname,
+        "updated": datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "meta": meta or {},
+        "history": list(history or []),
+    }
+    with open(spath, "w", encoding="utf-8") as f:
+        json.dump(payload, f, indent=2)
+    audit("session_save", "%s (%d msgs)" % (sname, len(payload["history"])))
+    return {"name": sname, "path": spath, "messages": len(payload["history"])}
+
+
+def session_load(name):
+    sname = _safe_session_name(name)
+    spath = os.path.join(_sessions_dir(), sname + ".json")
+    if not os.path.isfile(spath):
+        raise FileNotFoundError("Session not found: %s" % sname)
+    with open(spath, "r", encoding="utf-8") as f:
+        data = json.load(f)
+    return data if isinstance(data, dict) else {"name": sname, "history": [], "meta": {}}
+
+
+def session_list():
+    sdir = _sessions_dir()
+    out = []
+    for fname in sorted(os.listdir(sdir)):
+        if not fname.endswith(".json"):
+            continue
+        full = os.path.join(sdir, fname)
+        try:
+            with open(full, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            out.append({
+                "name": data.get("name", fname[:-5]),
+                "updated": data.get("updated", ""),
+                "messages": len(data.get("history") or []),
+            })
+        except Exception:
+            continue
+    return out
+
+
+def session_delete(name):
+    sname = _safe_session_name(name)
+    spath = os.path.join(_sessions_dir(), sname + ".json")
+    if os.path.isfile(spath):
+        os.remove(spath)
+        audit("session_delete", sname)
+        return True
+    return False
+
+
+# ---------------------------------------------------------------- nmap xml parser
+def import_nmap_xml_string(xml_text):
+    """Parse Nmap XML (-oX) output, extract open ports, and record findings."""
+    root = ET.fromstring(xml_text)
+    hosts_summary = []
+    findings_added = []
+    risky_ports = {
+        21: ("Cleartext FTP Service Exposed", "medium", "Disable anonymous FTP or switch to SFTP/FTPS."),
+        23: ("Unencrypted Telnet Service Exposed", "high", "Disable Telnet and enforce SSH with key auth."),
+        445: ("SMB Service Exposed", "medium", "Restrict SMB to trusted subnets and enforce SMB signing."),
+        3389: ("RDP Service Exposed", "medium", "Place RDP behind VPN and enforce NLA + MFA."),
+        6379: ("Redis Port Exposed", "high", "Bind Redis to localhost and require ACL/authentication."),
+        27017: ("MongoDB Port Exposed", "high", "Restrict bindIp and enforce SCRAM authentication."),
+    }
+
+    for host in root.findall("host"):
+        addr_el = host.find("address")
+        ip_addr = addr_el.get("addr") if addr_el is not None else "unknown"
+        hostname_el = host.find("hostnames/hostname")
+        hostname = hostname_el.get("name") if hostname_el is not None else ""
+        label = "%s (%s)" % (hostname, ip_addr) if hostname else ip_addr
+        open_ports = []
+        for port in host.findall("ports/port"):
+            state_el = port.find("state")
+            if state_el is None or state_el.get("state") != "open":
+                continue
+            port_id = int(port.get("portid") or 0)
+            proto = port.get("protocol") or "tcp"
+            svc_el = port.find("service")
+            svc_name = svc_el.get("name", "unknown") if svc_el is not None else "unknown"
+            product = svc_el.get("product", "") if svc_el is not None else ""
+            version = svc_el.get("version", "") if svc_el is not None else ""
+            banner = " ".join(x for x in (svc_name, product, version) if x).strip()
+            open_ports.append({"port": port_id, "proto": proto, "service": banner})
+            if port_id in risky_ports:
+                title, sev, rem = risky_ports[port_id]
+                findings_added.append(finding_add(
+                    title="%s (%d/%s)" % (title, port_id, proto),
+                    severity=sev,
+                    target=hostname or ip_addr,
+                    detail="Nmap XML detected open %d/%s running %s on %s." % (port_id, proto, banner, label),
+                    evidence="%d/%s open %s" % (port_id, proto, banner),
+                    remediation=rem,
+                ))
+        if open_ports:
+            findings_added.append(finding_add(
+                title="Open Attack Surface Discovered (%d port%s)" % (len(open_ports), "" if len(open_ports) == 1 else "s"),
+                severity="info",
+                target=hostname or ip_addr,
+                detail="Open services on %s: %s" % (label, ", ".join("%d/%s (%s)" % (p["port"], p["proto"], p["service"]) for p in open_ports)),
+                remediation="Close unnecessary exposed ports via host firewall.",
+            ))
+        hosts_summary.append({"host": label, "open_ports": open_ports})
+    audit("nmap_import", "hosts=%d findings=%d" % (len(hosts_summary), len(findings_added)))
+    return {"hosts": hosts_summary, "findings_added": len(findings_added)}
+
+
+def import_nmap_xml(xml_path):
+    with open(os.path.expanduser(xml_path), "r", encoding="utf-8", errors="replace") as f:
+        return import_nmap_xml_string(f.read())
+
+
+# ---------------------------------------------------------------- built-in probe
+def passive_http_probe(target, timeout=10, auto_record=False):
+    """Scope-verified pure-Python HTTP security header & TLS posture probe."""
+    raw = (target or "").strip()
+    if not raw:
+        raise ValueError("Target URL or hostname required.")
+    if not raw.startswith(("http://", "https://")):
+        raw = "https://" + raw
+    parsed = urllib.parse.urlsplit(raw)
+    host = parsed.hostname or ""
+    if not host:
+        raise ValueError("Invalid target URL: %s" % target)
+
+    blocked, bmsg = is_blocked(host)
+    if blocked:
+        audit("probe_blocked", "%s => %s" % (raw, bmsg))
+        raise ValueError(bmsg)
+
+    scope = [s.lower() for s in scope_list()]
+    in_scope = any(_match_scope_entry(host.lower(), s) for s in scope)
+    if not in_scope and not PRIVATE_RE.match(host.lower()):
+        raise PermissionError(
+            "Target '%s' is out of scope. Add it via '/scope add %s' first." % (host, host)
+        )
+
+    audit("passive_probe", raw)
+    req = urllib.request.Request(raw, method="GET", headers={"User-Agent": "OperationVajra/2.5"})
+    status = 0
+    hdrs = {}
+    final_url = raw
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            status = getattr(resp, "status", 200)
+            final_url = resp.geturl()
+            hdrs = {k.lower(): v for k, v in resp.headers.items()}
+    except urllib.error.HTTPError as he:
+        status = he.code
+        hdrs = {k.lower(): v for k, v in he.headers.items()}
+
+    sec_checks = [
+        ("strict-transport-security", "HSTS missing — browsers may allow HTTP downgrade."),
+        ("content-security-policy", "CSP missing — weaker defence against XSS/injection."),
+        ("x-content-type-options", "X-Content-Type-Options: nosniff missing."),
+        ("x-frame-options", "X-Frame-Options missing (clickjacking risk unless frame-ancestors set)."),
+        ("referrer-policy", "Referrer-Policy missing."),
+        ("permissions-policy", "Permissions-Policy missing."),
+    ]
+    missing = [{"header": h, "detail": msg} for h, msg in sec_checks if h not in hdrs]
+    present = [h for h, _ in sec_checks if h in hdrs]
+    score = round(len(present) * 100 / len(sec_checks))
+
+    tls_info = {}
+    if parsed.scheme == "https":
+        port = parsed.port or 443
+        try:
+            ctx = ssl.create_default_context()
+            with socket.create_connection((host, port), timeout=timeout) as sock:
+                with ctx.wrap_socket(sock, server_hostname=host) as ssock:
+                    cert = ssock.getpeercert() or {}
+                    tls_info = {
+                        "protocol": ssock.version(),
+                        "cipher": (ssock.cipher() or ("",))[0],
+                        "notAfter": cert.get("notAfter", ""),
+                        "san_count": len(cert.get("subjectAltName") or ()),
+                    }
+        except Exception as exc:
+            tls_info = {"error": str(exc)}
+
+    if auto_record and missing:
+        finding_add(
+            title="Missing HTTP Security Headers (%d/%d)" % (len(missing), len(sec_checks)),
+            severity="medium" if len(missing) >= 3 else "low",
+            target=final_url,
+            detail="Missing headers: " + ", ".join(m["header"] for m in missing),
+            remediation="Add recommended security headers at reverse proxy / application tier.",
+        )
+
+    return {
+        "target": final_url,
+        "status": status,
+        "server": hdrs.get("server", ""),
+        "header_score": score,
+        "present_headers": present,
+        "missing_headers": missing,
+        "tls": tls_info,
+    }
+
+
+def _build_sarif(findings, scope, chain):
+    sev_map = {
+        "critical": "error",
+        "high": "error",
+        "medium": "warning",
+        "low": "note",
+        "info": "note",
+    }
+    rules = []
+    results = []
+    seen_rules = set()
+    for item in findings:
+        fid = item.get("id") or "VAJRA-INFO"
+        rule_id = "VAJRA-" + str(item.get("severity", "info")).upper() + "-" + str(fid).upper()
+        if rule_id not in seen_rules:
+            seen_rules.add(rule_id)
+            rules.append({
+                "id": rule_id,
+                "name": item.get("title", "Operation Vajra Finding"),
+                "shortDescription": {"text": item.get("title", "")},
+                "fullDescription": {"text": item.get("detail") or item.get("title", "")},
+                "help": {"text": item.get("remediation") or "Review and remediate finding."},
+            })
+        results.append({
+            "ruleId": rule_id,
+            "level": sev_map.get(str(item.get("severity", "info")).lower(), "note"),
+            "message": {
+                "text": "%s | Target: %s | %s"
+                % (item.get("title", ""), item.get("target") or "-", item.get("detail") or "")
+            },
+            "locations": [{
+                "physicalLocation": {
+                    "artifactLocation": {"uri": item.get("target") or "target"}
+                }
+            }],
+        })
+    return {
+        "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+        "version": "2.1.0",
+        "runs": [{
+            "tool": {
+                "driver": {
+                    "name": "Operation Vajra (VAJRA v2.5)",
+                    "version": "2.5.0",
+                    "informationUri": "https://ratan-patel.github.io/vajra.html",
+                    "rules": rules,
+                }
+            },
+            "properties": {
+                "scope": scope,
+                "auditChainOk": chain.get("ok", False),
+                "auditEntries": chain.get("entries", 0),
+            },
+            "results": results,
+        }],
+    }
+
+
+def doctor_summary():
+    from . import missions, registry
+    tools = registry.all_with_status()
+    installed = [t["name"] for t in tools if t["installed"]]
+    return {
+        "home": vajra_home(),
+        "audit": verify_audit(),
+        "scope_count": len(scope_list()),
+        "findings_count": len(finding_list()),
+        "sessions_count": len(session_list()),
+        "missions_count": len(missions.list_missions()),
+        "tools_total": len(tools),
+        "tools_installed": len(installed),
+        "installed_names": installed,
+    }
+
+
 # ---------------------------------------------------------------- reports
 def _read_audit_lines(limit=500):
     try:
@@ -367,13 +666,34 @@ def _read_audit_lines(limit=500):
 
 
 def generate_report(fmt="md"):
-    """Audit log + findings se Markdown ya HTML pentest report banao."""
+    """Audit log + findings se Markdown, HTML, JSON ya SARIF 2.1.0 report banao."""
     lines = _read_audit_lines()
     findings = finding_list()
     chain = verify_audit()
     scope = scope_list()
     now = datetime.datetime.now()
     sev_counts = {s: sum(1 for x in findings if x.get("severity") == s) for s in SEVERITIES}
+
+    if fmt == "sarif":
+        path = _path("report_%s.sarif.json" % now.strftime("%Y%m%d_%H%M%S"))
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(_build_sarif(findings, scope, chain), f, indent=2)
+        return path
+
+    if fmt == "json":
+        path = _path("report_%s.json" % now.strftime("%Y%m%d_%H%M%S"))
+        payload = {
+            "tool": "Operation Vajra v2.5",
+            "generated": now.strftime("%Y-%m-%dT%H:%M:%S"),
+            "scope": scope,
+            "audit": chain,
+            "severity_summary": sev_counts,
+            "findings": findings,
+            "recent_audit": lines[-200:],
+        }
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(payload, f, indent=2)
+        return path
 
     if fmt == "html":
         path = _path("report_%s.html" % now.strftime("%Y%m%d_%H%M%S"))

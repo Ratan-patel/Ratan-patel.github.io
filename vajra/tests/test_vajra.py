@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Offline unit test suite for Operation Vajra (VAJRA v2.0).
+Offline unit test suite for Operation Vajra (VAJRA v2.5).
 Run: python3 -m unittest discover -s tests -v
 """
 
@@ -193,6 +193,91 @@ class TestOperationVajra(unittest.TestCase):
         finally:
             mock_srv.shutdown()
             mock_srv.server_close()
+
+    def test_sarif_json_nmap_sessions_and_passive_probe(self):
+        # 1. Nmap XML import
+        xml_sample = (
+            "<nmaprun><host><address addr='10.10.14.5'/>"
+            "<hostnames><hostname name='box.htb'/></hostnames>"
+            "<ports><port protocol='tcp' portid='23'><state state='open'/><service name='telnet' product='Linux telnetd'/></port>"
+            "<port protocol='tcp' portid='80'><state state='open'/><service name='http' product='nginx'/></port></ports>"
+            "</host></nmaprun>"
+        )
+        res = executor.import_nmap_xml_string(xml_sample)
+        self.assertGreaterEqual(res["findings_added"], 2)
+
+        # 2. SARIF 2.1.0 + JSON reports
+        sarif_path = executor.generate_report("sarif")
+        json_path = executor.generate_report("json")
+        with open(sarif_path, "r", encoding="utf-8") as sf:
+            sarif = json.load(sf)
+        self.assertEqual(sarif["version"], "2.1.0")
+        self.assertGreaterEqual(len(sarif["runs"][0]["results"]), 2)
+        with open(json_path, "r", encoding="utf-8") as jf:
+            jrep = json.load(jf)
+        self.assertIn("severity_summary", jrep)
+
+        # 3. Sessions
+        saved = executor.session_save("op-alpha", [{"role": "user", "content": "probe box.htb"}])
+        self.assertEqual(saved["messages"], 1)
+        loaded = executor.session_load("op-alpha")
+        self.assertEqual(loaded["history"][0]["content"], "probe box.htb")
+        self.assertTrue(any(s["name"] == "op-alpha" for s in executor.session_list()))
+        self.assertTrue(executor.session_delete("op-alpha"))
+
+        # 4. Passive probe against local HTTP mock + SSRF/scope checks
+        with self.assertRaises(ValueError):
+            executor.passive_http_probe("http://169.254.169.254/latest/meta-data/")
+        with self.assertRaises(PermissionError):
+            executor.passive_http_probe("https://example.org")
+
+        class ProbeHandler(BaseHTTPRequestHandler):
+            def log_message(self, *args):
+                pass
+            def do_GET(self):
+                self.send_response(200)
+                self.send_header("Server", "TestNginx/1.0")
+                self.send_header("X-Content-Type-Options", "nosniff")
+                self.end_headers()
+                self.wfile.write(b"OK")
+
+        psrv = ThreadingHTTPServer(("127.0.0.1", 0), ProbeHandler)
+        pport = psrv.server_address[1]
+        threading.Thread(target=psrv.serve_forever, daemon=True).start()
+        try:
+            pr = executor.passive_http_probe(f"http://127.0.0.1:{pport}", auto_record=True)
+            self.assertEqual(pr["status"], 200)
+            self.assertIn("x-content-type-options", pr["present_headers"])
+            self.assertGreater(len(pr["missing_headers"]), 0)
+        finally:
+            psrv.shutdown()
+            psrv.server_close()
+
+        # 5. Doctor summary & server endpoints
+        doc = executor.doctor_summary()
+        self.assertGreaterEqual(doc["tools_total"], 38)
+        srv = vajra_server.create_server(host="127.0.0.1", port=0, token="doc-tok")
+        sport = srv.server_address[1]
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        try:
+            req = urllib.request.Request(
+                f"http://127.0.0.1:{sport}/api/doctor",
+                headers={"X-Vajra-Token": "doc-tok"},
+            )
+            with urllib.request.urlopen(req) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+                self.assertEqual(data["missions_count"], 5)
+            sreq = urllib.request.Request(
+                f"http://127.0.0.1:{sport}/api/report?fmt=sarif",
+                headers={"X-Vajra-Token": "doc-tok"},
+            )
+            with urllib.request.urlopen(sreq) as resp:
+                sdata = json.loads(resp.read().decode("utf-8"))
+                self.assertEqual(sdata["format"], "sarif")
+                self.assertEqual(json.loads(sdata["content"])["version"], "2.1.0")
+        finally:
+            srv.shutdown()
+            srv.server_close()
 
 
 if __name__ == "__main__":

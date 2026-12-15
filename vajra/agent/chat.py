@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
-VAJRA v2.0 (Operation Vajra) — Agent Brain.
-Connects LLM tool calling (shell + record_finding) with Operation Vajra safety guards.
+VAJRA v2.5 (Operation Vajra) — Agent Brain.
+Connects LLM tool calling (shell + passive_probe + record_finding) with Operation Vajra safety guards.
 """
 
 import json
@@ -14,7 +14,7 @@ from .llm import VajraError
 MAX_TOOL_CALLS = 8
 MAX_HISTORY = 40
 
-SYSTEM_PROMPT = """Tum VAJRA v2.0 (Operation Vajra) ho — Android phone ke Termux par chalne wala advanced AI ethical-hacking agent.
+SYSTEM_PROMPT = """Tum VAJRA v2.5 (Operation Vajra) ho — Android phone ke Termux par chalne wala advanced AI ethical-hacking agent.
 
 MISSION: Authorized security testing mein user ko full madad karna — labs, CTFs, unke khud ke assets, bug bounty in-scope targets, ya written permission wale engagements.
 
@@ -52,6 +52,21 @@ TOOLS_SCHEMA = [
                     },
                 },
                 "required": ["command", "purpose"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "passive_probe",
+            "description": "Built-in scope-enforced HTTP security headers & TLS certificate probe (pure Python, bina external tool ke chalta hai).",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "target": {"type": "string", "description": "In-scope URL or domain (e.g. https://example.com)"},
+                    "auto_record": {"type": "boolean", "description": "Automatically record missing header findings", "default": True},
+                },
+                "required": ["target"],
             },
         },
     },
@@ -148,6 +163,23 @@ class VajraSession:
     def _execute_call(self, call, emit):
         name = call.get("name", "shell")
         args = call.get("args") or {}
+        if name == "passive_probe":
+            target = str(args.get("target") or "").strip()
+            auto_rec = bool(args.get("auto_record", True))
+            emit({"t": "tool_run", "command": "passive_probe " + target, "purpose": "Check HTTP headers & TLS"})
+            try:
+                res = executor.passive_http_probe(target, auto_record=auto_rec)
+                out_json = json.dumps(res, indent=2)
+            except (ValueError, PermissionError, Exception) as exc:
+                out_json = "PROBE ERROR: %s" % exc
+            emit({"t": "output", "line": out_json[:1000]})
+            self.history.append({
+                "role": "tool",
+                "tool_call_id": call["id"],
+                "content": out_json[:12000],
+            })
+            return
+
         if name == "record_finding":
             entry = executor.finding_add(
                 title=args.get("title", "Finding"),
@@ -269,7 +301,7 @@ class VajraSession:
                 parsed.append({"id": c["id"], "name": c["name"], "args": cargs})
 
             for call in parsed:
-                if call["name"] == "record_finding":
+                if call["name"] in ("record_finding", "passive_probe"):
                     budget -= 1
                     self._execute_call(call, emit)
                     continue

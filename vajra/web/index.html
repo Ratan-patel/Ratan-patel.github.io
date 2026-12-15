@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" href="/icon-512.png">
-<title>Operation Vajra — VAJRA v2.0</title>
+<title>Operation Vajra — VAJRA v2.5</title>
 <style>
 :root{
   --bg:#0b0f14; --bg2:#111823; --card:#141d2b; --line:#1f2c3f;
@@ -128,7 +128,7 @@ main.on{display:flex}
 
 <header>
   <img src="/icon-512.png" alt="VAJRA">
-  <div class="t"><h1>OPERATION VAJRA</h1><small>VAJRA v2.0 — AI Ethical Hacking Agent</small></div>
+  <div class="t"><h1>OPERATION VAJRA</h1><small>VAJRA v2.5 — AI Ethical Hacking Agent</small></div>
   <span id="backendChip">…</span>
 </header>
 
@@ -142,7 +142,7 @@ main.on{display:flex}
 
 <main id="m-chat" class="on">
   <div id="chat">
-    <div class="msg bot">⚡ <b>Operation Vajra v2.0</b> ready hai!
+    <div class="msg bot">⚡ <b>Operation Vajra v2.5</b> ready hai!
 
 Playbooks chalane ke liye <b>Missions</b> tab dekho ya seedha Hinglish mein bolo:
 • "example.com ka passive recon karo"
@@ -190,6 +190,18 @@ Playbooks chalane ke liye <b>Missions</b> tab dekho ya seedha Hinglish mein bolo
       <input id="fRem" placeholder="Recommended fix">
       <button class="abtn" id="fAddBtn">📌 Save Finding</button>
     </div>
+    <div class="panel">
+      <h3>🌐 Passive HTTP/TLS Probe &amp; Nmap XML Import</h3>
+      <label>In-Scope HTTP/HTTPS Probe</label>
+      <div class="addrow">
+        <input id="probeUrl" placeholder="https://example.com (must be in scope)">
+        <button id="probeBtn">🔍 Probe</button>
+      </div>
+      <div id="probeOut" class="hint" style="white-space:pre-wrap"></div>
+      <label>Nmap -oX XML Import (Auto-correlate Findings)</label>
+      <textarea id="nmapXml" rows="2" placeholder="Paste Nmap -oX XML output here..."></textarea>
+      <button class="abtn ghost" id="nmapImportBtn">📥 Import Nmap XML Findings</button>
+    </div>
     <div id="findingsList"><div class="empty">Koi finding recorded nahi hai.</div></div>
   </div>
 </main>
@@ -233,9 +245,20 @@ Playbooks chalane ke liye <b>Missions</b> tab dekho ya seedha Hinglish mein bolo
     </div>
 
     <div class="panel">
+      <h3>💾 Engagement Sessions</h3>
+      <div class="addrow">
+        <input id="sessName" placeholder="engagement-1">
+        <button id="sessSaveBtn">Save</button>
+      </div>
+      <div id="sessList" style="margin-top:8px"></div>
+    </div>
+
+    <div class="panel">
       <h3>🧾 Reports &amp; Audit Chain</h3>
       <div id="auditState" class="hint" style="margin:0 0 8px">Audit chain status checking…</div>
       <button class="abtn ghost" id="reportHtmlBtn">🌐 HTML Pentest Report</button>
+      <button class="abtn ghost" id="reportSarifBtn">🛡️ SARIF 2.1.0 Report (CI/GitHub)</button>
+      <button class="abtn ghost" id="reportJsonBtn">📦 JSON Report</button>
       <button class="abtn ghost" id="reportBtn">📄 Markdown Report</button>
       <button class="abtn ghost" id="resetBtn">🗑️ Chat Reset</button>
     </div>
@@ -472,6 +495,39 @@ async function loadFindings() {
   });
 }
 
+$('#probeBtn').onclick = async () => {
+  const target = $('#probeUrl').value.trim();
+  const out = $('#probeOut');
+  if (!target) return;
+  out.textContent = '⏳ Probing HTTP headers & TLS...';
+  const r = await apiFetch('/api/probe', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ target, auto_record: true })
+  });
+  const j = await r.json();
+  out.textContent = j.ok ? JSON.stringify(j.result, null, 2) : '✗ ' + (j.error || 'Probe failed');
+  loadFindings();
+};
+
+$('#nmapImportBtn').onclick = async () => {
+  const xml = $('#nmapXml').value.trim();
+  if (!xml) return;
+  const r = await apiFetch('/api/nmap/import', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ xml })
+  });
+  const j = await r.json();
+  if (j.ok) {
+    $('#nmapXml').value = '';
+    $('#probeOut').textContent = '✓ Imported Nmap XML: ' + JSON.stringify(j.summary);
+    loadFindings();
+  } else {
+    $('#probeOut').textContent = '✗ ' + (j.error || 'Import failed');
+  }
+};
+
 $('#fAddBtn').onclick = async () => {
   const title = $('#fTitle').value.trim();
   if (!title) return;
@@ -575,7 +631,41 @@ async function loadConfig() {
   $('#auditState').textContent = aj.ok
     ? `✓ SHA-256 Audit Chain Verified (${aj.entries} entries)`
     : `✗ Audit chain tampered: ${aj.error}`;
+  const sesRes = await apiFetch('/api/sessions');
+  renderSessions((await sesRes.json()).sessions || []);
 }
+
+function renderSessions(items) {
+  const box = $('#sessList');
+  if (!box) return;
+  box.innerHTML = '';
+  if (!items.length) {
+    box.innerHTML = '<div class="hint">No saved sessions yet.</div>';
+    return;
+  }
+  items.forEach(s => {
+    const d = document.createElement('div');
+    d.className = 'scopeitem';
+    d.innerHTML = `<span>💾 ${esc(s.name)} (${s.messages} msgs)</span><span><button class="cp" data-act="load">Load</button> <button class="cp" data-act="del" style="color:var(--bad)">✖</button></span>`;
+    d.querySelector('[data-act="load"]').onclick = async () => {
+      await apiFetch('/api/sessions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'load', name: s.name }) });
+      addMsg('note', '✓ Loaded session: ' + s.name);
+      switchTab('chat');
+    };
+    d.querySelector('[data-act="del"]').onclick = async () => {
+      await apiFetch('/api/sessions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'delete', name: s.name }) });
+      loadConfig();
+    };
+    box.appendChild(d);
+  });
+}
+
+$('#sessSaveBtn').onclick = async () => {
+  const name = $('#sessName').value.trim() || 'default';
+  await apiFetch('/api/sessions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'save', name }) });
+  $('#sessName').value = '';
+  loadConfig();
+};
 
 function renderScope(items) {
   const box = $('#scopeList');
@@ -638,14 +728,17 @@ $('#saveBtn').onclick = async () => {
 async function downloadReport(fmt) {
   const r = await apiFetch('/api/report?fmt=' + fmt);
   const j = await r.json();
-  const mime = fmt === 'html' ? 'text/html' : 'text/markdown';
+  const mimes = { html: 'text/html', md: 'text/markdown', sarif: 'application/sarif+json', json: 'application/json' };
+  const exts = { html: 'html', md: 'md', sarif: 'sarif.json', json: 'json' };
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([j.content], { type: mime }));
-  a.download = fmt === 'html' ? 'Operation_Vajra_Report.html' : 'Operation_Vajra_Report.md';
+  a.href = URL.createObjectURL(new Blob([j.content], { type: mimes[fmt] || 'text/plain' }));
+  a.download = 'Operation_Vajra_Report.' + (exts[fmt] || 'txt');
   a.click();
 }
 $('#reportBtn').onclick = () => downloadReport('md');
 $('#reportHtmlBtn').onclick = () => downloadReport('html');
+$('#reportSarifBtn').onclick = () => downloadReport('sarif');
+$('#reportJsonBtn').onclick = () => downloadReport('json');
 $('#resetBtn').onclick = async () => { await apiFetch('/api/reset', { method: 'POST' }); loadConfig(); };
 
 let deferredPrompt = null;

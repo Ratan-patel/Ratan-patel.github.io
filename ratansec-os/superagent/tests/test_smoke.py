@@ -100,12 +100,14 @@ def main() -> int:
     except ValueError:
         check(True, "double decide reject")
 
-    print("\n[6] audit chain")
-    from superagent import audit
+    print("\n[6] audit chain & reports")
+    from superagent import audit, report as sa_report
 
     audit.log("test_event", evidence=True, note="smoke")
     check(audit.verify()["ok"], "audit chain intact")
     check(audit.verify(audit.EVIDENCE_FILE)["ok"], "evidence chain intact")
+    sarif_doc = sa_report.build_sarif("demo.md", "- CRITICAL: Open unauthenticated admin panel\n- MEDIUM: Missing HSTS")
+    check(sarif_doc.get("version") == "2.1.0" and len(sarif_doc["runs"][0]["results"]) == 2, "SARIF 2.1.0 export valid")
 
     print("\n[7] api app boot (no network)")
     try:

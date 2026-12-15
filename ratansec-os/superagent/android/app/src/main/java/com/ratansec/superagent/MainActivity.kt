@@ -2,6 +2,9 @@ package com.ratansec.superagent
 
 import android.annotation.SuppressLint
 import android.app.AlertDialog
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
@@ -331,6 +334,13 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun versionName(): String = BuildConfig.VERSION_NAME
+
+        @JavascriptInterface
+        fun copyToClipboard(text: String) = runOnUiThread {
+            val cb = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+            cb.setPrimaryClip(ClipData.newPlainText("RatanSec SuperAgent", text))
+            Toast.makeText(this@MainActivity, "Copied", Toast.LENGTH_SHORT).show()
+        }
 
         @JavascriptInterface
         fun reload() = runOnUiThread { webView.reload() }

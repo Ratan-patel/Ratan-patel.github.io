@@ -389,13 +389,26 @@ async function loadRuns() {
   });
   if (!d.runs || !d.runs.length) box.innerHTML = `<p class="muted">Koi run nahi.</p>`;
 }
+async function copyNativeOrClip(text) {
+  if (NATIVE && window.AndroidAgent.copyToClipboard) {
+    window.AndroidAgent.copyToClipboard(String(text || ""));
+    return;
+  }
+  try { await navigator.clipboard.writeText(String(text || "")); toast("Copied", "ok"); } catch (_) {}
+}
+window.copyRunOutput = () => {
+  const el = document.getElementById("run-pre");
+  if (el) copyNativeOrClip(el.textContent || "");
+};
+
 async function showRun(id) {
   const d = await api("/api/runs/" + id);
   const r = d.run;
   const box = $("#runs");
   box.innerHTML = `<button class="b ghost" onclick="loadRuns()">← back</button>
+    <button class="b ghost" style="margin-left:8px" onclick="copyRunOutput()">📋 Copy</button>
     <div class="list-item" style="margin-top:8px"><div class="t">${esc(r.display)}</div></div>
-    <pre style="background:#04070c;border:1px solid #1b2637;border-radius:10px;padding:10px;font-size:11.5px;white-space:pre-wrap;word-break:break-word">${esc(r.output || "(no output)")}</pre>
+    <pre id="run-pre" style="background:#04070c;border:1px solid #1b2637;border-radius:10px;padding:10px;font-size:11.5px;white-space:pre-wrap;word-break:break-word">${esc(r.output || "(no output)")}</pre>
     <button class="b danger" style="width:100%" onclick="api('/api/runs/${r.id}/cancel',{method:'POST'}).then(loadRuns)">Cancel</button>`;
 }
 window.loadRuns = loadRuns;
@@ -431,12 +444,44 @@ $("#btn-seed").onclick = async () => {
 };
 
 /* reports */
+async function downloadReportSarif(name) {
+  const sarif = await api("/api/reports/" + encodeURIComponent(name) + "/sarif");
+  const blob = new Blob([JSON.stringify(sarif, null, 2)], { type: "application/sarif+json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name.replace(/\.md$/i, "") + ".sarif.json";
+  a.click();
+}
+window.downloadReportSarif = downloadReportSarif;
+
 async function loadReports() {
   const d = await api("/api/reports");
   const box = $("#reports");
-  box.innerHTML = (d.reports || []).length ? "" : `<p class="muted">Koi report nahi.</p>`;
-  (d.reports || []).forEach((r) => box.insertAdjacentHTML("beforeend",
-    `<div class="list-item"><div class="t">${esc(r.name)}</div><div class="meta">${esc(r.modified_str)}</div></div>`));
+  box.innerHTML = "";
+  const items = d.reports || [];
+  if (!items.length) {
+    box.innerHTML = `<p class="muted">Koi report nahi.</p>`;
+    return;
+  }
+  items.forEach((r) => {
+    const row = document.createElement("div");
+    row.className = "list-item";
+    const t = document.createElement("div");
+    t.className = "t";
+    t.textContent = r.name || "";
+    const meta = document.createElement("div");
+    meta.className = "meta";
+    const dt = document.createElement("span");
+    dt.textContent = r.modified_str || "";
+    const btn = document.createElement("button");
+    btn.className = "b ghost";
+    btn.style.cssText = "padding:4px 8px;font-size:11px";
+    btn.textContent = "SARIF";
+    btn.onclick = (e) => { e.stopPropagation(); downloadReportSarif(r.name); };
+    meta.append(dt, btn);
+    row.append(t, meta);
+    box.appendChild(row);
+  });
 }
 
 async function refreshStatus() {

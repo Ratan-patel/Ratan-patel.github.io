@@ -467,7 +467,16 @@ def reports_create(body: ReportBody, actor: str = Authenticated) -> dict[str, An
 @api.get("/reports/{name}")
 def reports_read(name: str, _a: str = Authenticated) -> dict[str, Any]:
     try:
-        return {"name": name, "content": report.read(name), "html": report.md_to_html(report.read(name))}
+        md = report.read(name)
+        return {"name": name, "content": md, "html": report.md_to_html(md)}
+    except FileNotFoundError:
+        raise HTTPException(status_code=404, detail="Report nahi mili.")
+
+
+@api.get("/reports/{name}/sarif")
+def reports_sarif(name: str, _a: str = Authenticated) -> dict[str, Any]:
+    try:
+        return report.build_sarif(name, report.read(name))
     except FileNotFoundError:
         raise HTTPException(status_code=404, detail="Report nahi mili.")
 

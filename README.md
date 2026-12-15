@@ -18,7 +18,7 @@ This repo hosts the source for my personal cybersecurity portfolio. The site doc
 | Home | [/](https://ratan-patel.github.io/) | Main landing page — background, skills, experience, gallery |
 | Red-Team Lab | [lab.html](https://ratan-patel.github.io/lab.html) | Browser-based hacking simulator (nmap, nikto, sqlmap, hydra, mimikatz, terminal) |
 | **Super Agent** | [ratansec-superagent.html](https://ratan-patel.github.io/ratansec-superagent.html) · [docs](ratansec-os/superagent/README.md) | AI security agent — 139 Kali tools, terminal, mobile PWA console, RoE records + hash-chained evidence |
-| **Operation Vajra (VAJRA v2.0)** | [vajra.html](https://ratan-patel.github.io/vajra.html) · [docs](vajra/README.md) | Zero-dependency Termux/Linux AI agent — 40 tools, 5 mission playbooks, SHA-256 audit chain, HTML/MD reports |
+| **Operation Vajra (VAJRA v2.5)** | [vajra.html](https://ratan-patel.github.io/vajra.html) · [docs](vajra/README.md) | Zero-dependency Termux/Linux AI agent — 40 tools, 5 mission playbooks, passive HTTP/TLS probe, Nmap XML correlator, SHA-256 audit chain, SARIF/JSON/HTML/MD reports |
 | **Ratan Agent v2.1** | [ratan-agent/README.md](ratan-agent/README.md) | Phone terminal AI agent (Termux + Ubuntu 26.04 proot, HF & multi-provider presets, edit_file, export) |
 | Ethical Hacking Foundation | [ethical-hacking-foundation.html](https://ratan-patel.github.io/ethical-hacking-foundation.html) | Course track |
 | Advanced Web & API Pentesting | [advanced-web-api-pentesting.html](https://ratan-patel.github.io/advanced-web-api-pentesting.html) | Course track |
