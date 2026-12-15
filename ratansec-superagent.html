@@ -112,7 +112,7 @@
       <div class="card"><h3>🪜 8. Priv-Esc Checks</h3><p>Read-only misconfiguration detection.</p><div class="tools">sudo-check · suid-finder · getcap · pspy · linux-exploit-suggester</div></div>
       <div class="card"><h3>🔑 9. Password / Hash</h3><p>Apne lab hashes par dictionary + rules audit.</p><div class="tools">hashcat · john · hashid · cewl · crunch · rsmangler</div></div>
       <div class="card"><h3>📶 10. Wireless / RF</h3><p>Apne SSID/AP ki security posture.</p><div class="tools">airmon-ng · airodump-ng · aireplay-ng · wifite · bettercap-wifi</div></div>
-      <div class="card"><h3>📄 11. Reporting</h3><p>Evidence, hashes, chain-of-custody.</p><div class="tools">sha256sum · gpg-sign · evidence bundle · AI report draft</div></div>
+      <div class="card"><h3>📄 11. Reporting &amp; SARIF</h3><p>Evidence, hashes, SARIF 2.1.0, chain-of-custody.</p><div class="tools">sha256sum · gpg-sign · evidence bundle · /api/reports/{name}/sarif</div></div>
       <div class="card"><h3>🧰 12. Utility</h3><p>Terminal ke rozana ke helpers.</p><div class="tools">curl · nc · socat · jq · openssl · proxychains-wrap</div></div>
     </div>
   </section>
@@ -185,8 +185,8 @@ bash scripts/superagent.sh          <span class="c"># http://localhost:8000</spa
   </section>
 
   <section id="apk">
-    <h2>📱 Phone par — APK</h2>
-    <p class="sub">Native Android shell (Kotlin + WebView). Server aapke laptop/VPS par chalta hai, phone console banta hai.</p>
+    <h2>📱 Phone par — Android APK v2.1.0</h2>
+    <p class="sub">Native Android shell (Kotlin + WebView, SDK 36/35) with offline asset loader &amp; native clipboard bridge. Server aapke laptop/VPS par chalta hai, phone console banta hai.</p>
     <div class="two">
       <div class="card">
         <h3>Download &amp; install</h3>
