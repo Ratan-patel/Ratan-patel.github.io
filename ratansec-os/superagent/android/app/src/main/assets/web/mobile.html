@@ -171,7 +171,9 @@ const $ = (s) => document.querySelector(s);
 const state = { session: "s-" + Math.random().toString(36).slice(2, 10), mode: "catalog", sections: [], apprTimer: null, followTimer: null };
 const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const NATIVE = !!(window.AndroidAgent && window.AndroidAgent.serverUrl);
-const urlToken = new URLSearchParams(location.search).get("token") || "";
+const qs = new URLSearchParams(location.search);
+const DEMO_MODE = qs.get("demo") === "1";
+const urlToken = qs.get("token") || "";
 if (urlToken) { try { localStorage.setItem("sa_token", urlToken); } catch (_) {} }
 const token = urlToken || localStorage.getItem("sa_token") || "";
 
@@ -182,7 +184,7 @@ function toast(msg, kind = "") {
 }
 
 const SERVER = NATIVE ? String(window.AndroidAgent.serverUrl() || "").replace(/\/+$/, "") : "";
-const BASE = /^https?:/i.test(location.protocol) && (location.hostname === "appassets.androidplatform.net")
+const BASE = /^https?:/i.test(location.protocol) && location.hostname === "appassets.androidplatform.net"
   ? SERVER
   : "";
 
@@ -190,7 +192,7 @@ async function api(path, { method = "GET", body = null } = {}) {
   const headers = {};
   if (body) headers["Content-Type"] = "application/json";
   if (token) headers["X-Agent-Token"] = token;
-  const res = await fetch(BASE + path, { method, headers, credentials: "same-origin", body: body ? JSON.stringify(body) : null });
+  const res = await fetch(BASE + path, { method, headers, credentials: BASE ? "omit" : "same-origin", body: body ? JSON.stringify(body) : null });
   let data = null; try { data = await res.json(); } catch (_) {}
   if (!res.ok) {
     if (res.status === 401) $("#login").classList.remove("hidden");
@@ -474,7 +476,7 @@ $("#input").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shi
 
 if (NATIVE) {
   const setupBtn = document.getElementById("p-setup");
-  if (!SERVER) { location.href = "connect.html"; }
+  if (!SERVER && !DEMO_MODE) { location.href = "connect.html?edit=1"; }
   if (setupBtn) {
     setupBtn.style.display = "inline-block";
     setupBtn.onclick = () => window.AndroidAgent.setup();
@@ -482,7 +484,13 @@ if (NATIVE) {
 }
 
 (async () => {
-  if (NATIVE && !SERVER) return;
+  if (NATIVE && !SERVER) {
+    if (DEMO_MODE) {
+      $("#sub").textContent = "Demo offline preview · Tap ⚙ to connect server";
+      addMsg("agent", `<b>RatanSec Super Agent (Demo Preview)</b> 📱<br>Live server connect karne ke liye top-right <b>⚙</b> button dabao.<br><br><span class="muted">Server command: bash scripts/superagent.sh</span>`);
+    }
+    return;
+  }
   try {
     const s = await api("/api/status");
     if (s.auth_required && !s.authenticated) { $("#login").classList.remove("hidden"); return; }

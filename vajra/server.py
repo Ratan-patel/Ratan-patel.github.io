@@ -1,0 +1,354 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+VAJRA v2.0 (Operation Vajra) — Web UI & Mobile PWA Server (Zero pip dependencies).
+"""
+
+import hmac
+import json
+import os
+import secrets
+import sys
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qs, urlparse
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+
+from agent import executor, missions, registry      # noqa: E402
+from agent.chat import VajraSession                  # noqa: E402
+from agent.llm import DEFAULTS, LLM, VajraError      # noqa: E402
+
+WEB_DIR = os.path.join(HERE, "web")
+LOCK = threading.Lock()
+LOCAL_HOSTS = {"127.0.0.1", "localhost", "::1"}
+
+MIME = {
+    ".html": "text/html; charset=utf-8",
+    ".json": "application/json; charset=utf-8",
+    ".js": "application/javascript; charset=utf-8",
+    ".png": "image/png",
+    ".svg": "image/svg+xml",
+    ".css": "text/css; charset=utf-8",
+}
+
+
+def _config_file():
+    return os.path.join(executor.vajra_home(), "config.json")
+
+
+def _load_config():
+    try:
+        with open(_config_file(), "r", encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return {}
+
+
+def _save_config(cfg):
+    with open(_config_file(), "w", encoding="utf-8") as f:
+        json.dump(cfg, f, indent=1)
+    try:
+        os.chmod(_config_file(), 0o600)
+    except Exception:
+        pass
+
+
+def _make_llm(cfg):
+    return LLM(
+        backend=cfg.get("backend", "groq"),
+        api_key=cfg.get("api_key", ""),
+        model=cfg.get("model", ""),
+        base_url=cfg.get("base_url", ""),
+    )
+
+
+class ServerState:
+    def __init__(self, llm=None, auth_token=""):
+        self.config = _load_config()
+        self.llm = llm or _make_llm(self.config)
+        self.session = VajraSession(self.llm, yolo=bool(self.config.get("yolo", False)))
+        self.auth_token = auth_token
+
+    def reload_llm(self):
+        self.llm = _make_llm(self.config)
+        self.session.llm = self.llm
+
+
+class Handler(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+    state = None
+
+    def log_message(self, fmt, *args):
+        pass
+
+    def _app_state(self):
+        if self.server and getattr(self.server, "app_state", None) is not None:
+            return self.server.app_state
+        if self.__class__.state is None:
+            self.__class__.state = ServerState()
+        return self.__class__.state
+
+    def _is_authorized(self, parsed):
+        st = self._app_state()
+        if not st.auth_token:
+            return True
+        if parsed.path in ("/", "/index.html", "/manifest.json", "/sw.js", "/icon-512.png", "/healthz"):
+            return True
+        hdr = (self.headers.get("X-Vajra-Token") or "").strip()
+        qs = parse_qs(parsed.query).get("token", [""])[0].strip()
+        bearer = self.headers.get("Authorization", "")
+        if bearer.lower().startswith("bearer "):
+            bearer = bearer[7:].strip()
+        else:
+            bearer = ""
+        for cand in (hdr, qs, bearer):
+            if cand and hmac.compare_digest(cand, st.auth_token):
+                return True
+        return False
+
+    def _json(self, obj, code=200):
+        raw = json.dumps(obj).encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(raw)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(raw)
+
+    def _body(self):
+        try:
+            n = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            n = 0
+        if n <= 0:
+            return {}
+        try:
+            return json.loads(self.rfile.read(n).decode("utf-8", "replace"))
+        except Exception:
+            return {}
+
+    def _sse_start(self):
+        self.send_response(200)
+        self.send_header("Content-Type", "text/event-stream; charset=utf-8")
+        self.send_header("Cache-Control", "no-cache")
+        self.send_header("Connection", "close")
+        self.end_headers()
+
+    def _sse(self, obj):
+        msg = ("data: " + json.dumps(obj) + "\n\n").encode("utf-8")
+        self.wfile.write(msg)
+        self.wfile.flush()
+
+    def do_GET(self):
+        parsed = urlparse(self.path)
+        path = parsed.path
+        if path == "/healthz":
+            return self._json({"ok": True, "version": "2.0.0"})
+        if not self._is_authorized(parsed):
+            return self._json({"error": "Token required (X-Vajra-Token)"}, 401)
+
+        st = self._app_state()
+        if path == "/api/config":
+            b = st.config.get("backend") or "groq"
+            d = DEFAULTS.get(b, DEFAULTS["groq"])
+            return self._json({
+                "backend": b,
+                "model": st.config.get("model") or d["model"],
+                "base_url": st.config.get("base_url") or "",
+                "has_key": bool(st.config.get("api_key")),
+                "auth_required": bool(st.auth_token),
+                "defaults": {
+                    k: {"label": v["label"], "model": v["model"], "needs_key": v["needs_key"], "hint": v["hint"]}
+                    for k, v in DEFAULTS.items()
+                },
+            })
+        if path == "/api/tools":
+            return self._json({
+                "categories": registry.category_summary(),
+                "tools": registry.all_with_status(),
+            })
+        if path == "/api/missions":
+            return self._json({"missions": missions.list_missions()})
+        if path == "/api/findings":
+            return self._json({"findings": executor.finding_list()})
+        if path == "/api/audit/verify":
+            return self._json(executor.verify_audit())
+        if path == "/api/scope":
+            return self._json({"scope": executor.scope_list()})
+        if path == "/api/report":
+            fmt = (parse_qs(parsed.query).get("fmt", ["md"])[0] or "md").lower()
+            if fmt not in ("md", "html"):
+                fmt = "md"
+            p = executor.generate_report(fmt=fmt)
+            with open(p, "r", encoding="utf-8") as f:
+                content = f.read()
+            return self._json({"path": p, "format": fmt, "content": content})
+
+        rel = "index.html" if path == "/" else path.lstrip("/")
+        fp = os.path.abspath(os.path.join(WEB_DIR, rel))
+        if not fp.startswith(os.path.abspath(WEB_DIR)) or not os.path.isfile(fp):
+            return self._json({"error": "not found"}, 404)
+        _, ext = os.path.splitext(fp)
+        with open(fp, "rb") as f:
+            body = f.read()
+        self.send_response(200)
+        self.send_header("Content-Type", MIME.get(ext, "application/octet-stream"))
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-cache")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_POST(self):
+        parsed = urlparse(self.path)
+        path = parsed.path
+        if not self._is_authorized(parsed):
+            return self._json({"error": "Token required (X-Vajra-Token)"}, 401)
+        body = self._body()
+        st = self._app_state()
+
+        if path == "/api/config":
+            with LOCK:
+                if body.get("backend") and body["backend"] in DEFAULTS:
+                    st.config["backend"] = body["backend"]
+                if "api_key" in body and body["api_key"]:
+                    st.config["api_key"] = str(body["api_key"]).strip()
+                if "model" in body and str(body["model"]).strip():
+                    st.config["model"] = str(body["model"]).strip()
+                elif body.get("backend") in DEFAULTS and not str(body.get("model", "")).strip():
+                    st.config["model"] = DEFAULTS[body["backend"]]["model"]
+                if "base_url" in body:
+                    st.config["base_url"] = str(body["base_url"]).strip()
+                _save_config(st.config)
+                st.reload_llm()
+                st.session.history = []
+            return self._json({"ok": True})
+
+        if path == "/api/test":
+            try:
+                secs, reply = st.llm.test()
+                return self._json({"ok": True, "latency": secs, "reply": reply[:200]})
+            except VajraError as e:
+                return self._json({"ok": False, "error": str(e)})
+
+        if path == "/api/scope":
+            with LOCK:
+                val = str(body.get("value") or "").strip()
+                if body.get("action") == "add" and val:
+                    executor.scope_add(val)
+                elif body.get("action") == "remove" and val:
+                    executor.scope_remove(val)
+                items = executor.scope_list()
+            return self._json({"scope": items})
+
+        if path == "/api/findings":
+            with LOCK:
+                if body.get("action") == "delete" and body.get("id"):
+                    executor.finding_remove(str(body["id"]))
+                elif body.get("action") == "clear":
+                    executor.finding_clear()
+                else:
+                    executor.finding_add(
+                        title=str(body.get("title", "")),
+                        severity=str(body.get("severity", "info")),
+                        target=str(body.get("target", "")),
+                        detail=str(body.get("detail", "")),
+                        evidence=str(body.get("evidence", "")),
+                        remediation=str(body.get("remediation", "")),
+                    )
+                items = executor.finding_list()
+            return self._json({"findings": items})
+
+        if path == "/api/reset":
+            with LOCK:
+                st.session.history = []
+            return self._json({"ok": True})
+
+        if path == "/api/mission/start":
+            mid = str(body.get("mission_id", "")).strip()
+            target = str(body.get("target", "")).strip()
+            if not missions.get_mission(mid):
+                return self._json({"error": "Unknown mission_id"}, 400)
+            if target:
+                executor.scope_add(target)
+            return self._chat_flow(lambda: st.session.start_mission(mid, target, self._sse))
+
+        if path == "/api/chat":
+            return self._chat_flow(lambda: st.session.send(str(body.get("text", "")), self._sse))
+
+        if path == "/api/decision":
+            pid = str(body.get("id", ""))
+            approved = bool(body.get("approve"))
+            return self._chat_flow(lambda: st.session.resume(pid, approved, self._sse))
+
+        return self._json({"error": "not found"}, 404)
+
+    def _chat_flow(self, fn):
+        st = self._app_state()
+        self._sse_start()
+        with LOCK:
+            try:
+                d = DEFAULTS.get(st.config.get("backend") or "", DEFAULTS["groq"])
+                if d["needs_key"] and not st.config.get("api_key") and not st.llm.api_key:
+                    self._sse({
+                        "t": "note",
+                        "text": "⚙️ Pehle Setup tab mein API key daalo (Groq/Gemini/HuggingFace/OpenRouter) ya Ollama/Custom choose karo.",
+                    })
+                    self._sse({"t": "done"})
+                    return
+                fn()
+                self._sse({"t": "done"})
+            except VajraError as e:
+                self._sse({"t": "error", "message": str(e)})
+                self._sse({"t": "done"})
+            except Exception as e:
+                self._sse({"t": "error", "message": "Server error: %s" % e})
+                self._sse({"t": "done"})
+
+
+def create_server(host="127.0.0.1", port=8080, llm=None, token=None):
+    if token is None:
+        token = os.environ.get("VAJRA_TOKEN", "").strip()
+        if not token and host not in LOCAL_HOSTS:
+            token = secrets.token_urlsafe(16)
+    httpd = ThreadingHTTPServer((host, port), Handler)
+    httpd.app_state = ServerState(llm=llm, auth_token=token)
+    return httpd
+
+
+def serve(host="127.0.0.1", port=8080):
+    httpd = create_server(host=host, port=port)
+    actual_port = httpd.server_address[1]
+    url = "http://%s:%d" % ("127.0.0.1" if host == "0.0.0.0" else host, actual_port)
+    print("\n⚡ VAJRA v2.0 (Operation Vajra) Web UI live: %s" % url)
+    if httpd.app_state.auth_token:
+        print("🔑 Auth token (LAN mode): %s" % httpd.app_state.auth_token)
+        print("   Open with: %s/?token=%s" % (url, httpd.app_state.auth_token))
+    print("📱 Phone browser mein kholo -> 'Add to Home Screen' -> app ban jayega!\n")
+    try:
+        import subprocess
+        subprocess.Popen(["termux-open-url", url], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except Exception:
+        pass
+    try:
+        import subprocess
+        subprocess.Popen(["termux-wake-lock"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except Exception:
+        pass
+    try:
+        httpd.serve_forever()
+    except KeyboardInterrupt:
+        print("\nServer band.")
+    finally:
+        httpd.server_close()
+
+
+if __name__ == "__main__":
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--host", default="127.0.0.1")
+    ap.add_argument("--port", type=int, default=8080)
+    a = ap.parse_args()
+    serve(a.host, a.port)

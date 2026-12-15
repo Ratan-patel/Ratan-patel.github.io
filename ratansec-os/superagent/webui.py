@@ -52,7 +52,7 @@ app = FastAPI(title=APP_NAME, description=APP_TAGLINE, version=VERSION,
 app.add_middleware(
     CORSMiddleware,
     allow_origin_regex=".*",
-    allow_credentials=True,
+    allow_credentials=False,
     allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
     allow_headers=["*"],
 )

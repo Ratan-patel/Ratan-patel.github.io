@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Operation Vajra — VAJRA v2.0 AI Ethical Hacking Agent (Termux &amp; Linux)</title>
+<meta name="description" content="Operation Vajra (VAJRA v2.0): zero-dependency AI ethical hacking agent for Termux &amp; Linux with 40 tools across 9 phases, 5 guided mission playbooks, SHA-256 hash-chained audit ledger, and HTML/Markdown reporting." />
+<meta name="author" content="Ratan Kumar Patel" />
+<meta property="og:title" content="Operation Vajra — VAJRA v2.0 AI Ethical Hacking Agent" />
+<meta property="og:description" content="40 tools across 9 phases · 5 guided mission playbooks · SHA-256 hash-chained audit log · Web PWA &amp; Termux CLI." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://ratan-patel.github.io/vajra.html" />
+<link rel="canonical" href="https://ratan-patel.github.io/vajra.html" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Operation Vajra (VAJRA v2.0)",
+  "applicationCategory": "SecurityApplication",
+  "operatingSystem": "Android (Termux), Linux",
+  "softwareVersion": "2.0.0",
+  "url": "https://ratan-patel.github.io/vajra.html",
+  "author": {
+    "@type": "Person",
+    "name": "Ratan Kumar Patel",
+    "url": "https://ratan-patel.github.io/"
+  }
+}
+</script>
+<style>
+  :root{
+    --bg:#05070d;--panel:#0b1220;--line:#1b2637;--line2:#243348;--txt:#e6edf7;--muted:#8b9bb4;
+    --accent:#00ff9d;--accent2:#00d4ff;--warn:#ffb84d;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(900px 520px at 14% -10%,#0f354866,transparent 60%),radial-gradient(700px 420px at 104% 10%,#0c5a4040,transparent 60%),var(--bg);
+       color:var(--txt);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent2);text-decoration:none}a:hover{text-decoration:underline}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+  header{padding:26px 0 6px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+  .logo{font-size:30px;filter:drop-shadow(0 0 12px #00ff9d66)}
+  .brand b{font-size:17px}
+  .brand small{display:block;color:var(--muted);font-size:12px}
+  nav{margin-left:auto;display:flex;gap:16px;font-size:13.5px}
+  .hero{padding:54px 0 34px}
+  .kicker{display:inline-block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);border:1px solid #00ff9d44;background:#00ff9d0f;padding:4px 12px;border-radius:999px}
+  h1{font-size:clamp(30px,5vw,50px);line-height:1.1;margin:18px 0 14px;letter-spacing:-.02em}
+  h1 em{font-style:normal;color:var(--accent)}
+  .lead{font-size:17.5px;color:#c3cfe0;max-width:760px}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:30px 0 8px}
+  .stat{border:1px solid var(--line2);border-radius:14px;padding:14px 16px;background:#0a111b}
+  .stat b{display:block;font-size:24px;color:var(--accent)}
+  .stat span{font-size:12px;color:var(--muted)}
+  .cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+  .btn{display:inline-flex;gap:8px;align-items:center;padding:11px 18px;border-radius:11px;border:1px solid var(--line2);background:#0e1725;color:var(--txt);font-weight:600;font-size:14px}
+  .btn.primary{background:linear-gradient(135deg,#00ff9d,#18c78a);color:#04120c;border:none}
+  section{padding:38px 0;border-top:1px solid var(--line)}
+  h2{font-size:23px;margin:0 0 8px;letter-spacing:-.01em}
+  .sub{color:var(--muted);margin:0 0 22px;font-size:14.5px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(268px,1fr));gap:14px}
+  .card{border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:#080e17}
+  .card h3{margin:0 0 6px;font-size:15px}
+  .card p{margin:0;color:var(--muted);font-size:13.5px}
+  .card .tools{margin-top:10px;font-family:var(--mono);font-size:11.5px;color:#6d88a8;line-height:1.7}
+  pre{background:#04070c;border:1px solid var(--line);border-radius:12px;padding:16px;overflow:auto;font-family:var(--mono);font-size:12.8px;line-height:1.65;color:#cfe4f5}
+  .note{border-left:3px solid var(--warn);background:#ffb84d0d;padding:12px 16px;border-radius:0 10px 10px 0;font-size:14px;color:#e7d7bb}
+  footer{padding:34px 0 60px;color:var(--muted);font-size:12.5px;border-top:1px solid var(--line)}
+  @media(max-width:820px){nav{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="logo">⚡</span>
+    <div class="brand"><b>Operation <em>Vajra</em></b><small>VAJRA v2.0 · Termux &amp; Linux AI Security Agent</small></div>
+    <nav>
+      <a href="#missions">Missions</a>
+      <a href="#arsenal">40 Tools</a>
+      <a href="#install">Quick Start</a>
+      <a href="ratansec-superagent.html">Super Agent</a>
+      <a href="index.html">Portfolio</a>
+    </nav>
+  </header>
+
+  <div class="hero">
+    <span class="kicker">Zero pip dependencies · Pure Python stdlib</span>
+    <h1>Operation <em>Vajra v2.0</em><br />AI Ethical Hacking Agent for Termux.</h1>
+    <p class="lead">
+      Hinglish ya English mein goal batao — VAJRA v2.0 guided mission playbooks chalata hai,
+      authorized scope (CIDR, wildcards, domains) enforce karta hai, confirmed findings ledger mein record
+      karta hai aur SHA-256 hash-chained Markdown/HTML executive reports generate karta hai.
+    </p>
+    <div class="stats">
+      <div class="stat"><b>40</b><span>tools across 9 phases</span></div>
+      <div class="stat"><b>5</b><span>guided mission playbooks</span></div>
+      <div class="stat"><b>7</b><span>AI backends (incl. Ollama offline)</span></div>
+      <div class="stat"><b>SHA-256</b><span>hash-chained audit ledger</span></div>
+    </div>
+    <div class="cta">
+      <a class="btn primary" href="#install">▶ One-Command Termux Install</a>
+      <a class="btn" href="https://github.com/Ratan-patel/Ratan-patel.github.io/tree/main/vajra">Source on GitHub</a>
+      <a class="btn" href="ratansec-superagent.html">RatanSec Super Agent</a>
+    </div>
+  </div>
+
+  <section id="missions">
+    <h2>5 Guided Mission Playbooks</h2>
+    <p class="sub">Run structured assessments with OWASP &amp; MITRE ATT&amp;CK alignment and built-in scope verification.</p>
+    <div class="grid">
+      <div class="card"><h3>🔍 recon-sweep</h3><p>Passive DNS, crt.sh subdomains, live HTTP probe &amp; stack fingerprint.</p><div class="tools">WSTG-INFO · TA0043 · subfinder · theHarvester · httpx</div></div>
+      <div class="card"><h3>🌐 web-api-audit</h3><p>Security headers, TLS check, ffuf/gobuster fuzzing &amp; targeted Nuclei CVEs.</p><div class="tools">OWASP Top 10 · T1190 · whatweb · ffuf · nuclei</div></div>
+      <div class="card"><h3>📡 network-surface</h3><p>TCP port discovery, service versions, NSE checks &amp; Exploit-DB cross-check.</p><div class="tools">CIS Network · T1046 · nmap · masscan · searchsploit</div></div>
+      <div class="card"><h3>🛡️ cloud-ssl-audit</h3><p>TLS protocol/cipher posture, certificate SANs, HSTS, CSP &amp; CORS checks.</p><div class="tools">OWASP-A02/A05 · sslscan · testssl.sh</div></div>
+      <div class="card"><h3>⚡ quick-triage</h3><p>Rapid 5-step authorized baseline assessment with HTML &amp; Markdown report.</p><div class="tools">PTES · record_finding() · audit.jsonl</div></div>
+    </div>
+  </section>
+
+  <section id="arsenal">
+    <h2>Security &amp; Audit Architecture</h2>
+    <div class="grid">
+      <div class="card"><h3>Hard-Blocked Guards</h3><p>Cloud metadata IPs (169.254.169.254, metadata.google.internal) and destructive shell patterns are always refused — even in YOLO mode.</p></div>
+      <div class="card"><h3>Tamper-Evident Audit Chain</h3><p>Every action lands in ~/.vajra/audit.jsonl as a SHA-256 hash chain verifiable anytime via vajra --verify-audit.</p></div>
+      <div class="card"><h3>Findings &amp; HTML Reports</h3><p>Structured severity tracking (Critical → Info) exported to clean dark-theme HTML and Markdown pentest deliverables.</p></div>
+    </div>
+  </section>
+
+  <section id="install">
+    <h2>Quick Start (Termux &amp; Linux)</h2>
+    <pre><code>curl -fsSL https://ratan-patel.github.io/vajra/bootstrap.sh | bash
+vajra --selftest
+vajra --mission recon-sweep example.com
+vajra --server          # Local Web PWA at http://127.0.0.1:8080</code></pre>
+    <div class="note">Authorized testing only: labs, CTFs, owned infrastructure, or written-permission engagements.</div>
+  </section>
+
+  <footer>
+    Built by <a href="index.html">Ratan Kumar Patel</a> · <a href="acceptable-use.html">Acceptable Use Policy</a>
+  </footer>
+</div>
+</body>
+</html>

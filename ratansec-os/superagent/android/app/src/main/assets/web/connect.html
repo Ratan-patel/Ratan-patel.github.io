@@ -115,9 +115,13 @@ bash scripts/superagent.sh         # http://0.0.0.0:8000</div>
   }
 
   function go(server, token) {
+    var base = normalize(server);
     var url = target(server, token);
-    store.set("server", normalize(server));
+    store.set("server", base);
     if (token) store.set("token", token);
+    if (NATIVE && window.AndroidAgent.saveConfig) {
+      window.AndroidAgent.saveConfig(base, token || "");
+    }
     location.href = url;
   }
 
@@ -156,10 +160,13 @@ bash scripts/superagent.sh         # http://0.0.0.0:8000</div>
 
   $("#btn-offline").onclick = function () {
     store.set("server", "");
-    location.href = "mobile.html";
+    if (NATIVE && window.AndroidAgent.saveConfig) {
+      window.AndroidAgent.saveConfig("", "");
+    }
+    location.href = "mobile.html?demo=1";
   };
 
-  if (initial && initialToken) {
+  if (initial && initialToken && params.get("edit") !== "1") {
     // saved configuration -> direct
     status("Saved server mil gaya — connect kar raha hoon…", "wait");
     go(initial, initialToken);

@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import re
 import time
 from pathlib import Path
 from typing import Any
@@ -519,7 +520,7 @@ def install(body: InstallBody, actor: str = Authenticated) -> dict[str, Any]:
     if not settings.allow_install:
         raise HTTPException(status_code=403, detail="Install off hai (SUPERAGENT_ALLOW_INSTALL=0).")
     package = body.package.strip()
-    if not all(c.isalnum() or c in "-.+" for c in package):
+    if not package or package.startswith("-") or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9.+_-]{0,79}", package):
         raise HTTPException(status_code=400, detail="Invalid package name.")
     cmd = runner.build_shell_command(
         f"apt-get update && apt-get install -y --no-install-recommends {package}",

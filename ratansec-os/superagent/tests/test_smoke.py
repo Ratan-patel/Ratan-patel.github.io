@@ -29,7 +29,12 @@ def check(condition: bool, label: str) -> None:
 
 def main() -> int:
     from superagent import approvals, catalog, records, runner, scope
-    from superagent.settings import settings
+    from superagent.settings import Settings, effective_approval, settings
+
+    print("\n[0] settings & auth invariants")
+    check(Settings(mobile_token="mob-tok").auth_required, "mobile_token enforces auth_required")
+    check(not Settings().auth_required, "empty auth leaves auth_required=False")
+    check(effective_approval(True, True), "intrusive tool never bypasses approval")
 
     print("\n[1] catalog")
     check(catalog.TOTAL_TOOLS >= 100, f"tools catalog {catalog.TOTAL_TOOLS} entries (>=100)")

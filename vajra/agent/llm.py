@@ -1,0 +1,221 @@
+# -*- coding: utf-8 -*-
+"""
+VAJRA v2.0 (Operation Vajra) — LLM Backends (Zero pip dependencies).
+Supports: Groq, Gemini, OpenAI, OpenRouter, Hugging Face Router, Ollama, Custom.
+"""
+
+import json
+import ssl
+import time
+import urllib.error
+import urllib.request
+
+DEFAULTS = {
+    "groq": {
+        "label": "Groq (sabse TEZ + free) — groq.com se key lo",
+        "base": "https://api.groq.com/openai/v1",
+        "model": "llama-3.3-70b-versatile",
+        "needs_key": True,
+        "hint": "console.groq.com/keys par free key banao",
+    },
+    "gemini": {
+        "label": "Google Gemini (free tier)",
+        "base": "https://generativelanguage.googleapis.com/v1beta/openai",
+        "model": "gemini-2.5-flash",
+        "needs_key": True,
+        "hint": "aistudio.google.com/apikey par free key banao",
+    },
+    "huggingface": {
+        "label": "Hugging Face Inference Providers (free tier)",
+        "base": "https://router.huggingface.co/v1",
+        "model": "Qwen/Qwen2.5-72B-Instruct",
+        "needs_key": True,
+        "hint": "huggingface.co/settings/tokens (Inference Providers permission)",
+    },
+    "openrouter": {
+        "label": "OpenRouter (GPT/Claude/Llama, free models bhi)",
+        "base": "https://openrouter.ai/api/v1",
+        "model": "meta-llama/llama-3.3-70b-instruct:free",
+        "needs_key": True,
+        "hint": "openrouter.ai/keys",
+    },
+    "openai": {
+        "label": "OpenAI (GPT)",
+        "base": "https://api.openai.com/v1",
+        "model": "gpt-4o-mini",
+        "needs_key": True,
+        "hint": "platform.openai.com/api-keys",
+    },
+    "ollama": {
+        "label": "Ollama (fully OFFLINE, free, private — bina key)",
+        "base": "http://127.0.0.1:11434/v1",
+        "model": "llama3.2",
+        "needs_key": False,
+        "hint": "Termux mein: pkg install ollama && ollama serve && ollama pull llama3.2",
+    },
+    "custom": {
+        "label": "Custom OpenAI-Compatible Endpoint",
+        "base": "http://127.0.0.1:8080/v1",
+        "model": "local-model",
+        "needs_key": False,
+        "hint": "Apna base_url set karo (e.g. local llama.cpp / vLLM / proxy)",
+    },
+}
+
+FAST_MODELS = {
+    "groq": "llama-3.3-70b-versatile",
+    "gemini": "gemini-2.5-flash",
+    "huggingface": "Qwen/Qwen2.5-72B-Instruct",
+    "openrouter": "meta-llama/llama-3.3-70b-instruct:free",
+}
+
+
+class VajraError(Exception):
+    """User-friendly error."""
+
+
+class LLM:
+    def __init__(self, backend="groq", api_key="", model="", base_url="", extra_headers=None):
+        self.backend = backend or "groq"
+        d = DEFAULTS.get(self.backend, DEFAULTS["groq"])
+        self.base = (base_url or d["base"]).rstrip("/")
+        self.model = model or d["model"]
+        self.api_key = api_key or ""
+        self.extra_headers = dict(extra_headers or {})
+
+    def _headers(self):
+        key = self.api_key or "local"
+        h = {
+            "Authorization": "Bearer " + key,
+            "Content-Type": "application/json",
+            "User-Agent": "vajra/2.0",
+        }
+        h.update(self.extra_headers)
+        return h
+
+    def _payload(self, messages, tools=None, stream=True):
+        p = {
+            "model": self.model,
+            "messages": messages,
+            "stream": stream,
+            "temperature": 0.25,
+        }
+        if tools:
+            p["tools"] = tools
+            p["tool_choice"] = "auto"
+        return p
+
+    def _open(self, payload, timeout=300):
+        req = urllib.request.Request(
+            self.base + "/chat/completions",
+            data=json.dumps(payload).encode("utf-8"),
+            headers=self._headers(),
+            method="POST",
+        )
+        ctx = ssl.create_default_context()
+        try:
+            return urllib.request.urlopen(req, timeout=timeout, context=ctx)
+        except urllib.error.HTTPError as e:
+            body = ""
+            try:
+                body = e.read().decode("utf-8", "replace")
+            except Exception:
+                pass
+            msg = body[:400]
+            try:
+                j = json.loads(body)
+                msg = (j.get("error") or {}).get("message") or body[:400]
+            except Exception:
+                pass
+            friendly = {
+                401: "API key invalid/expired",
+                402: "Provider credits exhausted",
+                404: "Model or endpoint not found",
+                429: "Rate limit hit — wait or switch model (/fast)",
+            }.get(e.code, "HTTP %s" % e.code)
+            raise VajraError("%s (%s): %s" % (friendly, e.code, msg)) from None
+        except urllib.error.URLError as e:
+            reason = getattr(e, "reason", e)
+            if "Connection refused" in str(reason) or "refused" in str(reason).lower():
+                raise VajraError(
+                    "Server se connection nahi bana (%s).\n"
+                    "Local server use kar rahe ho? Check karo ki service chal rahi hai." % reason
+                ) from None
+            raise VajraError("Connection fail: %s" % reason) from None
+
+    def chat_stream(self, messages, tools=None):
+        """
+        Generator yielding events:
+          {"type": "text", "delta": "..."}
+          {"type": "tool_call", "id": ..., "name": ..., "arguments": ...}
+          {"type": "done", "latency": float}
+        """
+        t0 = time.time()
+        resp = self._open(self._payload(messages, tools=tools, stream=True))
+        calls = {}
+        try:
+            for raw in resp:
+                line = raw.decode("utf-8", "replace").strip()
+                if not line or not line.startswith("data:"):
+                    continue
+                data = line[5:].strip()
+                if data == "[DONE]":
+                    break
+                try:
+                    ev = json.loads(data)
+                except ValueError:
+                    continue
+                choices = ev.get("choices") or []
+                if not choices:
+                    continue
+                delta = choices[0].get("delta") or {}
+                if delta.get("content"):
+                    yield {"type": "text", "delta": delta["content"]}
+                for tc in delta.get("tool_calls") or []:
+                    idx = tc.get("index", 0)
+                    slot = calls.setdefault(idx, {"id": "", "name": "", "arguments": ""})
+                    if tc.get("id"):
+                        slot["id"] = tc["id"]
+                    fn = tc.get("function") or {}
+                    if fn.get("name"):
+                        slot["name"] = fn["name"]
+                    if fn.get("arguments"):
+                        slot["arguments"] += fn["arguments"]
+        finally:
+            try:
+                resp.close()
+            except Exception:
+                pass
+
+        for idx in sorted(calls):
+            slot = calls[idx]
+            if not slot["id"]:
+                slot["id"] = "call_%d" % idx
+            yield {
+                "type": "tool_call",
+                "id": slot["id"],
+                "name": slot["name"],
+                "arguments": slot["arguments"],
+            }
+        yield {"type": "done", "latency": round(time.time() - t0, 2)}
+
+    def test(self):
+        t0 = time.time()
+        resp = self._open(
+            {
+                "model": self.model,
+                "messages": [{"role": "user", "content": "Say VAJRA_OK only."}],
+                "max_tokens": 16,
+                "stream": False,
+            },
+            timeout=25,
+        )
+        try:
+            data = json.loads(resp.read().decode("utf-8", "replace"))
+        finally:
+            try:
+                resp.close()
+            except Exception:
+                pass
+        reply = ((data.get("choices") or [{}])[0].get("message") or {}).get("content") or ""
+        return round(time.time() - t0, 2), reply.strip()

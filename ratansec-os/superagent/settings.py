@@ -153,7 +153,7 @@ class Settings:
 
     @property
     def auth_required(self) -> bool:
-        return bool(self.app_password or self.api_token)
+        return bool(self.app_password or self.api_token or self.mobile_token)
 
     @property
     def roe_dir(self) -> Path:
