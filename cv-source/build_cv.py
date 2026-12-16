@@ -13,6 +13,7 @@ Deps: reportlab, pillow, pymupdf   (pip install --user --break-system-packages r
 import io
 import os
 import sys
+import tempfile
 
 # tunable layout knobs (CLI overrides for quick experiments, e.g.  PANEL_W=190 BUL=7.9)
 KNOBS = dict(a.split("=", 1) for a in sys.argv[1:] if "=" in a)
@@ -36,7 +37,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 _BASE = KNOBS.get("OUT") or ("ratan_patel_cv" if KNOBS.get("THEME", "light") == "light" else "ratan_patel_cv_dark")
 OUT_PDF = os.path.join(ROOT, _BASE + ".pdf")
 OUT_PNG = os.path.join(ROOT, _BASE + ".png")
+OUT_WEBP = os.path.join(ROOT, _BASE + ".webp")
 PHOTO = os.path.join(ROOT, "assets", "ratan_enhanced_photo.png")
+_TMP_DIR = None
 
 # ----------------------------------------------------------------------------- fonts (DejaVu)
 FONT_DIR = "/usr/share/fonts/truetype/dejavu"
@@ -95,12 +98,12 @@ def hx(c):
 
 PAGE_W, PAGE_H = A4
 M_L = M_R = 30
-M_T = 21
-M_B = 14
+M_T = 16
+M_B = 10
 CONTENT_W = PAGE_W - M_L - M_R
 
 COL_GAP = 10
-PANEL_W = knob("PANEL_W", 190)
+PANEL_W = knob("PANEL_W", 184)
 LEFT_W = CONTENT_W - PANEL_W - COL_GAP
 STRIP = knob("STRIP", 1)
 PUBS_PANEL = knob("PUBS_PANEL", 1)
@@ -128,12 +131,12 @@ def PM(markup, style):
 
 S_NAME = st("name", fontName="DJS-B", fontSize=18.5, leading=21.5, textColor=NAME_INK)
 S_TITLE = st("title", fontName=FONT_B, fontSize=8.6, leading=10.8, textColor=INK)
-S_CONTACT = st("contact", fontSize=7.4, leading=9.6, textColor=CONTACT)
+S_CONTACT = st("contact", fontSize=6.7, leading=8.9, textColor=CONTACT)
 S_BADGE_DARK = st("badge_dark", fontName=FONT_B, fontSize=7.4, leading=9, textColor=BADGE_TEXT, alignment=TA_CENTER)
 S_BADGE_LIGHT = st("badge_light", fontName=FONT_B, fontSize=7.4, leading=9, textColor=GREEN, alignment=TA_CENTER)
-S_BODY = st("body", fontSize=knob("BOD", 8.4), leading=knob("BOD", 8.4) * 1.3, textColor=BODY)
-S_BULLET = st("bullet", fontSize=knob("BUL", 8.3), leading=knob("BUL", 8.3) * knob("BULR", 1.26), textColor=BODY, leftIndent=9, bulletIndent=-9,
-              bulletFontName=FONT_B, bulletFontSize=knob("BUL", 8.3), bulletColor=ACCENT, spaceAfter=1.0)
+S_BODY = st("body", fontSize=knob("BOD", 8.2), leading=knob("BOD", 8.2) * 1.28, textColor=BODY)
+S_BULLET = st("bullet", fontSize=knob("BUL", 8.1), leading=knob("BUL", 8.1) * knob("BULR", 1.24), textColor=BODY, leftIndent=9, bulletIndent=-9,
+              bulletFontName=FONT_B, bulletFontSize=knob("BUL", 8.1), bulletColor=ACCENT, spaceAfter=1.0)
 S_ROLE = st("role", fontName=FONT_B, fontSize=9.6, leading=11.6, textColor=NAME_INK)
 S_ORG = st("org", fontName=FONT_B, fontSize=8.0, leading=10.0, textColor=ORG)
 S_PILL = st("pill", fontName=FONT_B, fontSize=7.3, leading=9, textColor=PILL_TEXT, alignment=TA_CENTER,
@@ -146,7 +149,7 @@ S_DW_BODY = st("dw_body", fontSize=8.3, leading=10.8, textColor=BAND_TEXT)
 S_DW_TOOLS = st("dw_tools", fontSize=7.4, leading=9.6, textColor=BAND_TEXT)
 S_CARD_T = st("card_t", fontName=FONT_B, fontSize=8.5, leading=10.5, textColor=INK)
 S_CARD_SUB = st("card_sub", fontName=FONT_B, fontSize=7.5, leading=9.3, textColor=GREEN)
-S_CARD_BODY = st("card_body", fontSize=7.2, leading=9.1, textColor=MUTED)
+S_CARD_BODY = st("card_body", fontSize=7.0, leading=8.8, textColor=MUTED)
 S_CARD_LINK = st("card_link", fontName=FONT_B, fontSize=7.3, leading=9.3, textColor=NAVY_LINK)
 S_TBL_H = st("tbl_h", fontName=FONT_B, fontSize=7.4, leading=9.0, textColor=GREEN)
 S_TBL = st("tbl", fontSize=7.2, leading=9.0, textColor=BODY)
@@ -187,7 +190,8 @@ def _gradient_png(text, font_name, size, grad_hexes):
     ImageDraw.Draw(mask).text((-l, -t), text, font=f, fill=255)
     out = PILImage.new("RGBA", (w, h), (0, 0, 0, 0))
     out.paste(grad, (0, 0), mask)
-    path = os.path.join(ROOT, "cv-source", "_gt_%s.png" % abs(hash(key)))
+    tmp_dir = _TMP_DIR or os.path.join(ROOT, "cv-source")
+    path = os.path.join(tmp_dir, "_gt_%s.png" % abs(hash(key)))
     out.save(path, optimize=True)
     _GT_CACHE[key] = (path, w / S, h / S, l / S, (b - ascent) / S)   # last = ink below baseline
     return _GT_CACHE[key]
@@ -292,6 +296,116 @@ class SquarePhoto(Flowable):
         c.restoreState()
 
 
+def _ac(hexv, a=1.0):
+    """Hex colour with alpha (for the holo rings/glow)."""
+    h = hexv.lstrip("#")
+    return colors.Color(int(h[0:2], 16) / 255.0, int(h[2:4], 16) / 255.0, int(h[4:6], 16) / 255.0, alpha=a)
+
+
+class HoloPhoto(Flowable):
+    """Website holo-stage portrait, print version: violet/mint/cyan 3D gyroscope rings with
+    satellite nodes, targeting reticle, HUD corner brackets, TOR_OSINT / CEH badges and a
+    'TRACE THE DARK WEB.' tag band — all vector-sharp at any print resolution."""
+
+    def __init__(self, img_path, box=100, photo=72, radius=4):
+        super().__init__()
+        self.img_path = img_path
+        self.box, self.photo, self.radius = box, photo, radius
+
+    def wrap(self, availWidth, availHeight):
+        return self.box, self.box
+
+    def _ring(self, c, cx, cy, rx, ry, rot, col, width, dash=None, sats=()):
+        c.saveState()
+        c.translate(cx, cy)
+        c.rotate(rot)
+        c.setStrokeColor(col)
+        c.setLineWidth(width)
+        if dash:
+            c.setDash(dash[0], dash[1])
+        c.ellipse(-rx, -ry, rx, ry, stroke=1, fill=0)
+        c.setDash()
+        c.setFillColor(col)
+        for sx, sy, sr in sats:
+            c.circle(sx, sy, sr, stroke=0, fill=1)
+        c.restoreState()
+
+    def draw(self):
+        c = self.canv
+        b, s, r = self.box, self.photo, self.radius
+        cx = cy = b / 2.0
+        x0 = y0 = (b - s) / 2.0
+        violet = _ac("#7B5CFF", 0.55)
+        mint = _ac("#00B894" if THEME == "light" else "#00FFC8", 0.55)
+        cyan = _ac("#00A8C5" if THEME == "light" else "#00D4FF", 0.5)
+        c.saveState()
+        # 3D gyroscope rings (tilted ellipses) behind the photo
+        self._ring(c, cx, cy, b * 0.475, b * 0.295, -24, violet, 1.1, dash=(4, 3),
+                   sats=((b * 0.475, 0, 2.3), (-b * 0.30, b * 0.235, 1.7)))
+        self._ring(c, cx, cy, b * 0.44, b * 0.255, 18, mint, 1.0, dash=(1.4, 3),
+                   sats=((b * 0.20, -b * 0.165, 1.8),))
+        self._ring(c, cx, cy, b * 0.49, b * 0.34, 38, cyan, 1.2,
+                   sats=((-b * 0.49, 0, 2.0), (0, b * 0.34, 1.6)))
+        # photo (rounded, clipped)
+        c.saveState()
+        c.setFillColor(colors.white)
+        c.roundRect(x0, y0, s, s, r, stroke=0, fill=1)
+        p = c.beginPath()
+        p.roundRect(x0, y0, s, s, r)
+        c.clipPath(p, stroke=0, fill=0)
+        c.drawImage(self.img_path, x0, y0, s, s, preserveAspectRatio=True, anchor="c", mask="auto")
+        # bottom tag band: dark gradient strip + tagline (torso area only, face stays clear)
+        c.setFillColor(_ac("#05070F", 0.62))
+        c.rect(x0, y0, s, 15, stroke=0, fill=1)
+        c.setFillColor(_ac("#7B5CFF", 0.85))
+        c.rect(x0, y0 + 15, s, 1.1, stroke=0, fill=1)
+        c.setFillColor(colors.white)
+        c.setFont(FONT_B, 4.3)
+        c.drawCentredString(cx, y0 + 8.8, "TRACE THE DARK WEB.")
+        c.setFillColor(_ac("#00FFC8" if THEME == "dark" else "#00B894", 1.0))
+        c.setFont(FONT_B, 4.1)
+        c.drawCentredString(cx, y0 + 2.8, "BREACH TO DEFEND.")
+        c.restoreState()
+        # frame + HUD corner brackets
+        c.setLineWidth(1.2)
+        c.setStrokeColor(_ac("#7B5CFF", 0.9))
+        c.roundRect(x0, y0, s, s, r, stroke=1, fill=0)
+        c.setLineWidth(1.7)
+        c.setStrokeColor(_ac("#00B894" if THEME == "light" else "#00FFC8", 0.9))
+        L, off = 10, 3.5
+        for sx, sy, dx, dy in [(x0, y0 + s, 1, 1), (x0 + s, y0 + s, -1, 1),
+                               (x0, y0, 1, -1), (x0 + s, y0, -1, -1)]:
+            c.line(sx + dx * off, sy + dy * off, sx + dx * off + dx * L, sy + dy * off)
+            c.line(sx + dx * off, sy + dy * off, sx + dx * off, sy + dy * off + dy * L)
+        # targeting reticle (top-right corner inside the photo frame, clear of top pill)
+        rcx, rcy = x0 + s - 7.5, y0 + s - 7.5
+        c.saveState()
+        c.translate(rcx, rcy)
+        c.setStrokeColor(_ac("#7B5CFF", 0.8)); c.setLineWidth(0.85); c.setDash(2.2, 1.8)
+        c.circle(0, 0, 6.2, stroke=1, fill=0)
+        c.setStrokeColor(_ac("#00B894" if THEME == "light" else "#00FFC8", 0.85)); c.setDash(1, 2.0)
+        c.circle(0, 0, 3.8, stroke=1, fill=0)
+        c.setDash()
+        c.setStrokeColor(_ac("#00B894" if THEME == "light" else "#00FFC8", 1.0)); c.setLineWidth(1.0)
+        c.line(0, 6.2, 0, 8.8); c.line(0, -8.8, 0, -6.2); c.line(-8.8, 0, -6.2, 0); c.line(6.2, 0, 8.8, 0)
+        c.restoreState()
+        # non-overlapping HUD badges (top & bottom of photo, strictly within box height)
+        def badge(txt, bx, by, fg, fs=3.8, h=8.5):
+            c.setFont(FONT_B, fs)
+            tw = stringWidth(txt, FONT_B, fs)
+            c.setFillColor(_ac("#0B1226", 0.94))
+            c.roundRect(bx, by, tw + 7, h, 2.6, stroke=0, fill=1)
+            c.setFillColor(fg)
+            c.drawString(bx + 3.5, by + 2.7, txt)
+            return tw + 7
+        badge("● TOR_OSINT // DARK_WEB", 2, y0 + s + 3.5,
+              _ac("#00FFC8" if THEME == "dark" else "#5EEAD4", 1.0), fs=3.7)
+        id_txt = "ID · RKP_CEH_v12"
+        id_w = stringWidth(id_txt, FONT_B, 3.7) + 7
+        badge(id_txt, max(2, (b - id_w) / 2.0), max(0.5, y0 - 10.5), _ac("#FFFFFF", 1.0), fs=3.7)
+        c.restoreState()
+
+
 class Chips(Flowable):
     """Bordered rectangular chips (tags) with wrapping."""
 
@@ -392,14 +506,15 @@ def icon(ch):
 SUMMARY = ("EC-Council CEH v12-certified Offensive Security Practitioner, AI Red Teamer, Dark Web Researcher "
            "and Technical Trainer with 10+ years in security, including 6+ years of front-line exposure across "
            "VAPT, OWASP Web/API security, red-team adversary emulation, enterprise vulnerability assessment and "
-           "dark-web threat intelligence. Creator of RATAN OS, RatanSec (139-tool AI security agent with scope "
-           "allow-lists and human-approval gates), and VAJRA v1.0. Proven track record of training 500+ "
-           "professionals and students across six offensive cyber lab environments.")
+           "dark-web threat intelligence. Creator of RATAN OS, RatanSec Super Agent v2.1 (139-tool AI security "
+           "agent with scope allow-lists and human-approval gates), Operation VAJRA v2.5 (40-tool Termux agent) "
+           "and RATAN Agent v2.2. Proven track record of training 500+ professionals and students across six "
+           "offensive cyber labs.")
 
 STATS = [("10+ Years", "Security & Training (6+ front-line)"),
          ("500+", "Professionals & students trained"),
          ("139 Tools", "Integrated in RatanSec AI Agent"),
-         ("5+ Repos", "Open-source security OS & labs")]
+         ("7 Repos", "Security OS, agents & labs")]
 
 HIGHLIGHT = ["CEH v12", "10+ years", "6+ years", "139-tool", "500+"]
 
@@ -415,9 +530,9 @@ ROLES = [
     dict(title="Ethical Hacker & AI Red Team Lead", org="Swastik Equator · New Delhi", date="2024 – Present",
          bullets=[
              "Conducting authorized Web/API, network, and cloud environment VAPT assessments; validating vulnerabilities and delivering actionable remediation guidance.",
-             "Engineered RATAN OS and RatanSec, a 139-tool AI-assisted security console featuring strict scope allow-lists, rules-of-engagement checks, and human-approval gates.",
+             "Engineered RATAN OS and RatanSec Super Agent v2.1 (139 tools, SARIF 2.1.0 reporting, Android companion) with strict scope allow-lists, rules-of-engagement checks and human-approval gates; authored Operation VAJRA v2.5 (40 tools, missions, Nmap/SARIF intel).",
              "Authoring AI/LLM red-teaming curricula covering prompt injection, jailbreak testing, and agentic tool containment alongside OWASP, Metasploit, and Burp Suite labs.",
-             "Training 500+ students and working professionals through intensive corporate workshops and practical Capture The Flag (CTF) security simulations.",
+             "Training 500+ students and professionals through intensive workshops and practical Capture The Flag (CTF) simulations.",
          ]),
     dict(title="Ethical Hacking Trainer & Security Consultant", org="Appin Technology", date="2020 – 2024",
          bullets=[
@@ -479,7 +594,7 @@ SKILL_CHIPS = [
 
 TOOLS = [
     ("Offensive", "Metasploit · Nmap · Burp Suite · Wireshark · Aircrack-ng · Nuclei · SQLMap"),
-    ("Scanners & OS", "Nessus · OWASP ZAP · Kali Linux · Parrot OS · RATAN OS"),
+    ("Scanners / OS", "Nessus · OWASP ZAP · Kali Linux · Parrot OS · RATAN OS"),
     ("Virtual Labs", "VAPT Lab · Exploit Lab · OWASP API Lab · Wireless Lab · CTF Arena · Linux Lab"),
 ]
 
@@ -491,26 +606,35 @@ PUBS = [
 
 PROJECTS = [
     ("RATAN OS & Cloud VM", "Open-Source Security Distro · Shell",
-     "Compact Kali-based live environment and cloud pentesting VM engineered for low-resource offensive "
-     "tooling and live training engagements.", "github.com/Ratan-patel/ratan-os"),
-    ("RatanSec & VAJRA v1.0", "Agentic AI Security · 139 Tools",
-     "AI-assisted security console (139 authorized tools) with scope allow-lists and human-approval gates, "
-     "plus VAJRA 32-tool Termux agent.", "github.com/Ratan-patel/Ratan-patel.github.io"),
-    ("Red-Team Lab & Portfolio", "Interactive Cyber Range · HTML/TS",
-     "Browser-based hacking simulator, OWASP Web/API adversary-simulation courses, agent-starter templates, "
-     "and CMU-modelled handbook.", "ratan-patel.github.io"),
+     "Kali-based live distro & cloud pentesting VM (ratan-audit --sarif, vmctl snapshots) for low-resource "
+     "offensive tooling.", "github.com/Ratan-patel/ratan-os"),
+    ("Super Agent v2.1 & VAJRA v2.5", "RatanSec Agentic AI · 139 + 40 Tools",
+     "AI security console (139 tools, scope allow-lists, approval gates, SARIF 2.1.0, Android v2.1.0) "
+     "+ VAJRA v2.5 Termux agent (40 tools, missions).",
+     "github.com/Ratan-patel/Ratan-patel.github.io"),
+    ("AI Agents & Security Lab", "48 + 19 Tools · Interactive Lab",
+     "free-super-agent-ratan (48 tools), agent-starter (19 tools, SQLite), RATAN v2.2 CLI & Interactive "
+     "Security Lab.", "ratan-patel.github.io"),
 ]
 
 
 # ----------------------------------------------------------------------------- build
 def build():
-    # crisp photo for high-res output (720 px ≈ 800 dpi at print size)
+    global _TMP_DIR
+    with tempfile.TemporaryDirectory() as _tmp:
+        _TMP_DIR = _tmp
+        _build_inner(_tmp)
+    _TMP_DIR = None
+
+
+def _build_inner(tmp_dir):
+    # crisp bust portrait with outer green/black border edges cleanly cropped off
     from PIL import Image as PILImage
     im = PILImage.open(PHOTO).convert("RGB")
-    im = im.resize((720, 720), PILImage.LANCZOS)
+    im = im.crop((44, 24, 1180, 1160)).resize((1000, 1000), PILImage.LANCZOS)
     buf = io.BytesIO()
-    im.save(buf, format="JPEG", quality=92, optimize=True)
-    photo_path = os.path.join(ROOT, "cv-source", "_photo_small.jpg")
+    im.save(buf, format="JPEG", quality=95, optimize=True)
+    photo_path = os.path.join(tmp_dir, "_photo_small.jpg")
     with open(photo_path, "wb") as f:
         f.write(buf.getvalue())
 
@@ -540,10 +664,10 @@ def build():
         PM(icon("●") + "<b>Cybersecurity Practitioner · AI Red Team Lead</b>", S_TITLE),
         PM(icon("●") + "<b>Ethical Hacking Trainer · <font color=\"%s\">Dark Web Analyst &amp; Researcher</font></b>" % hx(TITLE_DW), S_TITLE),
         Spacer(1, 2),
-        PM(icon("⌂") + "South Extension, New Delhi &nbsp;&nbsp; " + icon("☎") + "+91 8700914564 &nbsp;&nbsp; "
+        PM(icon("⌂") + "South Extension, New Delhi &nbsp; " + icon("☎") + "+91 8700914564 &nbsp; "
            + icon("✈") + "Indian Passport (Valid 2029)", S_CONTACT),
-        PM(icon("✉") + "patelratan460@gmail.com &nbsp;&nbsp; " + icon("♁") +
-           "ratan-patel.github.io · github.com/Ratan-patel &nbsp;&nbsp; English, Hindi", S_CONTACT),
+        PM(icon("✉") + "patelratan460@gmail.com &nbsp; " + icon("♁") +
+           "ratan-patel.github.io · github.com/Ratan-patel &nbsp; English, Hindi", S_CONTACT),
     ]
 
     def badge(text, style, width, bg, border=None):
@@ -558,18 +682,18 @@ def build():
         b.setStyle(TableStyle(ts))
         return b
 
-    badge_cell = [badge("READY TO JOIN", S_BADGE_DARK, 92, BADGE_BG, LINE), Spacer(1, 4),
-                  badge("CEH V12 CERTIFIED", S_BADGE_LIGHT, 92, GREEN_BOX_BG, GREEN_BOX_BORDER)]
-    badges = Table([[badge_cell]], colWidths=[96])
+    badge_cell = [badge("READY TO JOIN", S_BADGE_DARK, 90, BADGE_BG, LINE), Spacer(1, 4),
+                  badge("CEH V12 CERTIFIED", S_BADGE_LIGHT, 90, GREEN_BOX_BG, GREEN_BOX_BORDER)]
+    badges = Table([[badge_cell]], colWidths=[92])
     badges.setStyle(TableStyle([
         ("VALIGN", (0, 0), (-1, -1), "TOP"), ("ALIGN", (0, 0), (-1, -1), "RIGHT"),
         ("LEFTPADDING", (0, 0), (-1, -1), 0), ("RIGHTPADDING", (0, 0), (-1, -1), 0),
         ("TOPPADDING", (0, 0), (-1, -1), 1), ("BOTTOMPADDING", (0, 0), (-1, -1), 0)]))
     badges.hAlign = "RIGHT"
 
-    photo = SquarePhoto(photo_path, size=64)
+    photo = HoloPhoto(photo_path, box=88, photo=62)
     header = Table([[photo, name_cell, badges]],
-                   colWidths=[74, CONTENT_W - 74 - 100, 100])
+                   colWidths=[94, CONTENT_W - 94 - 94, 94])
     header.setStyle(TableStyle([
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
         ("LEFTPADDING", (0, 0), (-1, -1), 0),
@@ -616,14 +740,14 @@ def build():
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
     ]))
     pr_dw = Probe()
-    story += [dw, pr_dw, Spacer(1, 7)]
+    story += [dw, pr_dw, Spacer(1, 4)]
 
     # ---- left column: summary, experience, publications
-    left = [DashHeading("Professional Summary"), Spacer(1, 3.5), PM(summary_markup(), S_BODY), Spacer(1, 5),
-            DashHeading("Professional Experience"), Spacer(1, 4)]
+    left = [DashHeading("Professional Summary"), Spacer(1, 3), PM(summary_markup(), S_BODY), Spacer(1, 3.5),
+            DashHeading("Professional Experience"), Spacer(1, 3)]
     for i, r in enumerate(ROLES):
         left += role(r["title"], r["org"], r["date"], r["bullets"], LEFT_W)
-        left.append(Spacer(1, 4.5 if i < len(ROLES) - 1 else 5))
+        left.append(Spacer(1, 3 if i < len(ROLES) - 1 else 3.5))
     pubs = []
     for t, d in PUBS:
         pubs += [P(t, S_BOX_T), Spacer(1, 1.5), P(d, S_BOX)]
@@ -641,14 +765,14 @@ def build():
             rp.append(Spacer(1, 3))
     rp.append(Spacer(1, 5))
 
-    rp += [DashHeading("Certifications & Bug Bounty", size=9.2, gap=1.6), Spacer(1, 3),
+    rp += [DashHeading("Certifications & Bug Bounty", size=7.2, gap=1.6), Spacer(1, 3),
            P("CEH v12 — EC-Council", S_BOX_T),
            P("ECC92840 · Valid Jul 2024 – Jul 2027", S_BOX),
            Spacer(1, 2),
            PM('<b><font color="%s">Bug Bounty Platforms:</font></b> Synack · Bugcrowd · HackerOne' % hx(KW), S_BOX),
            Spacer(1, 5)]
 
-    rp += [DashHeading("Core Skills", size=9.2, gap=1.6), Spacer(1, 3), Chips(SKILL_CHIPS, font_size=knob("CHIPS", 6.8)), Spacer(1, 5.5)]
+    rp += [DashHeading("Core Skills", size=9.2, gap=1.6), Spacer(1, 3), Chips(SKILL_CHIPS, font_size=knob("CHIPS", 6.5)), Spacer(1, 5.5)]
 
     rp += [DashHeading("Security Tools & Labs", size=9.2, gap=1.6), Spacer(1, 3)]
     cols_tools = [[x.strip() for x in v.split("·")] for _, v in TOOLS]
@@ -703,7 +827,7 @@ def build():
         ("TOPPADDING", (0, 0), (-1, -1), 0), ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
     ]))
     pr_cols = Probe()
-    story += [cols, pr_cols, Spacer(1, 5),
+    story += [cols, pr_cols, Spacer(1, 3.5),
               DashHeading("Selected Open-Source & Security Projects (GitHub)"), Spacer(1, 4),
               proj, Spacer(1, 4)]
 
@@ -724,17 +848,20 @@ def build():
     for nm, pr in [("after header", pr_hdr), ("after strip", pr_strip), ("after dw", pr_dw), ("left end", pr_left), ("panel end", pr_rp), ("after cols", pr_cols)]:
         print("  y", nm, None if pr.y is None else round(pr.y, 1))
 
-    # ---- PNG preview (300 dpi)
+    # ---- PNG (300 dpi, matches cv.html) & WebP preview
     try:
         import pymupdf
         d = pymupdf.open(OUT_PDF)
         pix = d[0].get_pixmap(dpi=300)
         pix.save(OUT_PNG)
+        PILImage.open(OUT_PNG).convert("RGB").save(OUT_WEBP, format="WEBP", quality=90, method=6)
         print("pages:", d.page_count)
     except Exception as e:  # pragma: no cover
         print("png preview skipped:", e)
     print("written:", OUT_PDF, os.path.getsize(OUT_PDF), "bytes")
     print("written:", OUT_PNG, os.path.getsize(OUT_PNG), "bytes")
+    if os.path.exists(OUT_WEBP):
+        print("written:", OUT_WEBP, os.path.getsize(OUT_WEBP), "bytes")
 
 
 if __name__ == "__main__":
