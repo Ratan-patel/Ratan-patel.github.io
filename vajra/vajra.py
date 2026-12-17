@@ -18,7 +18,7 @@ from agent import executor, missions, registry                 # noqa: E402
 from agent.chat import VajraSession                              # noqa: E402
 from agent.llm import DEFAULTS, FAST_MODELS, LLM, VajraError     # noqa: E402
 
-VERSION = "2.5.0"
+VERSION = "2.6.0"
 
 BANNER = r"""
 \033[1;35m██╗   ██╗ █████╗ ████████╗ █████╗ \033[0m
@@ -27,7 +27,7 @@ BANNER = r"""
 \033[1;35m╚██╗ ██╔╝██╔══██║   ██║   ██╔══██║\033[0m
 \033[1;35m ╚████╔╝ ██║  ██║   ██║   ██║  ██║\033[0m
 \033[1;35m  ╚═══╝  ╚═╝  ╚═╝   ╚═╝   ╚═╝  ╚═╝\033[0m
-  \033[1;32m⚡ OPERATION VAJRA v2.5 — AI Ethical Hacking Agent ⚡\033[0m
+  \033[1;32m⚡ OPERATION VAJRA v2.6 — AI Ethical Hacking & Dark Web OSINT Agent ⚡\033[0m
   \033[2mAuthorized testing only. Scope: /scope add <target> | Missions: /mission\033[0m
 """
 
@@ -390,7 +390,7 @@ def repl():
 def main():
     p = argparse.ArgumentParser(
         prog="vajra",
-        description="VAJRA v2.0 (Operation Vajra) — AI Ethical Hacking Agent",
+        description="VAJRA v2.6 (Operation Vajra) — AI Ethical Hacking & Dark Web OSINT Agent",
     )
     p.add_argument("prompt", nargs="*", help="one-shot sawal")
     p.add_argument("--setup", action="store_true", help="setup wizard")
@@ -405,6 +405,7 @@ def main():
     p.add_argument("--html-report", action="store_true", help="HTML report generate karo")
     p.add_argument("--sarif-report", action="store_true", help="SARIF 2.1.0 report generate karo")
     p.add_argument("--json-report", action="store_true", help="JSON report generate karo")
+    p.add_argument("--bundle", action="store_true", help="portable evidence + reports ZIP bundle export karo")
     p.add_argument("--doctor", action="store_true", help="environment, tools & audit chain doctor")
     p.add_argument("--probe", metavar="TARGET", help="run built-in passive HTTP/TLS probe on in-scope target")
     p.add_argument("--import-nmap", metavar="XML_FILE", help="import Nmap -oX XML findings")
@@ -439,6 +440,9 @@ def main():
         return
     if args.json_report:
         print("✓ JSON Report:", executor.generate_report(fmt="json"))
+        return
+    if args.bundle:
+        print(json.dumps(executor.export_evidence_zip(), indent=2))
         return
     if args.doctor:
         print(json.dumps(executor.doctor_summary(), indent=2))

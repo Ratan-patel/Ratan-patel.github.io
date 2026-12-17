@@ -24,6 +24,7 @@ import urllib.parse
 import urllib.request
 import uuid
 import xml.etree.ElementTree as ET
+import zipfile
 
 VAJRA_HOME = os.path.abspath(
     os.path.expanduser(os.environ.get("VAJRA_HOME") or os.path.join("~", ".vajra"))
@@ -623,8 +624,8 @@ def _build_sarif(findings, scope, chain):
         "runs": [{
             "tool": {
                 "driver": {
-                    "name": "Operation Vajra (VAJRA v2.5)",
-                    "version": "2.5.0",
+                    "name": "Operation Vajra (VAJRA v2.6)",
+                    "version": "2.6.0",
                     "informationUri": "https://ratan-patel.github.io/vajra.html",
                     "rules": rules,
                 }
@@ -639,11 +640,42 @@ def _build_sarif(findings, scope, chain):
     }
 
 
+def export_evidence_zip():
+    """Bundle findings, scope, audit ledger & generated reports into a portable ZIP."""
+    home = vajra_home()
+    ts = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+    zip_name = "vajra-evidence-bundle-%s.zip" % ts
+    zip_path = os.path.join(home, zip_name)
+    files_added = []
+    include_names = ("audit.log", "findings.json", "scope.json")
+    with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        for fn in include_names:
+            full = os.path.join(home, fn)
+            if os.path.isfile(full):
+                zf.write(full, arcname=fn)
+                files_added.append(fn)
+        for fn in sorted(os.listdir(home)):
+            if fn.startswith("report_") and fn.endswith((".md", ".html", ".json")):
+                full = os.path.join(home, fn)
+                if os.path.isfile(full):
+                    zf.write(full, arcname="reports/" + fn)
+                    files_added.append("reports/" + fn)
+    audit("evidence_bundle", "%s (%d files)" % (zip_name, len(files_added)))
+    return {
+        "path": zip_path,
+        "filename": zip_name,
+        "files_count": len(files_added),
+        "files": files_added,
+        "audit": verify_audit(),
+    }
+
+
 def doctor_summary():
     from . import missions, registry
     tools = registry.all_with_status()
     installed = [t["name"] for t in tools if t["installed"]]
     return {
+        "version": "2.6.0",
         "home": vajra_home(),
         "audit": verify_audit(),
         "scope_count": len(scope_list()),

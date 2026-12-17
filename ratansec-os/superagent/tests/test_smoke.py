@@ -32,6 +32,8 @@ def main() -> int:
     from superagent.settings import Settings, effective_approval, settings
 
     print("\n[0] settings & auth invariants")
+    from superagent.settings import VERSION
+    check(VERSION == "2.2.0", f"version bumped ({VERSION})")
     check(Settings(mobile_token="mob-tok").auth_required, "mobile_token enforces auth_required")
     check(not Settings().auth_required, "empty auth leaves auth_required=False")
     check(effective_approval(True, True), "intrusive tool never bypasses approval")
@@ -124,7 +126,17 @@ def main() -> int:
                     collect(inner.routes)
 
         collect(app.routes)
-        for path in ("/", "/mobile", "/api/status", "/api/agent/chat", "/api/records", "/api/approvals"):
+        for path in (
+            "/",
+            "/mobile",
+            "/api/status",
+            "/api/capabilities",
+            "/api/agent/chat",
+            "/api/records",
+            "/api/approvals",
+            "/api/reports/{name}/sarif",
+            "/api/reports/{name}/html",
+        ):
             check(path in paths, f"route {path}")
     except Exception as exc:  # pragma: no cover
         check(False, f"app boot failed: {exc}")

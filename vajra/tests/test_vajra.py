@@ -253,9 +253,10 @@ class TestOperationVajra(unittest.TestCase):
             psrv.shutdown()
             psrv.server_close()
 
-        # 5. Doctor summary & server endpoints
+        # 5. Doctor summary, ZIP evidence bundle & server endpoints
         doc = executor.doctor_summary()
-        self.assertGreaterEqual(doc["tools_total"], 38)
+        self.assertEqual(doc["version"], "2.6.0")
+        self.assertGreaterEqual(doc["tools_total"], 42)
         srv = vajra_server.create_server(host="127.0.0.1", port=0, token="doc-tok")
         sport = srv.server_address[1]
         threading.Thread(target=srv.serve_forever, daemon=True).start()
@@ -275,6 +276,15 @@ class TestOperationVajra(unittest.TestCase):
                 sdata = json.loads(resp.read().decode("utf-8"))
                 self.assertEqual(sdata["format"], "sarif")
                 self.assertEqual(json.loads(sdata["content"])["version"], "2.1.0")
+            breq = urllib.request.Request(
+                f"http://127.0.0.1:{sport}/api/export/bundle",
+                headers={"X-Vajra-Token": "doc-tok"},
+            )
+            with urllib.request.urlopen(breq) as resp:
+                import io, zipfile
+                self.assertEqual(resp.headers.get("Content-Type"), "application/zip")
+                with zipfile.ZipFile(io.BytesIO(resp.read())) as zf:
+                    self.assertIn("audit.log", zf.namelist())
         finally:
             srv.shutdown()
             srv.server_close()

@@ -517,6 +517,19 @@ class TestConfigAndCommands(BaseRatanTest):
         with open(saved, "r", encoding="utf-8") as fh:
             self.assertIn("## User", fh.read())
 
+        json_path = os.path.join(self.tmp, "out.json")
+        saved_j = ratan.export_session_json(msgs, json_path)
+        self.assertTrue(os.path.isfile(saved_j))
+        with open(saved_j, "r", encoding="utf-8") as fh:
+            parsed = json.load(fh)
+            self.assertEqual(parsed["version"], ratan.VERSION)
+            self.assertEqual(parsed["message_count"], 2)
+
+        with open(os.path.join(self.tmp, "needle.txt"), "w", encoding="utf-8") as fh:
+            fh.write("target_vajra_marker_2026\n")
+        hits = ratan._search_files("vajra_marker", ".", self.tmp, 10)
+        self.assertIn("target_vajra_marker_2026", hits)
+
     def test_preset_and_json_flags(self):
         rc, out, _ = self.run_cli(["preset", "groq"])
         self.assertEqual(rc, 0)

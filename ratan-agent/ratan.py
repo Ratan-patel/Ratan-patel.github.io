@@ -38,7 +38,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-VERSION = "2.2.0"
+VERSION = "2.3.0"
 APP_DIR_NAME = ".ratan"
 CONFIG_NAME = "config.json"
 
@@ -1184,6 +1184,21 @@ def export_session_markdown(messages: list[dict], out_path: str) -> str:
     return os.path.abspath(out_path)
 
 
+def export_session_json(messages: list[dict], out_path: str) -> str:
+    """Export a conversation history to structured JSON with metadata."""
+    os.makedirs(os.path.dirname(os.path.abspath(out_path)) or ".", exist_ok=True)
+    payload = {
+        "agent": "ratan-agent",
+        "version": VERSION,
+        "exported_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "message_count": len(messages),
+        "messages": list(messages),
+    }
+    with open(out_path, "w", encoding="utf-8") as fh:
+        json.dump(payload, fh, ensure_ascii=False, indent=2)
+    return os.path.abspath(out_path)
+
+
 # --------------------------------------------------------------------------
 # Subcommands
 # --------------------------------------------------------------------------
@@ -1416,7 +1431,8 @@ HELP_TEXT = f"""{bold('Ratan')} - terminal AI agent (Hugging Face & multi-provid
 
 {bold('IN CHAT')}
   /help /model [id] /models [q] /preset [name] /tools /yes /clear /sysinfo /doctor
-  /save [name] /load <name> /export [file.md] /sessions /undo /diff /stats /cwd <dir> /exit
+  /save [name] /load <name> /export [file.md] /export-json [file.json] /grep <rx> [dir]
+  /sessions /undo /diff /stats /cwd <dir> /exit
   @file.py         attach a workspace file inline in your prompt
   !<command>       run a shell command directly, e.g.  !ls -la
 """
@@ -1532,6 +1548,18 @@ def _slash_command(agent: Agent, line: str, session: str):
         target = rest[0] if rest else os.path.join(agent.cwd, f"ratan_transcript_{session}.md")
         saved = export_session_markdown(agent.messages, target)
         print(green(f"exported {saved}"))
+    elif cmd in ("/export-json", "/exportjson"):
+        target = rest[0] if rest else os.path.join(agent.cwd, f"ratan_transcript_{session}.json")
+        saved = export_session_json(agent.messages, target)
+        print(green(f"exported {saved}"))
+    elif cmd == "/grep":
+        if not rest:
+            print(red("usage: /grep <regex_pattern> [dir]"))
+        else:
+            try:
+                print(_search_files(rest[0], rest[1] if len(rest) > 1 else ".", agent.cwd, 40))
+            except ToolError as exc:
+                print(red(str(exc)))
     elif cmd == "/undo":
         try:
             print(green(undo_last_edit()))
@@ -1546,7 +1574,12 @@ def _slash_command(agent: Agent, line: str, session: str):
         chars = sum(len(str(m.get("content") or "")) for m in agent.messages)
         tools_used = sum(len(m.get("tool_calls") or []) for m in agent.messages)
         bcount = len(os.listdir(backups_dir())) if os.path.isdir(backups_dir()) else 0
-        print(f"messages={len(agent.messages)}  est_tokens={chars // 4}  tool_calls={tools_used}  undo_stack={bcount}")
+        body_len = max(0, len(agent.messages) - 1)
+        ctx_pct = round(min(100.0, body_len * 100.0 / HISTORY_KEEP), 1)
+        print(
+            f"messages={len(agent.messages)}  est_tokens={chars // 4}  "
+            f"context={ctx_pct}% ({body_len}/{HISTORY_KEEP})  tool_calls={tools_used}  undo_stack={bcount}"
+        )
     elif cmd == "/preset":
         if not rest:
             cmd_preset(argparse.Namespace(name=""))

@@ -146,7 +146,7 @@ class Handler(BaseHTTPRequestHandler):
         parsed = urlparse(self.path)
         path = parsed.path
         if path == "/healthz":
-            return self._json({"ok": True, "version": "2.5.0"})
+            return self._json({"ok": True, "version": "2.6.0"})
         if not self._is_authorized(parsed):
             return self._json({"error": "Token required (X-Vajra-Token)"}, 401)
 
@@ -182,6 +182,17 @@ class Handler(BaseHTTPRequestHandler):
             return self._json({"sessions": executor.session_list()})
         if path == "/api/scope":
             return self._json({"scope": executor.scope_list()})
+        if path == "/api/export/bundle":
+            info = executor.export_evidence_zip()
+            with open(info["path"], "rb") as f:
+                data = f.read()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/zip")
+            self.send_header("Content-Disposition", 'attachment; filename="%s"' % info["filename"])
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+            return
         if path == "/api/report":
             fmt = (parse_qs(parsed.query).get("fmt", ["md"])[0] or "md").lower()
             if fmt not in ("md", "html", "sarif", "json"):
@@ -362,7 +373,7 @@ def serve(host="127.0.0.1", port=8080):
     httpd = create_server(host=host, port=port)
     actual_port = httpd.server_address[1]
     url = "http://%s:%d" % ("127.0.0.1" if host == "0.0.0.0" else host, actual_port)
-    print("\n⚡ VAJRA v2.0 (Operation Vajra) Web UI live: %s" % url)
+    print("\n⚡ VAJRA v2.6 (Operation Vajra) Web UI live: %s" % url)
     if httpd.app_state.auth_token:
         print("🔑 Auth token (LAN mode): %s" % httpd.app_state.auth_token)
         print("   Open with: %s/?token=%s" % (url, httpd.app_state.auth_token))

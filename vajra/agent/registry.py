@@ -46,6 +46,18 @@ TOOLS = [
     dict(name="RED_HAWK", cat="recon", check="RED_HAWK", tag="TA0043",
          desc="All-in-one web reconnaissance suite (PHP based)",
          examples=["echo | RED_HAWK"]),
+    dict(name="crtsh", cat="recon", check="curl", tag="TA0043",
+         desc="Certificate Transparency (crt.sh) passive subdomain enumeration",
+         examples=["curl -s 'https://crt.sh/?q=%25.example.com&output=json' | head -c 400"]),
+    dict(name="torcrawl", cat="recon", check="torcrawl.py", tag="DARKWEB",
+         desc="Tor onion crawler & Dark Web OSINT page collector (via authorized Tor SOCKS)",
+         examples=["python3 torcrawl.py -u http://<onion-v3>.onion -c"]),
+    dict(name="deepdarkcti", cat="recon", check="git", tag="DARKWEB",
+         desc="Dark Web CTI curated cyber-threat intelligence & leak-site feed reference",
+         examples=["git clone --depth 1 https://github.com/fastfire/deepdarkCTI"]),
+    dict(name="breach-osint", cat="recon", check="curl", tag="DARKWEB",
+         desc="Passive breach & credential exposure intelligence lookup (HIBP / DeHashed API)",
+         examples=["curl -s 'https://haveibeenpwned.com/api/v3/breaches' | head -c 300"]),
 
     # ---------------- SCANNING / ENUM ----------------
     dict(name="nmap", cat="scan", check="nmap", tag="T1046",

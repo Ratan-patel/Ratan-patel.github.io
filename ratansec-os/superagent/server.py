@@ -7,7 +7,7 @@ Auth do tarah se:
 
 Endpoints (prefix /api):
   GET  status            POST login / logout
-  GET  sections          GET  tools
+  GET  capabilities      GET  sections          GET  tools
   POST scope/check       GET  scope
   GET  records           POST records            POST records/{id}/revoke
   POST agent/chat        GET  agent/followup/{session}
@@ -16,7 +16,7 @@ Endpoints (prefix /api):
   POST runs/{id}/cancel
   GET  approvals         POST approvals/{id}
   GET  reports           GET  reports/{name}     POST reports  DELETE reports/{name}
-  GET  reports/{name}/html
+  GET  reports/{name}/html   GET  reports/{name}/sarif
   GET  audit             GET  audit/verify       POST evidence/bundle
   POST install
 """
@@ -217,6 +217,29 @@ def sections(_a: str = Authenticated) -> dict[str, Any]:
         for tool in section["tools"]:
             tool["installed"] = runner.which(tool["binary"]) is not None
     return {"sections": payload, "total": catalog.TOTAL_TOOLS, "intrusive": catalog.INTRUSIVE_COUNT}
+
+
+@api.get("/capabilities")
+def capabilities(_a: str = Authenticated) -> dict[str, Any]:
+    """Return engine capabilities, guardrail posture, and supported export formats."""
+    return {
+        "app": APP_NAME,
+        "version": VERSION,
+        "tools_total": catalog.TOTAL_TOOLS,
+        "intrusive_tools": catalog.INTRUSIVE_COUNT,
+        "sections": [
+            {"id": sid, "title": meta["title"], "purpose": meta["purpose"]}
+            for sid, meta in catalog.SECTIONS.items()
+        ],
+        "exports": ["markdown", "html", "sarif-2.1.0", "evidence-zip"],
+        "guardrails": {
+            "require_roe": settings.require_roe,
+            "hash_chained_audit": True,
+            "intrusive_human_approval": True,
+            "shell_allowed": settings.allow_shell,
+            "install_allowed": settings.allow_install,
+        },
+    }
 
 
 @api.get("/tools")
@@ -479,6 +502,21 @@ def reports_sarif(name: str, _a: str = Authenticated) -> dict[str, Any]:
         return report.build_sarif(name, report.read(name))
     except FileNotFoundError:
         raise HTTPException(status_code=404, detail="Report nahi mili.")
+
+
+@api.get("/reports/{name}/html")
+def reports_html(name: str, _a: str = Authenticated):
+    from fastapi.responses import HTMLResponse
+
+    try:
+        html_doc = report.md_to_html(report.read(name))
+    except FileNotFoundError:
+        raise HTTPException(status_code=404, detail="Report nahi mili.")
+    stem = re.sub(r"[^A-Za-z0-9._-]+", "_", Path(name).stem) or "report"
+    return HTMLResponse(
+        content=html_doc,
+        headers={"Content-Disposition": f'attachment; filename="{stem}.html"'},
+    )
 
 
 @api.delete("/reports/{name}")

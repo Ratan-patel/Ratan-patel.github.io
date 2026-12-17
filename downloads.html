@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Downloads Hub — Ratan Kumar Patel | APKs, RatanSec OS, Ratan OS ISOs, VAJRA &amp; AI Agents</title>
+<meta name="description" content="Official GitHub downloads hub by Ratan Kumar Patel: RatanSec Super Agent v2.2.0 APK, RatanSec OS QCOW2/IMG/VMDK/VDI, Ratan OS 7.3 ISOs, Operation Vajra v2.6.0, RATAN CLI v2.3.0, Agent Starter v2.1.0, Interactive Lab, and CV (PDF/PNG).">
+<meta name="keywords" content="Ratan Kumar Patel Downloads, RatanSec Super Agent APK, RatanSec OS download, Ratan OS ISO download, Operation Vajra v2.6.0, RATAN Agent CLI, Ratan Patel GitHub releases, vmctl">
+<meta name="author" content="Ratan Kumar Patel">
+<meta name="theme-color" content="#04060a">
+<link rel="canonical" href="https://ratan-patel.github.io/downloads.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Downloads Hub — Ratan Patel Security &amp; AI Ecosystem">
+<meta property="og:description" content="Direct GitHub Releases &amp; source downloads for every OS, Android APK, AI Agent, VM controller, Security Lab &amp; CV.">
+<meta property="og:url" content="https://ratan-patel.github.io/downloads.html">
+<meta property="og:image" content="https://ratan-patel.github.io/assets/og-cover.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "name": "Ratan Patel — Official GitHub Downloads Hub",
+  "url": "https://ratan-patel.github.io/downloads.html",
+  "description": "Direct GitHub downloads for Android APKs, RatanSec OS & Ratan OS ISOs/VMs, Operation Vajra v2.6.0, RATAN CLI v2.3.0, Agent Starter v2.1.0, and Resume/CV.",
+  "author": {
+    "@type": "Person",
+    "name": "Ratan Kumar Patel",
+    "url": "https://ratan-patel.github.io/"
+  }
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+:root{
+  --void:#04060a; --panel:#0a1017; --panel2:#0d151e;
+  --line:rgba(0,255,200,.16); --line2:rgba(0,212,255,.16);
+  --mint:#00ffc8; --cyan:#00d4ff; --amber:#ffc247; --violet:#9b87ff; --red:#ff4d6d;
+  --txt:#dbe7ef; --dim:#8ba0b2;
+  --mono:'JetBrains Mono',ui-monospace,monospace;
+  --disp:'Chakra Petch','Space Grotesk',sans-serif;
+  --body:'Space Grotesk',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:radial-gradient(900px 420px at 85% -10%,rgba(0,255,200,.09),transparent 60%),
+             radial-gradient(700px 420px at 10% 10%,rgba(0,212,255,.07),transparent 55%),
+             var(--void);
+  color:var(--txt); font:15.5px/1.65 var(--body); -webkit-font-smoothing:antialiased;
+}
+a{color:inherit;text-decoration:none}
+.wrap{width:min(1260px,92%);margin:auto}
+header{
+  position:sticky;top:0;z-index:30;backdrop-filter:blur(12px);
+  background:rgba(4,6,10,.86);border-bottom:1px solid var(--line);
+}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:15px 0;flex-wrap:wrap}
+.brand{font:700 17px/1 var(--disp);letter-spacing:1.2px;display:flex;align-items:center;gap:10px}
+.brand span{color:var(--mint)}
+.nlinks{display:flex;gap:16px;flex-wrap:wrap;font:500 12.5px var(--mono);color:var(--dim)}
+.nlinks a:hover{color:var(--mint)}
+.nlinks a.active{color:var(--mint);border-bottom:1px solid var(--mint)}
+
+.hero{padding:54px 0 34px;border-bottom:1px solid var(--line)}
+.kicker{
+  display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;
+  border:1px solid rgba(0,255,200,.32);background:rgba(0,255,200,.06);
+  color:var(--mint);font:600 11.5px var(--mono);letter-spacing:1px;text-transform:uppercase;
+}
+h1{font:700 clamp(30px,5vw,52px)/1.08 var(--disp);margin:14px 0 12px}
+h1 em{font-style:normal;color:var(--mint)}
+.lede{max-width:820px;color:var(--dim);font-size:16.5px}
+.summary-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:26px 0 10px}
+.metric{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.metric b{display:block;font:700 22px var(--mono);color:var(--mint)}
+.metric span{font-size:12px;color:var(--dim)}
+
+.controls{
+  display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  padding:24px 0 12px;
+}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{
+  font:600 12px var(--mono);padding:8px 14px;border-radius:999px;cursor:pointer;
+  border:1px solid var(--line);background:var(--panel);color:var(--dim);transition:.16s;
+}
+.tab:hover,.tab.on{background:rgba(0,255,200,.14);border-color:var(--mint);color:var(--mint)}
+.search{
+  background:var(--panel);border:1px solid var(--line);border-radius:10px;
+  color:var(--txt);padding:9px 14px;font:13px var(--mono);min-width:250px;outline:none;
+}
+.search:focus{border-color:var(--mint)}
+
+.section-hd{margin:34px 0 14px;display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.section-hd h2{font:700 24px var(--disp);color:#fff}
+.section-hd span{font:12px var(--mono);color:var(--cyan)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:16px}
+.card{
+  background:linear-gradient(180deg,rgba(13,21,30,.92),rgba(10,16,23,.95));
+  border:1px solid var(--line);border-radius:15px;padding:20px;
+  display:flex;flex-direction:column;gap:12px;transition:.18s;
+}
+.card:hover{border-color:rgba(0,255,200,.45);transform:translateY(-2px)}
+.card.hidden{display:none}
+.card-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ver{
+  font:700 11px var(--mono);padding:3px 9px;border-radius:999px;
+  background:rgba(0,255,200,.12);color:var(--mint);border:1px solid rgba(0,255,200,.3);
+}
+.ver.cyan{background:rgba(0,212,255,.12);color:var(--cyan);border-color:rgba(0,212,255,.32)}
+.ver.amber{background:rgba(255,194,71,.12);color:var(--amber);border-color:rgba(255,194,71,.35)}
+.ver.priv{background:rgba(155,135,255,.12);color:var(--violet);border-color:rgba(155,135,255,.35)}
+.tag{font:11px var(--mono);color:var(--dim)}
+.card h3{font:700 19px var(--disp);color:#fff}
+.card p{color:var(--dim);font-size:14px}
+.meta{font:12px var(--mono);color:#9eb5c7;background:rgba(4,6,10,.65);border:1px solid rgba(255,255,255,.06);border-radius:9px;padding:9px 11px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:4px}
+.btn{
+  display:inline-flex;align-items:center;gap:6px;padding:9px 13px;border-radius:9px;
+  font:600 12px var(--mono);border:1px solid var(--line);background:rgba(0,255,200,.06);
+  color:var(--txt);transition:.15s;
+}
+.btn:hover{border-color:var(--mint);color:var(--mint)}
+.btn.solid{background:var(--mint);color:#03110d;border-color:var(--mint);font-weight:700}
+.btn.solid:hover{background:#4affd8;color:#03110d}
+.btn.ghost{background:transparent;color:var(--dim);border-color:rgba(139,160,178,.28)}
+
+.verify-box{
+  margin:40px 0 18px;background:var(--panel);border:1px solid var(--line2);border-radius:14px;padding:20px;
+}
+.verify-box h2{font:700 20px var(--disp);margin-bottom:8px}
+pre{
+  margin-top:10px;background:#04070c;border:1px solid var(--line);border-radius:10px;
+  padding:14px;overflow:auto;font:12.5px/1.6 var(--mono);color:#b7f4e4;
+}
+footer{
+  margin-top:44px;border-top:1px solid var(--line);padding:26px 0 46px;
+  color:var(--dim);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;
+}
+footer a{color:var(--mint)}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="index.html"><span>⚡</span>RATAN_PATEL<span>.downloads</span></a>
+    <nav class="nlinks" aria-label="Primary">
+      <a href="index.html">Home</a>
+      <a href="downloads.html" class="active">All Downloads</a>
+      <a href="ratansec-os.html">RatanSec OS</a>
+      <a href="ratansec-superagent.html">Super Agent</a>
+      <a href="vajra.html">Operation Vajra</a>
+      <a href="ratan-os-release.html">Ratan OS ISOs</a>
+      <a href="lab/index.html">Security Lab</a>
+      <a href="cv.html">CV / Resume</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <span class="kicker">GitHub Releases &amp; Source Archives · Verified Builds</span>
+    <h1>All <em>Applications, OS ISOs &amp; AI Agents</em> — Direct GitHub Downloads</h1>
+    <p class="lede">
+      Every public repository, Android APK, Debian/Ubuntu security OS image, QEMU VM controller, Termux red-team AI agent, web security lab, and resume package by <strong>Ratan Kumar Patel</strong> in one place — served directly from GitHub Releases and main-branch source archives with SHA-256 verification.
+    </p>
+    <div class="summary-strip">
+      <div class="metric"><b>3 APKs</b><span>Super Agent v2.2.0 · RATAN v2.1 · AIRT</span></div>
+      <div class="metric"><b>5 OS Editions</b><span>RatanSec OS · Lite GUI 7.3 · CLI · Lite AI</span></div>
+      <div class="metric"><b>5 AI Agents</b><span>VAJRA v2.6 · Super Agent v2.2 · RATAN v2.3</span></div>
+      <div class="metric"><b>7 Repositories</b><span>OS · VM · CLI · Web · Lab · Portfolios</span></div>
+    </div>
+  </section>
+
+  <div class="controls">
+    <div class="tabs" id="filterTabs">
+      <button type="button" class="tab on" data-cat="all">All Projects</button>
+      <button type="button" class="tab" data-cat="apk">Android APKs</button>
+      <button type="button" class="tab" data-cat="os">Operating Systems &amp; VMs</button>
+      <button type="button" class="tab" data-cat="agent">AI Agents &amp; CLI</button>
+      <button type="button" class="tab" data-cat="web">Web Labs &amp; Portfolios</button>
+      <button type="button" class="tab" data-cat="docs">CV &amp; Docs</button>
+    </div>
+    <input type="search" id="searchBox" class="search" placeholder="Filter by app, OS, APK, ISO, version..." aria-label="Filter downloads">
+  </div>
+
+  <!-- 1. ANDROID APKs -->
+  <div class="section-hd">
+    <h2>1. Android Mobile Applications (APKs)</h2>
+    <span>Direct installable .apk releases from GitHub</span>
+  </div>
+  <div class="grid">
+    <article class="card" data-cat="apk" data-tags="super agent android apk v2.2.0 mobile webview ratansec">
+      <div class="card-top"><span class="ver">v2.2.0 · LATEST APK</span><span class="tag">~2.9 MB · Android 7.0+</span></div>
+      <h3>🥷 RatanSec Super Agent APK</h3>
+      <p>Native Kotlin Android console for the 139-tool RoE-enforced Kali copilot, offline demo mode, server pairing, approval cards &amp; SARIF/HTML report downloads.</p>
+      <div class="meta">Asset: RatanSec-SuperAgent-2.2.0-debug.apk · Release: superagent-v2.2.0 &amp; apk-latest</div>
+      <div class="actions">
+        <a class="btn solid" href="https://github.com/Ratan-patel/Ratan-patel.github.io/releases/download/superagent-v2.2.0/RatanSec-SuperAgent-2.2.0-debug.apk">⤓ Download APK v2.2.0</a>
+        <a class="btn" href="https://github.com/Ratan-patel/Ratan-patel.github.io/releases/download/apk-latest/RatanSec-SuperAgent-debug.apk">⤓ Latest Alias</a>
+        <a class="btn ghost" href="ratansec-superagent.html">Docs</a>
+      </div>
+    </article>
+
+    <article class="card" data-cat="apk" data-tags="ratan ai agent android apk 2.1.0 release debug">
+      <div class="card-top"><span class="ver cyan">v2.1.0 · ANDROID APK</span><span class="tag">717 KB Release / 966 KB Debug</span></div>
+      <h3>🤖 RATAN AI Agent (Android)</h3>
+      <p>Dedicated Android mobile AI assistant companion APK with signed release &amp; debug builds published on GitHub Releases.</p>
+      <div class="meta">Assets: Ratan-AI-Agent-2.1.0-release.apk · Ratan-AI-Agent-2.1.0-debug.apk</div>
+      <div class="actions">
+        <a class="btn solid" href="https://github.com/Ratan-patel/Ratan-patel.github.io/releases/download/ratan-ai-agent-v2.1/Ratan-AI-Agent-2.1.0-release.apk">⤓ Release APK</a>
+        <a class="btn" href="https://github.com/Ratan-patel/Ratan-patel.github.io/releases/download/ratan-ai-agent-v2.1/Ratan-AI-Agent-2.1.0-debug.apk">⤓ Debug APK</a>
+        <a class="btn ghost" href="https://github.com/Ratan-patel/Ratan-patel.github.io/releases/tag/ratan-ai-agent-v2.1" target="_blank" rel="noopener">Release ↗</a>
+      </div>
+    </article>
+
+    <article class="card" data-cat="apk" data-tags="airt scanner android apk security mobile">
+      <div class="card-top"><span class="ver amber">v1.0.0 · ANDROID APK</span><span class="tag">38 KB Release / 43 KB Debug</span></div>
+      <h3>📡 AIRT Scanner APK</h3>
+      <p>Lightweight Android reconnaissance &amp; assessment utility packaged for quick sideloading in authorized mobile labs.</p>
+      <div class="meta">Assets: AIRT-Scanner-1.0.0-release.apk · AIRT-Scanner-1.0.0-debug.apk</div>
+      <div class="actions">
+        <a class="btn solid" href="https://github.com/Ratan-patel/Ratan-patel.github.io/releases/download/airt-v1.0.0/AIRT-Scanner-1.0.0-release.apk">⤓ Release APK</a>
+        <a class="btn" href="https://github.com/Ratan-patel/Ratan-patel.github.io/releases/download/airt-v1.0.0/AIRT-Scanner-1.0.0-debug.apk">⤓ Debug APK</a>
+        <a class="btn ghost" href="https://github.com/Ratan-patel/Ratan-patel.github.io/releases/tag/airt-v1.0.0" target="_blank" rel="noopener">Release ↗</a>
+      </div>
+    </article>
+  </div>
+
+  <!-- 2. OPERATING SYSTEMS & VMs -->
+  <div class="section-hd">
+    <h2>2. Operating Systems &amp; VM Images</h2>
+    <span>Bootable Debian ISOs, Cloud Images, &amp; QEMU Controller</span>
+  </div>
+  <div class="grid">
+    <article class="card" data-cat="os" data-tags="ratansec os qcow2 img vmdk vdi seed iso cloud ubuntu kali">
+      <div class="card-top"><span class="ver">v1.0.0 · CLOUD &amp; VM</span><span class="tag">QCOW2 597 MB · VMDK · VDI · IMG</span></div>
+      <h3>💿 RatanSec OS (AI Pentest VM)</h3>
+      <p>Ubuntu/Kali AI security appliance with 139 tools, Super Agent web UI, approval workflow, and cloud-init seed ISO for KVM, VirtualBox, VMware &amp; VPS.</p>
+      <div class="meta">Checksums: SHA256SUMS.txt included · Arch: x86_64 + arm64 seed</div>
+      <div class="actions">
+        <a class="btn solid" href="https://github.com/Ratan-patel/Ratan-patel.github.io/releases/download/ratansec-os-image-v1.0.0/ratansec-os-1.0.0-amd64.qcow2">⤓ QCOW2 (597 MB)</a>
+        <a class="btn" href="https://github.com/Ratan-patel/Ratan-patel.github.io/releases/download/ratansec-os-image-v1.0.0/ratansec-os-1.0.0-amd64.img.gz">⤓ RAW IMG.GZ</a>
+        <a class="btn" href="https://github.com/Ratan-patel/Ratan-patel.github.io/releases/download/ratansec-os-image-v1.0.0/ratansec-os-1.0.0-amd64.vdi">⤓ VDI</a>
+        <a class="btn" href="https://github.com/Ratan-patel/Ratan-patel.github.io/releases/download/ratansec-os-image-v1.0.0/ratansec-os-1.0.0-amd64.vmdk">⤓ VMDK</a>
+        <a class="btn ghost" href="https://github.com/Ratan-patel/Ratan-patel.github.io/releases/download/ratansec-os-image-v1.0.0/ratansec-seed.iso">⤓ Seed ISO</a>
+        <a class="btn ghost" href="ratansec-os.html">Guide</a>
+      </div>
+    </article>
+
+    <article class="card" data-cat="os" data-tags="ratan os lite gui cli ai iso debian 7.3 1.3.1 1.3.0 1.2.0">
+      <div class="card-top"><span class="ver cyan">v1.3.1 · OS SUITE</span><span class="tag">ISOs + ratan-audit HTML/SARIF</span></div>
+      <h3>🛡️ Ratan OS (Lite GUI 7.3, CLI &amp; Lite AI)</h3>
+      <p>Debian security live ISOs featuring XFCE desktop, Ethical CLI, offline Qwen3-4B AI, and upgraded <code>ratan-audit v1.3.1</code> (--json, --sarif, --html scorecard).</p>
+      <div class="meta">Editions: Lite GUI 7.3 (697 MB) · CLI 7.3 ISO/QCOW2 (1.76 GB) · Lite AI 1.2.0</div>
+      <div class="actions">
+        <a class="btn solid" href="https://github.com/Ratan-patel/ratan-os/releases/download/v7.3-gui/Ratan-OS-Lite-GUI-7.3-amd64.iso">⤓ Lite GUI 7.3 ISO</a>
+        <a class="btn" href="https://github.com/Ratan-patel/ratan-os/releases/download/v1.3.0/Ratan-OS-7.3-Ethical-CLI-amd64.iso">⤓ Ethical CLI ISO</a>
+        <a class="btn" href="https://github.com/Ratan-patel/ratan-os/releases/download/v1.3.0/Ratan-OS-7.3-Ethical-CLI-amd64.qcow2">⤓ CLI QCOW2</a>
+        <a class="btn" href="https://github.com/Ratan-patel/ratan-os/releases/download/v1.3.1/ratan-os-1.3.1-scripts.zip">⤓ Toolkit v1.3.1 ZIP</a>
+        <a class="btn ghost" href="https://github.com/Ratan-patel/ratan-os/archive/refs/heads/main.zip">⤓ Repo ZIP</a>
+        <a class="btn ghost" href="ratan-os-release.html">All OS Releases</a>
+      </div>
+    </article>
+
+    <article class="card" data-cat="os" data-tags="ratan-os-vm vmctl qemu novnc codespaces v2.1.0">
+      <div class="card-top"><span class="ver amber">v2.1.0 · VM CONTROLLER</span><span class="tag">QEMU + KVM/TCG + noVNC</span></div>
+      <h3>🖥️ Ratan OS VM Controller (<code>vmctl</code>)</h3>
+      <p>Cloud/Codespaces QEMU launcher with <code>vmctl download</code> (resumable GitHub ISO/QCOW2 fetcher + SHA-256 verification), snapshots, SSH forwarding &amp; noVNC.</p>
+      <div class="meta">Repo: Ratan-patel/ratan-os-vm · New: vmctl releases &amp; vmctl download</div>
+      <div class="actions">
+        <a class="btn solid" href="https://github.com/Ratan-patel/ratan-os-vm/releases/download/v2.1.0/ratan-os-vm-2.1.0.zip">⤓ Download v2.1.0 ZIP</a>
+        <a class="btn" href="https://github.com/Ratan-patel/ratan-os-vm/releases/download/v2.1.0/ratan-os-vm-2.1.0.tar.gz">⤓ Download .tar.gz</a>
+        <a class="btn ghost" href="https://github.com/Ratan-patel/ratan-os-vm/archive/refs/heads/main.zip">⤓ Main Branch ZIP</a>
+      </div>
+    </article>
+  </div>
+
+  <!-- 3. AI AGENTS & CLI -->
+  <div class="section-hd">
+    <h2>3. AI Security &amp; Terminal Agents</h2>
+    <span>Standalone Termux / Linux / Server release bundles</span>
+  </div>
+  <div class="grid">
+    <article class="card" data-cat="agent" data-tags="vajra operation vajra v2.6.0 dark web osint termux bundle zip">
+      <div class="card-top"><span class="ver">v2.6.0 · 44 TOOLS</span><span class="tag">Zero pip deps · Evidence ZIP</span></div>
+      <h3>⚡ Operation Vajra (VAJRA v2.6.0)</h3>
+      <p>Zero-dependency Python ethical hacking &amp; Dark Web/OSINT agent (44 tools incl. <code>crtsh</code>, <code>torcrawl</code>, <code>deepdarkcti</code>, <code>breach-osint</code>), mission playbooks &amp; <code>--bundle</code> ZIP exports.</p>
+      <div class="meta">Includes: CLI + Web PWA (/api/export/bundle) + SARIF 2.1.0 + SHA-256 ledger</div>
+      <div class="actions">
+        <a class="btn solid" href="https://github.com/Ratan-patel/Ratan-patel.github.io/releases/download/vajra-v2.6.0/vajra-2.6.0.zip">⤓ VAJRA v2.6.0 ZIP</a>
+        <a class="btn" href="https://github.com/Ratan-patel/Ratan-patel.github.io/releases/download/vajra-v2.6.0/vajra-2.6.0.tar.gz">⤓ .tar.gz</a>
+        <a class="btn ghost" href="vajra.html">VAJRA Page</a>
+      </div>
+    </article>
+
+    <article class="card" data-cat="agent" data-tags="ratan agent cli termux v2.3.0 json grep huggingface groq gemini">
+      <div class="card-top"><span class="ver amber">v2.3.0 · TERMUX CLI</span><span class="tag">HF · Groq · Gemini · Ollama</span></div>
+      <h3>🤖 RATAN Terminal Agent v2.3.0</h3>
+      <p>Phone-first coding &amp; red-team assistant with <code>/grep</code> regex workspace search, <code>/export-json</code> transcripts, context window gauge, <code>@file</code> context &amp; <code>/undo</code> rollback.</p>
+      <div class="meta">Release: ratan-agent-v2.3.0 · Pure Python interactive CLI + unit test suite</div>
+      <div class="actions">
+        <a class="btn solid" href="https://github.com/Ratan-patel/Ratan-patel.github.io/releases/download/ratan-agent-v2.3.0/ratan-agent-2.3.0.zip">⤓ RATAN CLI v2.3.0 ZIP</a>
+        <a class="btn" href="https://github.com/Ratan-patel/Ratan-patel.github.io/releases/download/ratan-agent-v2.3.0/ratan-agent-2.3.0.tar.gz">⤓ .tar.gz</a>
+        <a class="btn ghost" href="https://github.com/Ratan-patel/Ratan-patel.github.io/tree/main/ratan-agent" target="_blank" rel="noopener">Source ↗</a>
+      </div>
+    </article>
+
+    <article class="card" data-cat="agent" data-tags="superagent server python kali 139 tools capabilities html v2.2.0">
+      <div class="card-top"><span class="ver cyan">v2.2.0 · SERVER + PWA</span><span class="tag">139 Tools · RoE Enforced</span></div>
+      <h3>🛡️ RatanSec Super Agent Server v2.2.0</h3>
+      <p>Self-hosted FastAPI + Web PWA + CLI controller featuring <code>/api/capabilities</code>, downloadable <code>/api/reports/{name}/html</code>, SARIF 2.1.0 &amp; evidence bundles.</p>
+      <div class="meta">Contains: Python server, web/PWA UI, Android Kotlin project &amp; Dockerfile</div>
+      <div class="actions">
+        <a class="btn solid" href="https://github.com/Ratan-patel/Ratan-patel.github.io/releases/download/superagent-v2.2.0/ratansec-superagent-2.2.0.zip">⤓ Server Source v2.2.0 ZIP</a>
+        <a class="btn" href="https://github.com/Ratan-patel/Ratan-patel.github.io/releases/download/superagent-v2.2.0/ratansec-superagent-2.2.0.tar.gz">⤓ .tar.gz</a>
+        <a class="btn ghost" href="ratansec-superagent.html">Setup Guide</a>
+      </div>
+    </article>
+  </div>
+
+  <!-- 4. WEB LABS, CLOUDFLARE AGENTS & PORTFOLIOS -->
+  <div class="section-hd">
+    <h2>4. Web AI Agents, Security Lab &amp; Portfolios</h2>
+    <span>Cloudflare Workers AI, Browser WebCrypto Lab &amp; GitHub Site Repositories</span>
+  </div>
+  <div class="grid">
+    <article class="card" data-cat="web" data-tags="agent starter cloudflare worker sqlite 24 tools v2.1.0">
+      <div class="card-top"><span class="ver">v2.1.0 · 24 TOOLS</span><span class="tag">Cloudflare Workers + SQLite</span></div>
+      <h3>☁️ Agent Starter v2.1.0</h3>
+      <p>Upgraded open-source Cloudflare Agents starter with 24 tools including password entropy scorer, UUID/slug generator, JWT claim inspector, Markdown tables &amp; safe curl builder.</p>
+      <div class="meta">Public Repo: Ratan-patel/agent-starter · Endpoints: /api/health &amp; /api/tools</div>
+      <div class="actions">
+        <a class="btn solid" href="https://github.com/Ratan-patel/agent-starter/releases/download/v2.1.0/agent-starter-2.1.0.zip">⤓ Download v2.1.0 ZIP</a>
+        <a class="btn" href="https://github.com/Ratan-patel/agent-starter/archive/refs/heads/main.zip">⤓ Main Branch ZIP</a>
+        <a class="btn ghost" href="https://github.com/Ratan-patel/agent-starter" target="_blank" rel="noopener">GitHub ↗</a>
+      </div>
+    </article>
+
+    <article class="card" data-cat="web" data-tags="free super agent ratan 52 tools cloudflare onion csp osint">
+      <div class="card-top"><span class="ver priv">v2.1.0 · 52 TOOLS (PRIVATE REPO)</span><span class="tag">Tor v3 · OSINT · CSP</span></div>
+      <h3>⚡ Free Super Agent Ratan (Cloudflare AI)</h3>
+      <p>52-tool AI workbench with Tor v3 .onion validator, passive OSINT dork builder, CSP header auditor, RFC 9116 <code>security.txt</code> generator, CVSS v3.1, CIDR &amp; Office parsing.</p>
+      <div class="meta">Visibility: Private GitHub Repository (accessible when signed into authorized GitHub account)</div>
+      <div class="actions">
+        <a class="btn solid" href="https://github.com/Ratan-patel/free-super-agent-ratan" target="_blank" rel="noopener">GitHub Repo (Private) ↗</a>
+        <a class="btn ghost" href="lab/index.html">Try Browser Lab</a>
+      </div>
+    </article>
+
+    <article class="card" data-cat="web" data-tags="interactive lab jwt cidr webcrypto ratan-patel.github.io source">
+      <div class="card-top"><span class="ver cyan">FLAGSHIP SITE + LAB</span><span class="tag">Full GitHub Pages Source</span></div>
+      <h3>🧪 RatanSec Interactive Lab &amp; Main Site</h3>
+      <p>Complete source repository of <code>ratan-patel.github.io</code> containing the Interactive JWT/Header/CIDR/WebCrypto Lab, Classic Shell Lab, all course pages &amp; agents.</p>
+      <div class="meta">Repo: Ratan-patel/Ratan-patel.github.io · Runs 100% static/offline in browser</div>
+      <div class="actions">
+        <a class="btn solid" href="https://github.com/Ratan-patel/Ratan-patel.github.io/archive/refs/heads/main.zip">⤓ Full Repo ZIP</a>
+        <a class="btn" href="lab/index.html">Launch Lab</a>
+        <a class="btn ghost" href="lab.html">Classic Shell</a>
+      </div>
+    </article>
+
+    <article class="card" data-cat="web" data-tags="portfolio html ratan-kumar-patel seo template github">
+      <div class="card-top"><span class="ver amber">PORTFOLIOS</span><span class="tag">Public + Vercel Edition</span></div>
+      <h3>🌐 Portfolio Showcase Repositories</h3>
+      <p>Clean multi-theme portfolio websites showcasing Red Team case studies, Dark Web expertise, certifications, and interactive terminals.</p>
+      <div class="meta">Public Repo: Ratan-Kumar-patel- · Private Repo: ratan-portfolio-seo</div>
+      <div class="actions">
+        <a class="btn solid" href="https://github.com/Ratan-patel/Ratan-Kumar-patel-/archive/refs/heads/main.zip">⤓ Ratan-Kumar-patel- ZIP</a>
+        <a class="btn" href="ratan_patel_portfolio.html" download="">⤓ Single-File Portfolio HTML</a>
+        <a class="btn ghost" href="https://github.com/Ratan-patel/Ratan-Kumar-patel-" target="_blank" rel="noopener">GitHub ↗</a>
+      </div>
+    </article>
+  </div>
+
+  <!-- 5. CV, RESUME & HANDBOOKS -->
+  <div class="section-hd">
+    <h2>5. Curriculum Vitae, Resume &amp; Handbooks</h2>
+    <span>Verified PDF, PNG &amp; Word Deliverables</span>
+  </div>
+  <div class="grid">
+    <article class="card" data-cat="docs" data-tags="cv resume pdf png ratan patel swastik equator">
+      <div class="card-top"><span class="ver">VERIFIED CV</span><span class="tag">PDF 537 KB · PNG 1.2 MB</span></div>
+      <h3>📄 Ratan Kumar Patel — Official CV &amp; Resume</h3>
+      <p>Updated CV reflecting Swastik Equator (Ethical Hacker &amp; AI Red Team Lead), CEH v12 (ECC92840), MS Cybersecurity (WGU), and 22-tool Dark Web OSINT stack.</p>
+      <div class="meta">Formats: PDF · High-Res PNG · Printable Web CV · HTML Resume</div>
+      <div class="actions">
+        <a class="btn solid" href="ratan_patel_cv.pdf" download="">⤓ Download CV (PDF)</a>
+        <a class="btn" href="ratan_patel_cv.png" download="">⤓ CV (PNG)</a>
+        <a class="btn" href="ratan_patel_combined.pdf" download="">⤓ Combined Dossier PDF</a>
+        <a class="btn ghost" href="cv.html">View Web CV</a>
+      </div>
+    </article>
+
+    <article class="card" data-cat="docs" data-tags="cmu handbook docx cover letter training syllabus">
+      <div class="card-top"><span class="ver cyan">TRAINING DOCS</span><span class="tag">DOCX + Markdown</span></div>
+      <h3>📚 Training Handbooks &amp; Cover Letter</h3>
+      <p>Course handbook archive, training launch kit, and cybersecurity leadership cover letter in portable formats.</p>
+      <div class="meta">Files: cmu_msis_handbook.docx · ratan_patel_cover_letter.md · Launch Kit</div>
+      <div class="actions">
+        <a class="btn solid" href="assets/courses/cmu_msis_handbook.docx" download="">⤓ MSIS Handbook (.docx)</a>
+        <a class="btn" href="ratan_patel_cover_letter.md" download="">⤓ Cover Letter (.md)</a>
+        <a class="btn ghost" href="ratan-monetization-launch-kit.html">Launch Kit</a>
+      </div>
+    </article>
+  </div>
+
+  <section class="verify-box">
+    <h2>Verify Release Downloads (SHA-256)</h2>
+    <p style="color:var(--dim);font-size:14px">Every GitHub Release package includes a <code>SHA256SUMS.txt</code> manifest so you can confirm file integrity before execution:</p>
+    <pre><code># Example for VAJRA v2.6.0, Super Agent v2.2.0, RATAN CLI v2.3.0, or Ratan OS:
+sha256sum -c SHA256SUMS.txt
+
+# Or fetch &amp; verify any OS image directly using Ratan OS VM Controller (vmctl v2.1.0):
+./bin/vmctl releases
+./bin/vmctl download cli-iso</code></pre>
+  </section>
+
+  <footer>
+    <span>Built &amp; Maintained by <strong>Ratan Kumar Patel</strong> (CEH v12 · Swastik Equator, New Delhi)</span>
+    <span><a href="https://github.com/Ratan-patel" target="_blank" rel="noopener">GitHub @Ratan-patel ↗</a> · <a href="acceptable-use.html">Acceptable Use Policy</a> · <a href="index.html">Back to Main Site</a></span>
+  </footer>
+</main>
+
+<script>
+(() => {
+  const tabs = document.querySelectorAll('#filterTabs .tab');
+  const cards = document.querySelectorAll('.grid .card');
+  const search = document.getElementById('searchBox');
+  let activeCat = 'all';
+
+  function applyFilter() {
+    const q = (search.value || '').trim().toLowerCase();
+    cards.forEach((card) => {
+      const catOk = activeCat === 'all' || card.dataset.cat === activeCat;
+      const text = (card.textContent + ' ' + (card.dataset.tags || '')).toLowerCase();
+      const qOk = !q || text.includes(q);
+      card.classList.toggle('hidden', !(catOk && qOk));
+    });
+  }
+
+  tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      tabs.forEach((t) => t.classList.remove('on'));
+      tab.classList.add('on');
+      activeCat = tab.dataset.cat || 'all';
+      applyFilter();
+    });
+  });
+  search.addEventListener('input', applyFilter);
+})();
+</script>
+</body>
+</html>
