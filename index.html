@@ -3,7 +3,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ratan Kumar Patel — Ethical Hacker, AI Red Team Lead &amp; Dark Web Researcher | CEH v12</title>
-<meta name="description" content="Ratan Kumar Patel (CEH v12) — Ethical Hacker, AI Red Team Lead at Swastik Equator (New Delhi), Dark Web Analyst &amp; Researcher (Tor OSINT), VAPT Specialist &amp; Creator of RatanSec OS, Operation Vajra v2.5 and 500+ trained.">
+<meta name="description" content="Ratan Kumar Patel (CEH v12) — Ethical Hacker, AI Red Team Lead at Swastik Equator (New Delhi), Dark Web Analyst &amp; Researcher (Tor OSINT), VAPT Specialist &amp; Creator of RatanSec OS, Operation Vajra v2.6.0, Super Agent v2.2.0 and 500+ trained.">
 <meta name="keywords" content="Ratan Kumar Patel, Ratan Patel, Ratan Patel Ethical Hacker, Ratan Kumar Patel Cybersecurity, Dark Web Analyst Researcher, AI Red Team Lead, Swastik Equator, CEH v12 Trainer New Delhi, VAPT Consultant India, RatanSec OS, Operation Vajra">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
 <meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1">
@@ -194,8 +194,9 @@
     {"@type": "ListItem", "position": 3, "url": "https://ratan-patel.github.io/red-team-adversary-simulation.html", "name": "Red Team Adversary Simulation"},
     {"@type": "ListItem", "position": 4, "url": "https://ratan-patel.github.io/ai-security-llm-red-teaming.html", "name": "AI Security & LLM Red Teaming"},
     {"@type": "ListItem", "position": 5, "url": "https://ratan-patel.github.io/ratansec-os.html", "name": "RatanSec OS — AI Pentest Environment (free VM images)"},
-    {"@type": "ListItem", "position": 6, "url": "https://ratan-patel.github.io/ratansec-superagent.html", "name": "RatanSec Super Agent — 139-Tool Authorized AI Agent"},
-    {"@type": "ListItem", "position": 7, "url": "https://ratan-patel.github.io/vajra.html", "name": "Operation Vajra (VAJRA v2.5) — Termux AI Ethical Hacking Agent"}
+    {"@type": "ListItem", "position": 6, "url": "https://ratan-patel.github.io/ratansec-superagent.html", "name": "RatanSec Super Agent v2.2.0 — 139-Tool Authorized AI Agent + Android APK"},
+    {"@type": "ListItem", "position": 7, "url": "https://ratan-patel.github.io/vajra.html", "name": "Operation Vajra (VAJRA v2.6.0) — Termux AI & Dark Web OSINT Agent"},
+    {"@type": "ListItem", "position": 8, "url": "https://ratan-patel.github.io/downloads.html", "name": "All GitHub Downloads — APKs, OS ISOs, AI Agents & Source ZIPs"}
   ]
 }
 </script>
@@ -545,6 +546,24 @@ body.custom-cur .egg,body.custom-cur .chip{cursor:none}
 @media(max-width:1060px){.eco-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.fee-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){.eco-grid,.fee-grid{grid-template-columns:1fr}}
 
+/* ============ 10C · HOMEPAGE GITHUB DOWNLOADS VAULT ============ */
+#downloads{background:
+  radial-gradient(840px 420px at 14% 12%,rgba(0,255,200,.07),transparent 62%),
+  radial-gradient(760px 400px at 88% 85%,rgba(0,212,255,.06),transparent 60%);
+  border-bottom:1px solid var(--line)}
+.dl-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.dl-tab{font:700 11px var(--mono);letter-spacing:.9px;padding:8px 14px;border-radius:999px;cursor:pointer;
+  border:1px solid var(--line);background:rgba(7,12,18,.82);color:var(--dim);transition:.18s}
+.dl-tab:hover,.dl-tab.on{background:rgba(0,255,200,.14);border-color:var(--mint);color:var(--mint)}
+.dl-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.dl-card{padding:20px;display:flex;flex-direction:column;gap:10px}
+.dl-card.hidden{display:none}
+.dl-card h3{font-size:18px;color:#fff;margin:0}
+.dl-card p{font-size:13px;color:var(--dim);margin:0}
+.dl-meta{font:10.5px var(--mono);color:#9eb5c7;background:rgba(4,6,10,.66);border:1px solid rgba(255,255,255,.06);border-radius:8px;padding:8px 10px}
+@media(max-width:1060px){.dl-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.dl-grid{grid-template-columns:1fr}}
+
 /* ============ 11 · SOC DASHBOARD ============ */
 .soc{display:grid;grid-template-columns:1.5fr 1fr;gap:20px}
 .soc>div{padding:20px}
@@ -742,7 +761,7 @@ body.dance .card,body.dance .stat,body.dance .holo{animation:wig 1.1s ease-in-ou
     <a href="#pricing">// PRICING (₹)</a>
     <a href="#contact" class="mob-only">// SECURE_LINE</a>
     <a href="cv.html">// CV ⤓</a>
-    <a href="downloads.html">// DOWNLOADS ⤓</a>
+    <a href="#downloads">// DOWNLOADS ⤓</a>
     <a href="ratan_patel_portfolio.html" download="">// PORTFOLIO</a>
   </div>
   <a href="#contact" class="navcta"><span class="pulse"></span>IMMEDIATE JOINER</a>
@@ -750,6 +769,7 @@ body.dance .card,body.dance .stat,body.dance .holo{animation:wig 1.1s ease-in-ou
   <a href="#home" data-l="HOME" class="on"></a>
   <a href="#ratanos" data-l="RATAN_OS"></a>
   <a href="#ecosystem" data-l="ECOSYSTEM"></a>
+  <a href="#downloads" data-l="DOWNLOADS"></a>
   <a href="#soc" data-l="THREAT_GRID"></a>
   <a href="#lab" data-l="LIVE_LAB"></a>
   <a href="#dossier" data-l="DOSSIER"></a>
@@ -816,7 +836,7 @@ body.dance .card,body.dance .stat,body.dance .holo{animation:wig 1.1s ease-in-ou
       <p>"Operating across surface, API, AI, and Tor hidden-service threat surfaces — monitoring underground forums and credential leaks while building self-contained offensive security labs to train defenders two moves ahead."</p>
     </div>
 
-    <p class="hbio">A <strong>CEH v12 certified</strong> Ethical Hacker, <strong>Dark Web Analyst &amp; Researcher</strong>, and AI Red Team Lead at <strong>Swastik Equator, New Delhi</strong> with <strong>10+ years in security</strong> (6+ front-line) across Tor-based OSINT, VAPT, and adversary emulation — creator of <strong>RatanSec OS</strong>, <strong>Operation Vajra v2.5</strong> &amp; the <strong>139-Tool Super Agent</strong>.</p>
+    <p class="hbio">A <strong>CEH v12 certified</strong> Ethical Hacker, <strong>Dark Web Analyst &amp; Researcher</strong>, and AI Red Team Lead at <strong>Swastik Equator, New Delhi</strong> with <strong>10+ years in security</strong> (6+ front-line) across Tor-based OSINT, VAPT, and adversary emulation — creator of <strong>RatanSec OS</strong>, <strong>Ratan OS v1.3.1</strong>, <strong>Operation Vajra v2.6.0</strong>, <strong>RATAN CLI v2.3.0</strong> &amp; the <strong>139-Tool Super Agent v2.2.0</strong>.</p>
 
     <div class="stats">
       <div class="stat"><b class="cnt" data-to="10" data-suf="+">0</b><span>Years Security Exp.</span></div>
@@ -826,10 +846,10 @@ body.dance .card,body.dance .stat,body.dance .holo{animation:wig 1.1s ease-in-ou
     </div>
 
     <div class="hbtns">
-      <a href="#contact" class="btn solid">Initiate Secure Contact</a>
-      <a href="#ecosystem" class="btn">⚡ Ecosystem v2.5</a>
+      <a href="#downloads" class="btn solid">⤓ Download All Apps &amp; OS</a>
+      <a href="#ecosystem" class="btn">⚡ Ecosystem v2.6</a>
       <a href="./ratansec-os.html" class="btn">💿 Get RatanSec OS</a>
-      <a href="./lab/index.html" class="btn">🧪 Interactive Lab</a>
+      <a href="#contact" class="btn ghost">Initiate Secure Contact</a>
     </div>
     <div class="hero-sublinks">
       <a href="./downloads.html" class="subpill hot">⤓ All Downloads (APKs · OS · AI)</a>
@@ -1008,6 +1028,138 @@ body.dance .card,body.dance .stat,body.dance .holo{animation:wig 1.1s ease-in-ou
     </article>
   </div>
 </div></section>
+<!-- ============== HOMEPAGE GITHUB DOWNLOADS VAULT ============== -->
+<section id="downloads"><div class="wrap">
+  <div class="head rv">
+    <div class="kicker">// DIRECT_GITHUB_DOWNLOADS · APKs · OS_ISOs · AI_AGENTS · SOURCE_ZIPS</div>
+    <h2 class="h2">Download Every Project <em>Directly From GitHub</em></h2>
+    <p class="lede">Every Android APK, bootable OS ISO/QCOW2, AI terminal agent, VM controller, web lab, and verified CV ready for instant 1-click download with SHA-256 verification. <a href="./downloads.html" style="color:var(--mint);text-decoration:underline">Open Dedicated Downloads Page ↗</a></p>
+  </div>
+
+  <div class="dl-tabs" id="homeDlTabs">
+    <button type="button" class="dl-tab on" data-cat="all">ALL RELEASES (10)</button>
+    <button type="button" class="dl-tab" data-cat="apk">ANDROID APKs</button>
+    <button type="button" class="dl-tab" data-cat="os">OS &amp; VMs</button>
+    <button type="button" class="dl-tab" data-cat="agent">AI AGENTS &amp; CLI</button>
+    <button type="button" class="dl-tab" data-cat="web">WEB &amp; LABS</button>
+    <button type="button" class="dl-tab" data-cat="docs">CV &amp; DOCS</button>
+  </div>
+
+  <div class="dl-grid" id="homeDlGrid">
+    <article class="card dl-card" data-cat="apk">
+      <div class="eco-top"><span class="eco-ver">APK v2.2.0 · 2.9 MB</span><span class="tag">ANDROID 7.0+</span></div>
+      <h3>📱 RatanSec Super Agent APK</h3>
+      <p>Kotlin WebView console for the 139-tool RoE Kali copilot with offline demo mode, server pairing &amp; HTML/SARIF downloads.</p>
+      <div class="dl-meta">Asset: RatanSec-SuperAgent-2.2.0-debug.apk</div>
+      <div class="eco-actions">
+        <a href="https://github.com/Ratan-patel/Ratan-patel.github.io/releases/download/superagent-v2.2.0/RatanSec-SuperAgent-2.2.0-debug.apk" class="btn solid sm">⤓ Download APK v2.2</a>
+        <a href="https://github.com/Ratan-patel/Ratan-patel.github.io/releases/download/apk-latest/RatanSec-SuperAgent-debug.apk" class="btn sm ghost">Latest Alias</a>
+      </div>
+    </article>
+
+    <article class="card dl-card" data-cat="apk">
+      <div class="eco-top"><span class="eco-ver cyan">MOBILE APKs</span><span class="tag">RATAN AI · AIRT</span></div>
+      <h3>🤖 RATAN AI v2.1 &amp; AIRT APKs</h3>
+      <p>Dedicated Android AI Assistant companion APK (v2.1.0) and AIRT Scanner Android security utility (v1.0.0).</p>
+      <div class="dl-meta">Signed Release APKs hosted on GitHub Releases</div>
+      <div class="eco-actions">
+        <a href="https://github.com/Ratan-patel/Ratan-patel.github.io/releases/download/ratan-ai-agent-v2.1/Ratan-AI-Agent-2.1.0-release.apk" class="btn solid sm">⤓ RATAN AI APK</a>
+        <a href="https://github.com/Ratan-patel/Ratan-patel.github.io/releases/download/airt-v1.0.0/AIRT-Scanner-1.0.0-release.apk" class="btn sm">⤓ AIRT APK</a>
+      </div>
+    </article>
+
+    <article class="card dl-card" data-cat="os">
+      <div class="eco-top"><span class="eco-ver">OS v1.0.0 · VM</span><span class="tag">QCOW2 · VDI · VMDK</span></div>
+      <h3>💿 RatanSec OS Cloud/VM Images</h3>
+      <p>Full Ubuntu/Kali AI pentest appliance with cloud-init seed ISO and SHA-256 manifest for KVM, VirtualBox &amp; VMware.</p>
+      <div class="dl-meta">QCOW2 (597 MB) · RAW IMG (548 MB) · Seed ISO (40 KB)</div>
+      <div class="eco-actions">
+        <a href="https://github.com/Ratan-patel/Ratan-patel.github.io/releases/download/ratansec-os-image-v1.0.0/ratansec-os-1.0.0-amd64.qcow2" class="btn solid sm">⤓ QCOW2</a>
+        <a href="https://github.com/Ratan-patel/Ratan-patel.github.io/releases/download/ratansec-os-image-v1.0.0/ratansec-os-1.0.0-amd64.img.gz" class="btn sm">⤓ IMG.GZ</a>
+        <a href="https://github.com/Ratan-patel/Ratan-patel.github.io/releases/download/ratansec-os-image-v1.0.0/ratansec-os-1.0.0-amd64.vdi" class="btn sm ghost">⤓ VDI</a>
+      </div>
+    </article>
+
+    <article class="card dl-card" data-cat="os">
+      <div class="eco-top"><span class="eco-ver cyan">OS v1.3.1 &amp; ISOs</span><span class="tag">DEBIAN LIVE</span></div>
+      <h3>🛡️ Ratan OS ISOs &amp; Audit Toolkit</h3>
+      <p>Lite GUI 7.3 XFCE ISO, Ethical CLI 7.3 ISO/QCOW2, Offline AI (Qwen3-4B) parts &amp; upgraded <code>ratan-audit v1.3.1</code> (--html).</p>
+      <div class="dl-meta">GUI ISO 697 MB · CLI ISO/QCOW2 1.76 GB · Toolkit v1.3.1</div>
+      <div class="eco-actions">
+        <a href="https://github.com/Ratan-patel/ratan-os/releases/download/v7.3-gui/Ratan-OS-Lite-GUI-7.3-amd64.iso" class="btn solid sm">⤓ GUI ISO</a>
+        <a href="https://github.com/Ratan-patel/ratan-os/releases/download/v1.3.0/Ratan-OS-7.3-Ethical-CLI-amd64.iso" class="btn sm">⤓ CLI ISO</a>
+        <a href="https://github.com/Ratan-patel/ratan-os/releases/download/v1.3.1/ratan-os-1.3.1-scripts.zip" class="btn sm ghost">⤓ v1.3.1 ZIP</a>
+      </div>
+    </article>
+
+    <article class="card dl-card" data-cat="os">
+      <div class="eco-top"><span class="eco-ver amber">VM v2.1.0 · QEMU</span><span class="tag">CODESPACES / NOVNC</span></div>
+      <h3>🖥️ Ratan OS VM Controller (<code>vmctl</code>)</h3>
+      <p>QEMU launcher with <code>vmctl releases</code>, resumable <code>vmctl download</code>, snapshots, SSH &amp; SHA-256 verification.</p>
+      <div class="dl-meta">Repo: Ratan-patel/ratan-os-vm · Release v2.1.0</div>
+      <div class="eco-actions">
+        <a href="https://github.com/Ratan-patel/ratan-os-vm/releases/download/v2.1.0/ratan-os-vm-2.1.0.zip" class="btn solid sm">⤓ vmctl v2.1 ZIP</a>
+        <a href="https://github.com/Ratan-patel/ratan-os-vm/releases/download/v2.1.0/ratan-os-vm-2.1.0.tar.gz" class="btn sm ghost">⤓ .tar.gz</a>
+      </div>
+    </article>
+
+    <article class="card dl-card" data-cat="agent">
+      <div class="eco-top"><span class="eco-ver">VAJRA v2.6.0</span><span class="tag">44 TOOLS · DARK WEB</span></div>
+      <h3>⚡ Operation Vajra Bundle</h3>
+      <p>Zero-pip Termux/Linux red-team &amp; Dark Web OSINT agent with <code>crtsh</code>, <code>torcrawl</code>, <code>deepdarkcti</code>, <code>breach-osint</code> &amp; <code>--bundle</code> ZIP.</p>
+      <div class="dl-meta">Includes CLI, Web PWA (/api/export/bundle) &amp; SARIF 2.1.0</div>
+      <div class="eco-actions">
+        <a href="https://github.com/Ratan-patel/Ratan-patel.github.io/releases/download/vajra-v2.6.0/vajra-2.6.0.zip" class="btn solid sm">⤓ VAJRA v2.6 ZIP</a>
+        <a href="https://github.com/Ratan-patel/Ratan-patel.github.io/releases/download/vajra-v2.6.0/vajra-2.6.0.tar.gz" class="btn sm ghost">⤓ .tar.gz</a>
+      </div>
+    </article>
+
+    <article class="card dl-card" data-cat="agent">
+      <div class="eco-top"><span class="eco-ver amber">RATAN CLI v2.3.0</span><span class="tag">TERMUX · PROOT</span></div>
+      <h3>🤖 RATAN Terminal Agent &amp; Server</h3>
+      <p>Phone-first AI CLI with <code>/grep</code> search, <code>/export-json</code>, context gauge, <code>@file</code> &amp; <code>/undo</code> — plus Super Agent Server v2.2.</p>
+      <div class="dl-meta">Standalone Python release archives + SHA256SUMS.txt</div>
+      <div class="eco-actions">
+        <a href="https://github.com/Ratan-patel/Ratan-patel.github.io/releases/download/ratan-agent-v2.3.0/ratan-agent-2.3.0.zip" class="btn solid sm">⤓ RATAN v2.3 ZIP</a>
+        <a href="https://github.com/Ratan-patel/Ratan-patel.github.io/releases/download/superagent-v2.2.0/ratansec-superagent-2.2.0.zip" class="btn sm">⤓ Server v2.2 ZIP</a>
+      </div>
+    </article>
+
+    <article class="card dl-card" data-cat="web">
+      <div class="eco-top"><span class="eco-ver cyan">STARTER v2.1.0</span><span class="tag">24 &amp; 52 TOOLS</span></div>
+      <h3>☁️ Agent Starter &amp; Cloudflare AI</h3>
+      <p>Upgraded 24-tool Cloudflare Worker agent (entropy scorer, UUID/slug, JWT decoder, safe curl, SQLite tasks) + 52-tool private repo.</p>
+      <div class="dl-meta">Public: Ratan-patel/agent-starter · Private: free-super-agent-ratan</div>
+      <div class="eco-actions">
+        <a href="https://github.com/Ratan-patel/agent-starter/releases/download/v2.1.0/agent-starter-2.1.0.zip" class="btn solid sm">⤓ Starter v2.1 ZIP</a>
+        <a href="https://github.com/Ratan-patel/free-super-agent-ratan" target="_blank" rel="noopener" class="btn sm ghost">Super Agent ↗</a>
+      </div>
+    </article>
+
+    <article class="card dl-card" data-cat="web">
+      <div class="eco-top"><span class="eco-ver">REPOS &amp; LABS</span><span class="tag">SOURCE ARCHIVES</span></div>
+      <h3>🌐 Flagship Site, Lab &amp; Portfolios</h3>
+      <p>Download complete source archives of this website + Interactive JWT/CIDR/WebCrypto Lab &amp; Ratan-Kumar-patel- portfolio.</p>
+      <div class="dl-meta">Main-branch ZIP downloads directly from GitHub</div>
+      <div class="eco-actions">
+        <a href="https://github.com/Ratan-patel/Ratan-patel.github.io/archive/refs/heads/main.zip" class="btn solid sm">⤓ Main Site ZIP</a>
+        <a href="https://github.com/Ratan-patel/Ratan-Kumar-patel-/archive/refs/heads/main.zip" class="btn sm">⤓ Portfolio Repo ZIP</a>
+      </div>
+    </article>
+
+    <article class="card dl-card" data-cat="docs">
+      <div class="eco-top"><span class="eco-ver">CV &amp; HANDBOOK</span><span class="tag">PDF · PNG · DOCX</span></div>
+      <h3>📄 Updated CV, Resume &amp; Course Docs</h3>
+      <p>Print-ready 1-page CV (PDF + 300-DPI PNG) featuring Swastik Equator, Dark Web stack &amp; MSIS Course Handbook.</p>
+      <div class="dl-meta">Instant direct downloads + Dedicated Hub</div>
+      <div class="eco-actions">
+        <a href="ratan_patel_cv.pdf" download="" class="btn solid sm">⤓ CV (PDF)</a>
+        <a href="ratan_patel_cv.png" download="" class="btn sm">⤓ CV (PNG)</a>
+        <a href="assets/courses/cmu_msis_handbook.docx" download="" class="btn sm ghost">⤓ Handbook</a>
+      </div>
+    </article>
+  </div>
+</div></section>
 <!-- ================= SOC / THREAT GRID ================= -->
 <section id="soc"><div class="wrap">
   <div class="head rv" style="transition-delay: 120ms">
@@ -1114,7 +1266,7 @@ body.dance .card,body.dance .stat,body.dance .holo{animation:wig 1.1s ease-in-ou
       <div class="srow"><span>Passport</span><b>Indian · valid to 2029</b></div>
       <div class="srow"><span>Availability</span><b style="color:var(--mint)">Immediate Joiner</b></div>
       <div class="srow"><span>Certification</span><b>CEH v12 · ECC92840</b></div>
-      <div class="srow"><span>Flagship</span><b>RatanSec OS · VAJRA v2.5</b></div>
+      <div class="srow"><span>Flagship</span><b>RatanSec OS · VAJRA v2.6</b></div>
       <div class="quote">"Security is not a product — it is a continuous process of proactive training, dark-web threat intelligence and rapid mitigation."</div>
     </div>
   </div>
@@ -1176,7 +1328,7 @@ body.dance .card,body.dance .stat,body.dance .holo{animation:wig 1.1s ease-in-ou
         <ul>
           <li>Conducting authorised Web/API, network and cloud environment VAPT assessments; validating vulnerabilities and delivering actionable remediation guidance.</li>
           <li>Led dark-web analyst &amp; Tor-based OSINT intelligence workflows monitoring underground forums, credential leaks and data dumps via Ahmia, DeHashed, LeakOSINT, DeepDarkCTI and TorCrawl.py.</li>
-          <li>Engineered and shipped <b style="color:var(--mint)">RatanSec OS</b>, <b style="color:var(--mint)">Super Agent v2.1</b> (139 tools, scope allowlist, human-approval gates &amp; SARIF 2.1.0), and <b style="color:var(--mint)">Operation Vajra v2.5</b>.</li>
+          <li>Engineered and shipped <b style="color:var(--mint)">RatanSec OS</b>, <b style="color:var(--mint)">Super Agent v2.2.0</b> (139 tools, scope allowlist, human approvals, <code>/api/capabilities</code>, HTML/SARIF exports &amp; Android APK v2.2.0), <b style="color:var(--mint)">Operation Vajra v2.6.0</b> (44 tools incl. Dark Web OSINT &amp; <code>--bundle</code> ZIP), <b style="color:var(--mint)">RATAN CLI v2.3.0</b> &amp; <b style="color:var(--mint)">Ratan OS v1.3.1 / vmctl v2.1.0</b>.</li>
           <li>Authoring AI/LLM red-teaming curricula covering prompt injection, jailbreak testing and agentic tool containment alongside OWASP, Metasploit and Burp Suite labs.</li>
           <li>Training 500+ students and working professionals through intensive corporate workshops and practical Capture The Flag (CTF) security simulations.</li>
         </ul>
@@ -1372,7 +1524,7 @@ body.dance .card,body.dance .stat,body.dance .holo{animation:wig 1.1s ease-in-ou
       <span class="ftag">03 // SOFTWARE PACKS</span>
       <h4>RatanSec OS &amp; VAJRA</h4>
       <div class="fee-amt">₹0 / ₹499 / ₹1,999</div>
-      <p>Core OS VMs, VAJRA v2.5 &amp; RATAN CLI free (₹0) · Premium Setup Pack ₹499 · Complete Course Bundle ₹1,999.</p>
+      <p>Core OS VMs, VAJRA v2.6.0 &amp; RATAN CLI v2.3.0 free (₹0) · Premium Setup Pack ₹499 · Complete Course Bundle ₹1,999.</p>
       <a href="upi://pay?pa=9650053559%40ybl&amp;pn=Ratan%20Patel&amp;am=499&amp;cu=INR" class="btn sm ghost">Get Pack ₹499</a>
     </div>
     <div class="fee-card">
@@ -1419,7 +1571,7 @@ body.dance .card,body.dance .stat,body.dance .holo{animation:wig 1.1s ease-in-ou
 </script>
 <footer><div class="wrap fin2">
   <span>© 2026 <b>RATAN_PATEL.SEC</b> · ALL RIGHTS SECURED</span>
-  <span>// HAND-CRAFTED FOR OFFENSIVE SECURITY MENTORSHIP · <b>RatanSec OS · VAJRA v2.5</b></span>
+  <span>// HAND-CRAFTED FOR OFFENSIVE SECURITY MENTORSHIP · <b>RatanSec OS · VAJRA v2.6 · Super Agent v2.2</b></span>
   <span id="uptime">SESSION_UPTIME 00:24</span>
 </div></footer><script type="module">
 /* ============ 3D BACKGROUND · three.js r160 ============ */
@@ -1666,8 +1818,8 @@ document.addEventListener('mousemove',e=>{
 
 /* ============ 06 · MARQUEE ============ */
 (function(){
-  const items=['Dark Web OSINT','Swastik Equator','Ethical Hacking','Operation Vajra v2.5','Red Team Ops','Super Agent v2.1',
-    'VAPT','LLM Red Teaming','RatanSec OS','TorCrawl · DeepDarkCTI'];
+  const items=['Dark Web OSINT','Swastik Equator','Ethical Hacking','Operation Vajra v2.6','Red Team Ops','Super Agent v2.2',
+    'RATAN CLI v2.3','LLM Red Teaming','RatanSec OS · v1.3.1','TorCrawl · DeepDarkCTI'];
   const html=items.map(t=>`<span>${t}</span>`).join('');
   document.getElementById('mq').innerHTML=html+html;
 })();
@@ -1964,7 +2116,7 @@ const TERM=(function(){
       ['  defensive    incident response, mitigation, threat intelligence','d'],
       ['  tooling      metasploit, burp pro, nmap, wireshark, aircrack-ng','d'],
       ['               nessus, openvas, zap, dehashed, ahmia, pgp','d'],
-      ['  platform     RatanSec OS · Super Agent v2.1 · VAJRA v2.5 · RATAN v2.2','d']],
+      ['  platform     RatanSec OS · Super Agent v2.2 · VAJRA v2.6 · RATAN v2.3','d']],
     certs:()=>[['CERTIFICATIONS & ACADEMIC RECORD','k'],
       ['  [2024] Certified Ethical Hacker · EC-Council CEH v12 · ECC92840','p'],
       ['  [2023] MS Cybersecurity & Information Assurance · WGU, USA',''],
@@ -2281,4 +2433,21 @@ async function initAdvancedAnimations() {
     }, 1000);
   }
 }
+</script>
+<script>
+(() => {
+  const tabs = document.querySelectorAll('#homeDlTabs .dl-tab');
+  const cards = document.querySelectorAll('#homeDlGrid .dl-card');
+  if (!tabs.length || !cards.length) return;
+  tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      tabs.forEach((t) => t.classList.remove('on'));
+      tab.classList.add('on');
+      const cat = tab.dataset.cat || 'all';
+      cards.forEach((card) => {
+        card.classList.toggle('hidden', cat !== 'all' && card.dataset.cat !== cat);
+      });
+    });
+  });
+})();
 </script></body></html>
