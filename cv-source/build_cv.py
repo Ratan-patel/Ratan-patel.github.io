@@ -23,6 +23,8 @@ def knob(name, default):
     return type(default)(KNOBS.get(name, default))
 
 
+from reportlab.graphics.barcode import qr
+from reportlab.graphics.shapes import Drawing
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 from reportlab.lib.pagesizes import A4
@@ -505,11 +507,9 @@ def icon(ch):
 # ----------------------------------------------------------------------------- content
 SUMMARY = ("EC-Council CEH v12-certified Offensive Security Practitioner, AI Red Teamer, Dark Web Researcher "
            "and Technical Trainer with 10+ years in security, including 6+ years of front-line exposure across "
-           "VAPT, OWASP Web/API security, red-team adversary emulation, enterprise vulnerability assessment and "
-           "dark-web threat intelligence. Creator of RATAN OS, RatanSec Super Agent v2.1 (139-tool AI security "
-           "agent with scope allow-lists and human-approval gates), Operation VAJRA v2.5 (40-tool Termux agent) "
-           "and RATAN Agent v2.2. Proven track record of training 500+ professionals and students across six "
-           "offensive cyber labs.")
+           "authorized VAPT, OWASP Web/API security, red-team adversary emulation, vulnerability assessment and "
+           "dark-web threat intelligence. Creator of RatanSec OS, Ratan OS v1.3.1, Super Agent v2.2.0 "
+           "(139 tools + Android APK), Operation VAJRA v2.6.0 (44 tools) and RATAN CLI v2.3.0; 500+ trained.")
 
 STATS = [("10+ Years", "Security & Training (6+ front-line)"),
          ("500+", "Professionals & students trained"),
@@ -530,7 +530,7 @@ ROLES = [
     dict(title="Ethical Hacker & AI Red Team Lead", org="Swastik Equator · New Delhi", date="2024 – Present",
          bullets=[
              "Conducting authorized Web/API, network, and cloud environment VAPT assessments; validating vulnerabilities and delivering actionable remediation guidance.",
-             "Engineered RATAN OS and RatanSec Super Agent v2.1 (139 tools, SARIF 2.1.0 reporting, Android companion) with strict scope allow-lists, rules-of-engagement checks and human-approval gates; authored Operation VAJRA v2.5 (40 tools, missions, Nmap/SARIF intel).",
+             "Engineered RatanSec OS and Super Agent v2.2.0 (139 tools, /api/capabilities, HTML/SARIF reports, Android v2.2.0 APK) with strict scope allow-lists, RoE ledger and approval gates; authored Operation VAJRA v2.6.0 (44 tools incl. Dark Web OSINT, --bundle ZIP).",
              "Authoring AI/LLM red-teaming curricula covering prompt injection, jailbreak testing, and agentic tool containment alongside OWASP, Metasploit, and Burp Suite labs.",
              "Training 500+ students and professionals through intensive workshops and practical Capture The Flag (CTF) simulations.",
          ]),
@@ -605,16 +605,15 @@ PUBS = [
 ]
 
 PROJECTS = [
-    ("RATAN OS & Cloud VM", "Open-Source Security Distro · Shell",
-     "Kali-based live distro & cloud pentesting VM (ratan-audit --sarif, vmctl snapshots) for low-resource "
-     "offensive tooling.", "github.com/Ratan-patel/ratan-os"),
-    ("Super Agent v2.1 & VAJRA v2.5", "RatanSec Agentic AI · 139 + 40 Tools",
-     "AI security console (139 tools, scope allow-lists, approval gates, SARIF 2.1.0, Android v2.1.0) "
-     "+ VAJRA v2.5 Termux agent (40 tools, missions).",
+    ("Ratan OS v1.3.1 & Cloud VM", "Open-Source Distro · vmctl v2.1.0",
+     "Debian/Kali live ISOs & cloud VMs (ratan-audit --html/--sarif, vmctl SHA-256 downloader).",
+     "github.com/Ratan-patel/ratan-os"),
+    ("Super Agent v2.2 & VAJRA v2.6", "Agentic AI · 139 + 44 Tools",
+     "RoE-enforced console (HTML/SARIF, Android v2.2 APK) + VAJRA v2.6 (Dark Web OSINT, ZIP).",
      "github.com/Ratan-patel/Ratan-patel.github.io"),
-    ("AI Agents & Security Lab", "48 + 19 Tools · Interactive Lab",
-     "free-super-agent-ratan (48 tools), agent-starter (19 tools, SQLite), RATAN v2.2 CLI & Interactive "
-     "Security Lab.", "ratan-patel.github.io"),
+    ("AI Agents, Lab & Downloads", "52 + 24 Tools · RATAN CLI v2.3",
+     "free-super-agent-ratan (52), agent-starter (24), RATAN v2.3 & unified GitHub downloads.",
+     "ratan-patel.github.io/downloads.html"),
 ]
 
 
@@ -671,7 +670,7 @@ def _build_inner(tmp_dir):
     ]
 
     def badge(text, style, width, bg, border=None):
-        b = Table([[P(text, style)]], colWidths=[width], rowHeights=[15])
+        b = Table([[P(text, style)]], colWidths=[width], rowHeights=[13.5])
         ts = [("BACKGROUND", (0, 0), (-1, -1), bg),
               ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
               ("LEFTPADDING", (0, 0), (-1, -1), 0), ("RIGHTPADDING", (0, 0), (-1, -1), 0),
@@ -682,8 +681,28 @@ def _build_inner(tmp_dir):
         b.setStyle(TableStyle(ts))
         return b
 
-    badge_cell = [badge("READY TO JOIN", S_BADGE_DARK, 90, BADGE_BG, LINE), Spacer(1, 4),
-                  badge("CEH V12 CERTIFIED", S_BADGE_LIGHT, 90, GREEN_BOX_BG, GREEN_BOX_BORDER)]
+    def _qr_verify(url, box_sz=34):
+        qrw = qr.QrCodeWidget(url, barFillColor=INK, barBorder=0)
+        b = qrw.getBounds()
+        bw, bh = b[2] - b[0], b[3] - b[1]
+        d = Drawing(box_sz, box_sz, transform=[box_sz / bw, 0, 0, box_sz / bh, -b[0] * box_sz / bw, -b[1] * box_sz / bh])
+        d.add(qrw)
+        d.hAlign = "CENTER"
+        return d
+
+    qr_cap = st("qr_cap", fontName=FONT_B, fontSize=5.2, leading=6.4, textColor=GREEN, alignment=TA_CENTER)
+    qr_box = Table([[_qr_verify("https://ratan-patel.github.io/cv.html", 34)],
+                    [P("SCAN · VERIFY LIVE CV", qr_cap)]], colWidths=[90])
+    qr_box.setStyle(TableStyle([
+        ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("LEFTPADDING", (0, 0), (-1, -1), 0), ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+        ("TOPPADDING", (0, 0), (-1, -1), 0), ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
+    ]))
+
+    badge_cell = [badge("READY TO JOIN", S_BADGE_DARK, 90, BADGE_BG, LINE), Spacer(1, 2.5),
+                  badge("CEH V12 · ECC92840", S_BADGE_LIGHT, 90, GREEN_BOX_BG, GREEN_BOX_BORDER), Spacer(1, 2.5),
+                  qr_box]
     badges = Table([[badge_cell]], colWidths=[92])
     badges.setStyle(TableStyle([
         ("VALIGN", (0, 0), (-1, -1), "TOP"), ("ALIGN", (0, 0), (-1, -1), "RIGHT"),
@@ -758,23 +777,25 @@ def _build_inner(tmp_dir):
     left.append(pr_left)
 
     # ---- right panel (grey bordered): education, certifications, skills, tools
-    rp = [DashHeading("Education", size=9.2, gap=1.6), Spacer(1, 3)]
+    rp = [DashHeading("Education", size=9.2, gap=1.6), Spacer(1, 2.5)]
     for i, (t, s_) in enumerate(EDU):
         rp += [P(t, S_BOX_T), P(s_, S_BOX)]
         if i < len(EDU) - 1:
-            rp.append(Spacer(1, 3))
-    rp.append(Spacer(1, 5))
+            rp.append(Spacer(1, 2.5))
+    rp.append(Spacer(1, 3.5))
 
-    rp += [DashHeading("Certifications & Bug Bounty", size=7.2, gap=1.6), Spacer(1, 3),
+    rp += [DashHeading("Certifications & Verification", size=7.2, gap=1.6), Spacer(1, 2.5),
            P("CEH v12 — EC-Council", S_BOX_T),
-           P("ECC92840 · Valid Jul 2024 – Jul 2027", S_BOX),
-           Spacer(1, 2),
-           PM('<b><font color="%s">Bug Bounty Platforms:</font></b> Synack · Bugcrowd · HackerOne' % hx(KW), S_BOX),
-           Spacer(1, 5)]
+           P("ID: ECC92840 · Valid Jul 2024 – Jul 2027", S_BOX),
+           Spacer(1, 1.5),
+           PM('<b><font color="%s">Bug Bounty:</font></b> Synack · Bugcrowd · HackerOne' % hx(KW), S_BOX),
+           Spacer(1, 1.5),
+           PM('<b><font color="%s">Legal Posture:</font></b> Ethical &amp; Authorised (IT Act)' % hx(TITLE_DW), S_BOX),
+           Spacer(1, 3.5)]
 
-    rp += [DashHeading("Core Skills", size=9.2, gap=1.6), Spacer(1, 3), Chips(SKILL_CHIPS, font_size=knob("CHIPS", 6.5)), Spacer(1, 5.5)]
+    rp += [DashHeading("Core Skills", size=9.2, gap=1.6), Spacer(1, 2.5), Chips(SKILL_CHIPS, font_size=knob("CHIPS", 6.5)), Spacer(1, 4)]
 
-    rp += [DashHeading("Security Tools & Labs", size=9.2, gap=1.6), Spacer(1, 3)]
+    rp += [DashHeading("Security Tools & Labs", size=9.2, gap=1.6), Spacer(1, 2.5)]
     cols_tools = [[x.strip() for x in v.split("·")] for _, v in TOOLS]
     n_rows = max(len(c) for c in cols_tools)
     trows = [[P(k, S_TBL_H) for k, _ in TOOLS]]
@@ -793,8 +814,8 @@ def _build_inner(tmp_dir):
     ]))
     rp += [tt]
     if PUBS_PANEL:
-        rp += [Spacer(1, 5.5), DashHeading("Publications & Courses", size=9.2, gap=1.6), Spacer(1, 3)]
-        rp.append(box(pubs, PANEL_IN, bg=WHITE_BOX, border=PANEL_BORDER, pad=6))
+        rp += [Spacer(1, 3.5), DashHeading("Publications & Courses", size=9.2, gap=1.6), Spacer(1, 2.5)]
+        rp.append(box(pubs, PANEL_IN, bg=WHITE_BOX, border=PANEL_BORDER, pad=5.5))
     pr_rp = Probe()
     rp.append(pr_rp)
 
@@ -832,8 +853,8 @@ def _build_inner(tmp_dir):
               proj, Spacer(1, 4)]
 
     # ---- footer
-    foot = Table([[P("Ratan Kumar Patel — Cybersecurity Practitioner | Contact: +91 8700914564", S_FOOT),
-                   P("Page 1 of 1", S_FOOT_R)]], colWidths=[CONTENT_W - 70, 70])
+    foot = Table([[P("100% Legal & Authorised Testing (IT Act 2000/2008) | Verify ID: ECC92840 | Downloads: ratan-patel.github.io/downloads.html", S_FOOT),
+                   P("Page 1 of 1", S_FOOT_R)]], colWidths=[CONTENT_W - 48, 48])
     foot.setStyle(TableStyle([
         ("VALIGN", (0, 0), (-1, -1), "BOTTOM"),
         ("LEFTPADDING", (0, 0), (-1, -1), 0), ("RIGHTPADDING", (0, 0), (-1, -1), 0),
