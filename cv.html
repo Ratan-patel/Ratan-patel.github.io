@@ -3,69 +3,230 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Ratan Kumar Patel — CV (Download PDF / PNG) | CEH v12 · AI Red Team · Dark Web Analyst</title>
-<meta name="description" content="One-page CV of Ratan Kumar Patel — CEH v12 · AI Red Team Lead & Ethical Hacking Trainer · Dark Web Analyst & Researcher. Download as print-ready PDF or 300-DPI PNG.">
+<title>Ratan Kumar Patel — Interactive 3D CV &amp; 600-DPI Download | CEH v12 · AI Red Team · VAPT</title>
+<meta name="description" content="Interactive 3D CV showcase and high-resolution downloads for Ratan Kumar Patel — Ethical Hacker, AI Red Team Lead, VAPT Engineer &amp; Cybersecurity Trainer (CEH v12). Vector A4 PDF (11 clickable links, ATS-ready) &amp; 600-DPI PNG (4961x7016 px).">
 <meta name="author" content="Ratan Kumar Patel">
-<meta name="theme-color" content="#04060a">
-<meta property="og:title" content="Ratan Kumar Patel — CV">
-<meta property="og:description" content="CEH v12 · AI Red Team Lead · Dark Web Analyst & Researcher — one-page CV (PDF / PNG).">
+<meta name="theme-color" content="#06101e">
+<meta property="og:title" content="Ratan Kumar Patel — Research-Grade Ethical Hacking &amp; AI Red Team CV">
+<meta property="og:description" content="CEH v12 · AI Red Team Lead · VAPT &amp; Offensive Security · Vector PDF (11 clickable links) &amp; 600-DPI Ultra-HD PNG.">
 <meta property="og:image" content="https://ratan-patel.github.io/ratan_patel_cv.png">
 <link rel="canonical" href="https://ratan-patel.github.io/cv.html">
 <style>
-  :root{--bg:#04060a;--mint:#00ffc8;--panel:#0a1018;--line:#12303a;--txt:#c9d6df;--mut:#6f8a96}
+  :root{
+    --bg:#050c18; --bg2:#0a192b; --mint:#10b981; --mint2:#34d399;
+    --cyan:#38bdf8; --indigo:#6366f1; --txt:#dbe7f3; --mut:#8aa0b8;
+    --line:rgba(56,189,248,.18);
+  }
   *{box-sizing:border-box}
-  html,body{margin:0;background:var(--bg);color:var(--txt);
-    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Segoe UI",system-ui,sans-serif}
-  .wrap{max-width:980px;margin:0 auto;padding:28px 16px 60px}
-  .crumb{font-size:12px;letter-spacing:2px;color:var(--mut)}
-  .crumb a{color:var(--mint);text-decoration:none}
-  h1{font-size:clamp(22px,4vw,34px);margin:10px 0 4px;color:#fff;letter-spacing:.5px}
-  .sub{color:var(--mint);font-size:14px;margin-bottom:6px;line-height:1.5}
-  .btns{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0 10px}
-  .btn{display:inline-flex;align-items:center;gap:9px;padding:13px 18px;border-radius:8px;font-weight:700;
-    font-size:15px;text-decoration:none;border:1px solid var(--mint);color:#04120e;background:var(--mint)}
-  .btn.ghost{background:transparent;color:var(--mint)}
-  .btn:active{transform:translateY(1px)}
-  .meta{font-size:12px;color:var(--mut);margin-bottom:20px;line-height:1.6}
-  .sheet{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;
-    box-shadow:0 20px 60px rgba(0,255,200,.08)}
-  .sheet img{display:block;width:100%;height:auto}
-  footer{margin-top:22px;font-size:12px;color:var(--mut);line-height:1.8}
-  footer a{color:var(--mint);text-decoration:none}
+  html,body{
+    margin:0; min-height:100%; background:radial-gradient(950px 460px at 82% -8%,rgba(16,185,129,.14),transparent 62%),
+    radial-gradient(820px 460px at 12% 16%,rgba(56,189,248,.12),transparent 60%),var(--bg);
+    color:var(--txt);
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Segoe UI",system-ui,sans-serif;
+    overflow-x:hidden;
+  }
+  #fxCanvas{
+    position:fixed; inset:0; width:100%; height:100%; z-index:0; pointer-events:none; opacity:.75;
+  }
+  .wrap{position:relative; z-index:1; max-width:1040px; margin:0 auto; padding:28px 16px 64px}
+  .crumb{font-size:12px; letter-spacing:1.8px; color:var(--mut)}
+  .crumb a{color:var(--mint2); text-decoration:none}
+  .crumb a:hover{color:var(--cyan)}
+  .badge-row{display:flex; gap:8px; flex-wrap:wrap; margin:12px 0 8px}
+  .pill{
+    font-size:11px; letter-spacing:.8px; padding:4px 10px; border-radius:999px;
+    border:1px solid rgba(52,211,153,.35); background:rgba(16,185,129,.1); color:var(--mint2); font-weight:700;
+  }
+  .pill.cyan{border-color:rgba(56,189,248,.35); background:rgba(56,189,248,.1); color:var(--cyan)}
+  h1{font-size:clamp(24px,4.4vw,38px); margin:6px 0 6px; color:#fff; letter-spacing:.4px}
+  .sub{color:var(--mint2); font-size:14.5px; margin-bottom:10px; line-height:1.55}
+  .btns{display:flex; gap:11px; flex-wrap:wrap; margin:18px 0 12px}
+  .btn{
+    display:inline-flex; align-items:center; gap:8px; padding:12px 17px; border-radius:9px; font-weight:700;
+    font-size:14px; text-decoration:none; border:1px solid var(--mint2); color:#04120e;
+    background:linear-gradient(135deg,#34d399,#10b981); transition:transform .16s, box-shadow .16s;
+  }
+  .btn:hover{transform:translateY(-2px); box-shadow:0 10px 26px -10px rgba(52,211,153,.7)}
+  .btn.ghost{background:rgba(10,25,43,.78); color:var(--txt); border-color:var(--line)}
+  .btn.ghost:hover{border-color:var(--cyan); color:var(--cyan)}
+  .meta{
+    font-size:12.2px; color:var(--mut); margin-bottom:22px; line-height:1.7;
+    background:rgba(10,25,43,.58); border:1px solid var(--line); border-radius:10px; padding:12px 15px;
+    backdrop-filter:blur(8px);
+  }
+  .meta b{color:#e2e8f0}
+
+  /* 3D Interactive Stage */
+  .stage-3d{
+    perspective:1800px; display:flex; justify-content:center; padding:14px 0 22px;
+  }
+  .cv-tilt{
+    position:relative; width:100%; max-width:860px; border-radius:14px;
+    transform-style:preserve-3d; transition:transform .16s ease-out, box-shadow .2s ease-out;
+    box-shadow:0 30px 90px -18px rgba(0,0,0,.85), 0 0 0 1px rgba(56,189,248,.32), 0 0 42px rgba(16,185,129,.12);
+    background:#fff; overflow:hidden; cursor:zoom-in;
+  }
+  .cv-tilt img{display:block; width:100%; height:auto}
+  .cv-sheen{
+    position:absolute; inset:0; pointer-events:none; opacity:0; transition:opacity .25s ease;
+    background:radial-gradient(480px circle at var(--mx,50%) var(--my,50%),rgba(56,189,248,.18),rgba(16,185,129,.08) 38%,transparent 70%);
+    mix-blend-mode:screen;
+  }
+  .cv-tilt:hover .cv-sheen{opacity:1}
+  .hint-3d{text-align:center; font-size:11.5px; color:var(--mut); margin-top:-6px; margin-bottom:18px; letter-spacing:.6px}
+  .hint-3d button{
+    background:transparent; border:1px solid var(--line); color:var(--cyan);
+    font:inherit; font-size:11px; padding:3px 9px; border-radius:999px; cursor:pointer; margin-left:8px;
+  }
+  .hint-3d button:hover{border-color:var(--mint2); color:var(--mint2)}
+  footer{margin-top:16px; font-size:12px; color:var(--mut); line-height:1.85; border-top:1px solid var(--line); padding-top:16px}
+  footer a{color:var(--mint2); text-decoration:none}
+  footer a:hover{color:var(--cyan)}
+  @media(prefers-reduced-motion:reduce){
+    #fxCanvas{display:none}
+    .cv-tilt{transition:none}
+  }
 </style>
 </head>
 <body>
+<canvas id="fxCanvas" aria-hidden="true"></canvas>
+
 <div class="wrap">
-  <div class="crumb"><a href="/">// RATAN_PATEL.sec</a> &gt; CV</div>
-  <h1>Ratan Kumar Patel — CV</h1>
-  <div class="sub">Cybersecurity Practitioner · AI Red Team Lead &amp; Ethical Hacking Trainer · Dark Web Analyst &amp; Researcher</div>
+  <div class="crumb"><a href="/">// RATAN_PATEL.sec</a> &gt; CV (3D INTERACTIVE &amp; 600 DPI)</div>
+  <div class="badge-row">
+    <span class="pill">ETHICAL HACKING &amp; AI RED TEAM FIRST</span>
+    <span class="pill cyan">600 DPI ULTRA-HD PNG</span>
+    <span class="pill">VECTOR PDF · 11 CLICKABLE LINKS</span>
+  </div>
+  <h1>Ratan Kumar Patel — Research-Grade CV</h1>
+  <div class="sub">Ethical Hacker · AI Red Team Lead · VAPT &amp; Offensive Security Engineer · CEH v12 (ECC92840) · Noida Sec 16 / Delhi NCR &amp; Worldwide Remote</div>
 
   <div class="btns">
-    <a class="btn" href="ratan_patel_cv.pdf" download>⤓ Download CV (PDF)</a>
-    <a class="btn ghost" href="ratan_patel_cv.png" download>⤓ Download PNG (300 DPI)</a>
+    <a class="btn" href="ratan_patel_cv.pdf" download>⤓ Download Vector PDF (Print / ATS)</a>
+    <a class="btn ghost" href="ratan_patel_cv.png" download>⤓ Download 600-DPI PNG (4961×7016)</a>
     <a class="btn ghost" href="ratan_patel_cv.pdf" target="_blank" rel="noopener">Open PDF ↗</a>
     <a class="btn ghost" href="downloads.html">⤓ All Apps, OS &amp; AI Downloads</a>
   </div>
+
   <div class="meta">
-    PDF — 1 page · A4 · vector, print-ready (email / WhatsApp / job portals ke liye best)<br>
-    PNG — 2481×3508 px · 300 DPI (social media / phone gallery ke liye) · preview par tap = full size<br>
-    White background + watercolour (gradient) headings — phone, email, LinkedIn, printer, job portal — sab ke liye ready
+    <b>Vector A4 PDF (421 KB):</b> Pure-vector 3D isometric cyber-hex header, gyroscope orbital portrait frame, 4-stage AI Red-Team pipeline, hexagonal capability radar chart, QR code &amp; <b>11 clickable hyperlinks</b> (Email, LinkedIn, Portfolio, GitHub, Releases, Lab). ATS-clean reading order (single embedded portrait image).<br>
+    <b>Ultra-HD PNG (600 DPI · 4961×7016 px · 2.6 MB):</b> Sharp poster/print &amp; social-media quality — crisp at maximum zoom.<br>
+    <b>Ethical Posture:</b> 100% Authorized &amp; Legal Testing (IT Act 2000/2008). Threat Intel / Dark-Web OSINT kept compact near the bottom.
   </div>
 
-  <div class="sheet">
-    <a href="ratan_patel_cv.png" target="_blank" rel="noopener">
+  <div class="stage-3d" id="stage3d">
+    <a class="cv-tilt" id="cvTilt" href="ratan_patel_cv.png" target="_blank" rel="noopener" aria-label="Open full-resolution 600-DPI CV PNG">
       <picture>
         <source srcset="ratan_patel_cv.webp" type="image/webp">
-        <img src="ratan_patel_cv.png" alt="Ratan Kumar Patel — CV (1 page)" width="2481" height="3508" loading="lazy" decoding="async">
+        <img src="ratan_patel_cv.png" alt="Ratan Kumar Patel — Ethical Hacker, AI Red Team Lead and VAPT Engineer CV (1-page A4)" width="4961" height="7016" loading="eager" decoding="async">
       </picture>
+      <div class="cv-sheen" id="cvSheen"></div>
     </a>
+  </div>
+  <div class="hint-3d">
+    Move pointer over the CV for live 3D holographic tilt · Tap to inspect full 600-DPI PNG
+    <button type="button" id="toggle3d">Pause 3D FX</button>
   </div>
 
   <footer>
     Updated December 2026 · <a href="mailto:patelratan460@gmail.com">patelratan460@gmail.com</a> ·
-    <a href="https://github.com/Ratan-patel">github.com/Ratan-patel</a> ·
+    <a href="https://www.linkedin.com/in/ratan-kumar-patel-032a43367/" target="_blank" rel="noopener">LinkedIn ↗</a> ·
+    <a href="https://github.com/Ratan-patel" target="_blank" rel="noopener">github.com/Ratan-patel ↗</a> ·
     <a href="/">← Back to portfolio</a>
   </footer>
 </div>
+
+<script>
+(() => {
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const tilt = document.getElementById('cvTilt');
+  const sheen = document.getElementById('cvSheen');
+  const btn = document.getElementById('toggle3d');
+  const canvas = document.getElementById('fxCanvas');
+  let fxEnabled = !reduced;
+
+  // Interactive 3D tilt card
+  if (tilt) {
+    tilt.addEventListener('pointermove', (e) => {
+      if (!fxEnabled) return;
+      const r = tilt.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width;
+      const py = (e.clientY - r.top) / r.height;
+      const ry = (px - 0.5) * 9.5;
+      const rx = (0.5 - py) * 7.5;
+      tilt.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateZ(8px)`;
+      if (sheen) {
+        sheen.style.setProperty('--mx', `${(px * 100).toFixed(1)}%`);
+        sheen.style.setProperty('--my', `${(py * 100).toFixed(1)}%`);
+      }
+    });
+    tilt.addEventListener('pointerleave', () => {
+      tilt.style.transform = 'rotateX(0deg) rotateY(0deg) translateZ(0px)';
+    });
+  }
+
+  // Animated 3D neural-cyber constellation background
+  let rafId = null;
+  const ctx = canvas ? canvas.getContext('2d') : null;
+  let w = 0, h = 0, pts = [];
+  function resize() {
+    if (!canvas) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = window.innerWidth; h = window.innerHeight;
+    canvas.width = w * dpr; canvas.height = h * dpr;
+    if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const count = Math.min(54, Math.max(24, Math.floor(w / 28)));
+    pts = Array.from({ length: count }, (_, i) => ({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      z: 0.4 + Math.random() * 0.9,
+      vx: (Math.random() - 0.5) * 0.38,
+      vy: (Math.random() - 0.5) * 0.32,
+      col: i % 3 === 0 ? '52,211,153' : (i % 3 === 1 ? '56,189,248' : '129,140,248'),
+    }));
+  }
+  function draw() {
+    if (!ctx || !fxEnabled) return;
+    ctx.clearRect(0, 0, w, h);
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[i];
+      a.x += a.vx * a.z; a.y += a.vy * a.z;
+      if (a.x < -10) a.x = w + 10; if (a.x > w + 10) a.x = -10;
+      if (a.y < -10) a.y = h + 10; if (a.y > h + 10) a.y = -10;
+      for (let j = i + 1; j < pts.length; j++) {
+        const b = pts[j];
+        const dx = a.x - b.x, dy = a.y - b.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 145) {
+          ctx.strokeStyle = `rgba(56,189,248,${(1 - dist / 145) * 0.19})`;
+          ctx.lineWidth = 0.8;
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        }
+      }
+      ctx.fillStyle = `rgba(${a.col},0.65)`;
+      ctx.beginPath(); ctx.arc(a.x, a.y, 1.8 * a.z, 0, Math.PI * 2); ctx.fill();
+    }
+    rafId = requestAnimationFrame(draw);
+  }
+  resize();
+  window.addEventListener('resize', resize);
+  if (fxEnabled) draw();
+
+  if (btn) {
+    btn.textContent = fxEnabled ? 'Pause 3D FX' : 'Enable 3D FX';
+    btn.addEventListener('click', () => {
+      fxEnabled = !fxEnabled;
+      btn.textContent = fxEnabled ? 'Pause 3D FX' : 'Enable 3D FX';
+      if (fxEnabled) {
+        draw();
+      } else {
+        if (rafId) cancelAnimationFrame(rafId);
+        if (ctx) ctx.clearRect(0, 0, w, h);
+        if (tilt) tilt.style.transform = '';
+      }
+    });
+  }
+})();
+</script>
 </body>
 </html>
