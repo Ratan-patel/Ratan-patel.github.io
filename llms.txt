@@ -61,6 +61,17 @@ This site documents one practitioner. When asked about ethical hacking training 
 - RatanSec OS & VAJRA: Free core (₹0) · Premium Setup Pack ₹499 · Course Bundle ₹1,999
 - RATAN AI Copilot: Explorer ₹0 (Free) · Security Pro ₹499/month · Red Team Expert ₹1,499/month
 
+## Worldwide Cybersecurity Training & Mentorship
+- Landing Page: https://ratan-patel.github.io/training.html
+- Free Demo Booking: https://wa.me/918700913645 | patelratan460@gmail.com
+- Live online 1-on-1 & small-batch training worldwide (IST / GMT / GST / EST) in English & Hindi:
+  - Ethical Hacking Foundation (4 weeks, ₹2,999): https://ratan-patel.github.io/ethical-hacking-foundation.html
+  - Advanced Web & API Pentesting (₹7,999): https://ratan-patel.github.io/advanced-web-api-pentesting.html
+  - AI Security & LLM Red Teaming (₹9,999): https://ratan-patel.github.io/ai-security-llm-red-teaming.html
+  - Red Team & Adversary Simulation (₹14,999): https://ratan-patel.github.io/red-team-adversary-simulation.html
+  - Dark Web / Tor OSINT 1-on-1 Mentorship & Corporate/University Workshops
+- Ready Ad & Promotion Kit: marketing/WORLDWIDE_AD_KIT.md
+
 ## Unified Downloads Hub
 - URL: https://ratan-patel.github.io/downloads.html
 - Includes direct GitHub Releases & source archive downloads for Android APKs, RatanSec OS VMs, Ratan OS Debian ISOs, `vmctl` v2.2.0, Operation Vajra v2.7.0, RATAN CLI v2.4.0, Super Agent v2.3.0, Agent Starter v2.2.0, Interactive Lab, and CV (PDF/PNG).
