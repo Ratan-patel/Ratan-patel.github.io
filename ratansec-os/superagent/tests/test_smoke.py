@@ -33,7 +33,7 @@ def main() -> int:
 
     print("\n[0] settings & auth invariants")
     from superagent.settings import VERSION
-    check(VERSION == "2.2.0", f"version bumped ({VERSION})")
+    check(VERSION == "2.3.0", f"version bumped ({VERSION})")
     check(Settings(mobile_token="mob-tok").auth_required, "mobile_token enforces auth_required")
     check(not Settings().auth_required, "empty auth leaves auth_required=False")
     check(effective_approval(True, True), "intrusive tool never bypasses approval")
@@ -131,6 +131,7 @@ def main() -> int:
             "/mobile",
             "/api/status",
             "/api/capabilities",
+            "/api/metrics",
             "/api/agent/chat",
             "/api/records",
             "/api/approvals",

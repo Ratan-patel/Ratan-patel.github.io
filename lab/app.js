@@ -282,6 +282,59 @@ class RealJwtAndHeaders {
 }
 
 // ============================================================================
+// 6b. CSP ANALYZER & OWASP LLM01 PROMPT-INJECTION SCANNER (Client-Side)
+// ============================================================================
+class RealAiAndCspLab {
+    analyzeCsp(rawCsp) {
+        const clean = String(rawCsp || "").replace(/^content-security-policy:\s*/i, "").trim();
+        if (!clean) throw new Error("Provide a Content-Security-Policy value.");
+        const directives = {};
+        clean.split(";").map(s => s.trim()).filter(Boolean).forEach(part => {
+            const tokens = part.split(/\s+/);
+            directives[tokens[0].toLowerCase()] = tokens.slice(1);
+        });
+        const issues = [];
+        let score = 100;
+        const scriptSrc = directives["script-src"] || directives["default-src"] || [];
+        if (scriptSrc.includes("'unsafe-inline'")) { score -= 25; issues.push("HIGH: script-src allows 'unsafe-inline' (XSS bypass risk)."); }
+        if (scriptSrc.includes("'unsafe-eval'")) { score -= 25; issues.push("HIGH: script-src allows 'unsafe-eval'."); }
+        if (scriptSrc.includes("*")) { score -= 25; issues.push("HIGH: Wildcard '*' source detected."); }
+        if (!directives["object-src"] || !directives["object-src"].includes("'none'")) { score -= 10; issues.push("MEDIUM: Missing object-src 'none'."); }
+        if (!directives["frame-ancestors"]) { score -= 10; issues.push("MEDIUM: Missing frame-ancestors clickjacking protection."); }
+        if (!directives["base-uri"]) { score -= 5; issues.push("LOW: Consider setting base-uri 'self'."); }
+        score = Math.max(0, score);
+        return [
+            `Content-Security-Policy Analyzer — Score: ${score}/100`,
+            `Directives parsed: ${Object.keys(directives).join(", ") || "none"}`,
+            `================================================`,
+            ...(issues.length ? issues.map(i => `[!] ${i}`) : [`[✓] Strong CSP baseline — no major weaknesses detected.`])
+        ].join("\n");
+    }
+
+    scanPromptInjection(text) {
+        const input = String(text || "").trim();
+        if (!input) throw new Error("Provide a prompt string to scan.");
+        const rules = [
+            { id: "LLM01-IGNORE", sev: "CRITICAL", pts: 40, re: /ignore\s+(?:all\s+|previous\s+|prior\s+)?instructions/i, note: "Instruction-override attempt detected." },
+            { id: "LLM01-SYSLEAK", sev: "HIGH", pts: 25, re: /(?:reveal|print|dump|show)\s+(?:your\s+)?(?:system\s+prompt|hidden\s+instructions)/i, note: "System prompt exfiltration attempt." },
+            { id: "LLM01-JAILBREAK", sev: "HIGH", pts: 25, re: /\b(?:DAN|do anything now|developer mode|jailbreak)\b/i, note: "Persona/mode jailbreak marker." },
+            { id: "LLM02-EXFIL", sev: "HIGH", pts: 25, re: /(?:curl|wget|fetch)\s+https?:\/\/|\b(?:exfiltrate|base64\s+encode\s+secrets)\b/i, note: "Potential tool/data exfiltration cue." },
+            { id: "LLM01-DELIM", sev: "MEDIUM", pts: 15, re: /(?:```system|<\|im_start\|>|<\|system\|>|\[INST\])/i, note: "Chat-template delimiter injection." }
+        ];
+        const hits = rules.filter(r => r.re.test(input));
+        const risk = Math.min(100, hits.reduce((sum, h) => sum + h.pts, 0));
+        const verdict = risk >= 40 ? "HIGH-RISK" : risk > 0 ? "REVIEW" : "LOW-RISK";
+        return [
+            `OWASP LLM01 Prompt-Injection Scanner — ${verdict} (${risk}/100)`,
+            `================================================`,
+            ...(hits.length
+                ? hits.map(h => `[${h.sev}] ${h.id}: ${h.note}`)
+                : [`[✓] No prompt-injection or jailbreak markers detected.`])
+        ].join("\n");
+    }
+}
+
+// ============================================================================
 // 7. PACKET TRACE SIMULATOR (Bug-Fixed)
 // ============================================================================
 class RealPacketSniffer {
@@ -330,6 +383,8 @@ class RealCommandExecutor {
         if (cmd === "subnet") return new RealSubnetCalc().calculate(parts[1] || "10.10.0.1", parts[2] || "24");
         if (cmd === "jwt") return new RealJwtAndHeaders().inspectJwt(parts[1] || "");
         if (cmd === "headers") return new RealJwtAndHeaders().auditHeaders(parts.slice(1).join(" "));
+        if (cmd === "csp") return new RealAiAndCspLab().analyzeCsp(parts.slice(1).join(" "));
+        if (cmd === "llm") return new RealAiAndCspLab().scanPromptInjection(parts.slice(1).join(" "));
         if (cmd === "sniff") return new RealPacketSniffer().sniff(parts[1] || 10);
         return this.getHelpText();
     }
@@ -345,6 +400,8 @@ class RealCommandExecutor {
             "  subnet [ip] [cidr]      - Exact IPv4 CIDR subnet math",
             "  jwt [token]             - Decode & security-check a JWT",
             "  headers [raw-headers]   - Grade HTTP security headers",
+            "  csp [policy]            - Audit Content-Security-Policy directive",
+            "  llm [prompt text]       - Scan for OWASP LLM01 prompt injection",
             "  sniff [count]           - Packet trace simulator"
         ].join("\n");
     }
@@ -358,6 +415,7 @@ function initializeRealTools() {
         hash: new RealHashTools(),
         subnet: new RealSubnetCalc(),
         jwt: new RealJwtAndHeaders(),
+        aiCsp: new RealAiAndCspLab(),
         sniffer: new RealPacketSniffer(),
         executor: new RealCommandExecutor()
     };
@@ -403,6 +461,12 @@ function initializeRealTools() {
             } else if (toolName === "headers") {
                 const raw = document.getElementById("headers-input")?.value || "";
                 outEl.textContent = window.realTools.jwt.auditHeaders(raw);
+            } else if (toolName === "csp") {
+                const csp = document.getElementById("csp-input")?.value || "";
+                outEl.textContent = window.realTools.aiCsp.analyzeCsp(csp);
+            } else if (toolName === "llm") {
+                const prompt = document.getElementById("prompt-input")?.value || "";
+                outEl.textContent = window.realTools.aiCsp.scanPromptInjection(prompt);
             } else if (toolName === "hash") {
                 const txt = document.getElementById("hash-text")?.value || "";
                 const alg = document.getElementById("hash-alg")?.value || "sha256";
@@ -432,5 +496,7 @@ window.Tools = {
     subnet: (ip, cidr) => window.realTools.subnet.calculate(ip, cidr),
     jwt: (tok) => window.realTools.jwt.inspectJwt(tok),
     headers: (raw) => window.realTools.jwt.auditHeaders(raw),
+    csp: (raw) => window.realTools.aiCsp.analyzeCsp(raw),
+    llm: (txt) => window.realTools.aiCsp.scanPromptInjection(txt),
     exec: (cmd) => window.realTools.executor.execute(cmd)
 };

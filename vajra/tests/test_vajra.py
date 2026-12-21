@@ -253,10 +253,10 @@ class TestOperationVajra(unittest.TestCase):
             psrv.shutdown()
             psrv.server_close()
 
-        # 5. Doctor summary, ZIP evidence bundle & server endpoints
+        # 5. Doctor summary, metrics, ZIP evidence bundle & server endpoints
         doc = executor.doctor_summary()
-        self.assertEqual(doc["version"], "2.6.0")
-        self.assertGreaterEqual(doc["tools_total"], 42)
+        self.assertEqual(doc["version"], "2.7.0")
+        self.assertGreaterEqual(doc["tools_total"], 48)
         srv = vajra_server.create_server(host="127.0.0.1", port=0, token="doc-tok")
         sport = srv.server_address[1]
         threading.Thread(target=srv.serve_forever, daemon=True).start()
@@ -268,6 +268,14 @@ class TestOperationVajra(unittest.TestCase):
             with urllib.request.urlopen(req) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
                 self.assertEqual(data["missions_count"], 5)
+            mreq = urllib.request.Request(
+                f"http://127.0.0.1:{sport}/api/metrics",
+                headers={"X-Vajra-Token": "doc-tok"},
+            )
+            with urllib.request.urlopen(mreq) as resp:
+                mdata = json.loads(resp.read().decode("utf-8"))
+                self.assertEqual(mdata["version"], "2.7.0")
+                self.assertIn("findings_by_severity", mdata)
             sreq = urllib.request.Request(
                 f"http://127.0.0.1:{sport}/api/report?fmt=sarif",
                 headers={"X-Vajra-Token": "doc-tok"},

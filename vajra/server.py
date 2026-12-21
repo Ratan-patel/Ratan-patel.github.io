@@ -146,7 +146,7 @@ class Handler(BaseHTTPRequestHandler):
         parsed = urlparse(self.path)
         path = parsed.path
         if path == "/healthz":
-            return self._json({"ok": True, "version": "2.6.0"})
+            return self._json({"ok": True, "version": "2.7.0"})
         if not self._is_authorized(parsed):
             return self._json({"error": "Token required (X-Vajra-Token)"}, 401)
 
@@ -178,6 +178,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(executor.verify_audit())
         if path == "/api/doctor":
             return self._json(executor.doctor_summary())
+        if path == "/api/metrics":
+            return self._json(executor.metrics_summary())
         if path == "/api/sessions":
             return self._json({"sessions": executor.session_list()})
         if path == "/api/scope":

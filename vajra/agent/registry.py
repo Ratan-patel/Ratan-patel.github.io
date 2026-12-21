@@ -58,6 +58,18 @@ TOOLS = [
     dict(name="breach-osint", cat="recon", check="curl", tag="DARKWEB",
          desc="Passive breach & credential exposure intelligence lookup (HIBP / DeHashed API)",
          examples=["curl -s 'https://haveibeenpwned.com/api/v3/breaches' | head -c 300"]),
+    dict(name="garak", cat="vuln", check="garak", tag="AI-REDTEAM",
+         desc="NVIDIA LLM vulnerability scanner (prompt injection, jailbreaks, leakage)",
+         examples=["garak --model_type rest --probes promptinject"]),
+    dict(name="pyrit", cat="vuln", check="python3", tag="AI-REDTEAM",
+         desc="Microsoft Python Risk Identification Tool for generative AI red teaming",
+         examples=["python3 -c 'import pyrit; print(pyrit.__file__)'"]),
+    dict(name="promptfoo", cat="vuln", check="npx", tag="AI-REDTEAM",
+         desc="Automated LLM red-team evaluation harness (OWASP LLM Top 10 suites)",
+         examples=["npx promptfoo@latest redteam run"]),
+    dict(name="trivy", cat="vuln", check="trivy", tag="DEVSECOPS",
+         desc="Container, IaC, filesystem & SBOM vulnerability scanner (SARIF output)",
+         examples=["trivy fs --severity HIGH,CRITICAL --format sarif ."]),
 
     # ---------------- SCANNING / ENUM ----------------
     dict(name="nmap", cat="scan", check="nmap", tag="T1046",

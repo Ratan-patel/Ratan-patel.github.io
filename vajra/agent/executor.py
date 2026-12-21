@@ -624,8 +624,8 @@ def _build_sarif(findings, scope, chain):
         "runs": [{
             "tool": {
                 "driver": {
-                    "name": "Operation Vajra (VAJRA v2.6)",
-                    "version": "2.6.0",
+                    "name": "Operation Vajra (VAJRA v2.7)",
+                    "version": "2.7.0",
                     "informationUri": "https://ratan-patel.github.io/vajra.html",
                     "rules": rules,
                 }
@@ -670,12 +670,33 @@ def export_evidence_zip():
     }
 
 
+def metrics_summary():
+    """Return structured security engagement & finding severity metrics."""
+    from . import missions, registry
+    findings = finding_list()
+    sev = {"critical": 0, "high": 0, "medium": 0, "low": 0, "info": 0}
+    for f in findings:
+        s = str(f.get("severity") or "info").lower()
+        sev[s if s in sev else "info"] += 1
+    tools = registry.all_with_status()
+    return {
+        "version": "2.7.0",
+        "tools_total": len(tools),
+        "tools_installed": sum(1 for t in tools if t["installed"]),
+        "missions_total": len(missions.list_missions()),
+        "scope_entries": len(scope_list()),
+        "findings_total": len(findings),
+        "findings_by_severity": sev,
+        "audit": verify_audit(),
+    }
+
+
 def doctor_summary():
     from . import missions, registry
     tools = registry.all_with_status()
     installed = [t["name"] for t in tools if t["installed"]]
     return {
-        "version": "2.6.0",
+        "version": "2.7.0",
         "home": vajra_home(),
         "audit": verify_audit(),
         "scope_count": len(scope_list()),

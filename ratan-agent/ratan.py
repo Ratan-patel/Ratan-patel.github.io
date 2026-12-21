@@ -38,7 +38,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-VERSION = "2.3.0"
+VERSION = "2.4.0"
 APP_DIR_NAME = ".ratan"
 CONFIG_NAME = "config.json"
 
@@ -1199,6 +1199,72 @@ def export_session_json(messages: list[dict], out_path: str) -> str:
     return os.path.abspath(out_path)
 
 
+_SECRET_PATTERNS = [
+    ("aws-access-key", re.compile(r"\bAKIA[0-9A-Z]{16}\b")),
+    ("github-token", re.compile(r"\bgh[pousr]_[A-Za-z0-9]{20,}\b")),
+    ("openai-or-sk-key", re.compile(r"\bsk-[A-Za-z0-9_-]{20,}\b")),
+    ("groq-api-key", re.compile(r"\bgsk_[A-Za-z0-9]{20,}\b")),
+    ("hf-token", re.compile(r"\bhf_[A-Za-z0-9]{20,}\b")),
+    ("private-key-header", re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----")),
+]
+_SKIP_DIRS = {".git", "node_modules", "__pycache__", ".venv", "dist", "build", ".gradle"}
+
+
+def audit_workspace_secrets(rel_dir: str, cwd: str, max_hits: int = 50) -> list[dict]:
+    """Scan text files in workspace for common hardcoded secret/token patterns."""
+    root = os.path.abspath(os.path.join(cwd, rel_dir))
+    if not os.path.isdir(root):
+        return []
+    hits: list[dict] = []
+    for cur, dirs, files in os.walk(root):
+        dirs[:] = [d for d in sorted(dirs) if d not in _SKIP_DIRS]
+        for fname in sorted(files):
+            fp = os.path.join(cur, fname)
+            try:
+                if os.path.getsize(fp) > 512_000:
+                    continue
+                with open(fp, "r", encoding="utf-8", errors="ignore") as fh:
+                    for idx, line in enumerate(fh, 1):
+                        for rule, rx in _SECRET_PATTERNS:
+                            if rx.search(line):
+                                hits.append({
+                                    "file": os.path.relpath(fp, cwd),
+                                    "line": idx,
+                                    "rule": rule,
+                                })
+                                if len(hits) >= max_hits:
+                                    return hits
+            except OSError:
+                continue
+    return hits
+
+
+def workspace_tree_summary(rel_dir: str, cwd: str, max_entries: int = 60) -> str:
+    """Return a compact workspace directory listing excluding build/cache dirs."""
+    root = os.path.abspath(os.path.join(cwd, rel_dir))
+    if not os.path.isdir(root):
+        return f"not a directory: {rel_dir}"
+    rows: list[str] = []
+    for cur, dirs, files in os.walk(root):
+        dirs[:] = [d for d in sorted(dirs) if d not in _SKIP_DIRS]
+        rel_cur = os.path.relpath(cur, root)
+        depth = 0 if rel_cur == "." else rel_cur.count(os.sep) + 1
+        if depth > 3:
+            dirs[:] = []
+            continue
+        indent = "  " * depth
+        label = os.path.basename(root) if rel_cur == "." else os.path.basename(cur)
+        rows.append(f"{indent}{label}/")
+        if len(rows) >= max_entries:
+            break
+        for fname in sorted(files):
+            rows.append(f"{indent}  {fname}")
+            if len(rows) >= max_entries:
+                rows.append("  ... (truncated)")
+                return "\n".join(rows)
+    return "\n".join(rows) if rows else "(empty)"
+
+
 # --------------------------------------------------------------------------
 # Subcommands
 # --------------------------------------------------------------------------
@@ -1432,6 +1498,7 @@ HELP_TEXT = f"""{bold('Ratan')} - terminal AI agent (Hugging Face & multi-provid
 {bold('IN CHAT')}
   /help /model [id] /models [q] /preset [name] /tools /yes /clear /sysinfo /doctor
   /save [name] /load <name> /export [file.md] /export-json [file.json] /grep <rx> [dir]
+  /tree [dir]  /audit-secrets [dir]
   /sessions /undo /diff /stats /cwd <dir> /exit
   @file.py         attach a workspace file inline in your prompt
   !<command>       run a shell command directly, e.g.  !ls -la
@@ -1560,6 +1627,16 @@ def _slash_command(agent: Agent, line: str, session: str):
                 print(_search_files(rest[0], rest[1] if len(rest) > 1 else ".", agent.cwd, 40))
             except ToolError as exc:
                 print(red(str(exc)))
+    elif cmd == "/tree":
+        print(workspace_tree_summary(rest[0] if rest else ".", agent.cwd))
+    elif cmd in ("/audit-secrets", "/secrets"):
+        hits = audit_workspace_secrets(rest[0] if rest else ".", agent.cwd)
+        if not hits:
+            print(green("clean: no common secret patterns detected."))
+        else:
+            print(yellow(f"found {len(hits)} potential secret pattern(s):"))
+            for h in hits[:30]:
+                print(f"  - {h['file']}:{h['line']}  [{h['rule']}]")
     elif cmd == "/undo":
         try:
             print(green(undo_last_edit()))

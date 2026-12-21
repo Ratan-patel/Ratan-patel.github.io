@@ -580,5 +580,19 @@ class TestEnvironmentDetection(unittest.TestCase):
             os.environ.update(backup)
 
 
+class TestSecurityAndTreeHelpers(unittest.TestCase):
+    def test_secret_audit_and_tree_summary(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            sample = os.path.join(td, "leak.txt")
+            with open(sample, "w", encoding="utf-8") as fh:
+                fh.write("TOKEN=ghp_" + "A" * 24 + "\n")
+            hits = ratan.audit_workspace_secrets(".", td)
+            self.assertEqual(len(hits), 1)
+            self.assertEqual(hits[0]["rule"], "github-token")
+            tree = ratan.workspace_tree_summary(".", td)
+            self.assertIn("leak.txt", tree)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

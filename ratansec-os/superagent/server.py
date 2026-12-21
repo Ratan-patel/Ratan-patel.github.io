@@ -242,6 +242,25 @@ def capabilities(_a: str = Authenticated) -> dict[str, Any]:
     }
 
 
+@api.get("/metrics")
+def metrics(_a: str = Authenticated) -> dict[str, Any]:
+    """Operational telemetry: tool coverage, RoE posture, approvals, and audit integrity."""
+    installed = sum(1 for t in catalog.TOOLS.values() if runner.which(t.binary) is not None)
+    return {
+        "app": APP_NAME,
+        "version": VERSION,
+        "tools_total": catalog.TOTAL_TOOLS,
+        "tools_installed": installed,
+        "intrusive_tools": catalog.INTRUSIVE_COUNT,
+        "sections_total": len(catalog.SECTIONS),
+        "records_active": len(records.records.active()),
+        "approvals_pending": approvals.pending_count(),
+        "audit_chain": audit.verify(),
+        "evidence_chain": audit.verify(audit.EVIDENCE_FILE),
+        "records_chain": records.verify_chain(),
+    }
+
+
 @api.get("/tools")
 def tools(_a: str = Authenticated) -> dict[str, Any]:
     items = []
