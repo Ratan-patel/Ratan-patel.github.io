@@ -1,0 +1,118 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RATAN CLI v2.4.0</title><style>
+:root { --bg:#05080f; --card:#0d1424; --border:#1e2c4a; --txt:#e8f0ff; --dim:#8fa4c8; --accent:#00d4ff; --mint:#37f2a1; --amber:#ffaa33; --red:#ff5f7a; }
+* { box-sizing:border-box; }
+body { margin:0; padding:14px 14px 36px; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--txt); line-height:1.45; }
+header { padding:14px; border:1px solid var(--border); border-radius:14px; background:linear-gradient(135deg,#0c1528,#070c16); margin-bottom:14px; }
+header h1 { margin:0; font-size:20px; color:var(--accent); letter-spacing:.2px; }
+header p { margin:5px 0 0; color:var(--dim); font-size:12.5px; }
+.badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; border:1px solid var(--accent); color:var(--accent); margin-bottom:6px; }
+.tabs { display:flex; gap:6px; flex-wrap:wrap; margin:12px 0; }
+.tab { flex:1 1 auto; padding:9px 10px; border-radius:10px; border:1px solid var(--border); background:var(--card); color:var(--dim); font-weight:600; font-size:12.5px; cursor:pointer; text-align:center; }
+.tab.active { background:var(--accent); color:#04101c; border-color:var(--accent); }
+.panel { display:none; }
+.panel.active { display:block; }
+.card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:10px; }
+.card h3 { margin:0 0 6px; font-size:15px; }
+.card p { margin:0 0 8px; color:var(--dim); font-size:12.5px; }
+input, select, textarea { width:100%; padding:10px; border-radius:9px; border:1px solid var(--border); background:#070c16; color:var(--txt); font-size:13px; margin-bottom:8px; font-family:ui-monospace,monospace; }
+.btn { display:inline-block; padding:8px 12px; border-radius:9px; border:1px solid var(--accent); background:var(--accent); color:#04101c; font-weight:700; font-size:12.5px; cursor:pointer; text-decoration:none; margin:3px 4px 3px 0; }
+.btn.ghost { background:transparent; color:var(--accent); }
+.btn.mint { background:var(--mint); border-color:var(--mint); color:#041a10; }
+pre, .code { background:#060a13; border:1px solid #18233a; border-radius:8px; padding:9px; font-family:ui-monospace,monospace; font-size:11.5px; color:#b8f5ff; overflow-x:auto; white-space:pre-wrap; word-break:break-word; margin:6px 0; }
+.pill { display:inline-block; padding:2px 7px; border-radius:999px; font-size:10.5px; background:#14223d; color:var(--mint); border:1px solid #24406f; margin:2px 3px 2px 0; font-weight:600; }
+.chips { display:flex; flex-wrap:wrap; gap:5px; margin-bottom:10px; }
+.chip { padding:5px 9px; border-radius:999px; font-size:11px; border:1px solid var(--border); background:#091020; color:var(--dim); cursor:pointer; }
+.chip.active { border-color:var(--accent); color:var(--accent); background:#0d1e38; }
+.out { background:#04070e; border:1px solid #1f3359; border-radius:9px; padding:10px; font-family:ui-monospace,monospace; font-size:11.5px; color:#7cffcb; white-space:pre-wrap; min-height:42px; margin-top:6px; }
+footer { text-align:center; color:var(--dim); font-size:11px; margin-top:18px; }
+:root{--accent:#ffaa33;}</style></head><body>
+<header><span class="badge">RATAN CLI v2.4.0</span><h1>🤖 RATAN Terminal Agent</h1>
+<p>Offline Secret Leak Scanner, Slash-Command Guide &amp; Multi-Provider Config Generator (Termux + Ubuntu)</p></header>
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('r-scan',this)">Secret Scanner</button>
+  <button class="tab" onclick="switchTab('r-cfg',this)">Provider Config</button>
+  <button class="tab" onclick="switchTab('r-cmds',this)">Commands</button>
+</div>
+<div id="r-scan" class="panel active">
+  <div class="card"><h3>Local Secret Leak Scanner (Exact <code>ratan.py v2.4.0</code> Rules)</h3>
+    <p>100% offline scan — text never leaves your device.</p>
+    <textarea id="sec-in" rows="6" placeholder="Paste code, .env, or log snippet to scan for leaked keys...">OPENAI_KEY=sk-1234567890abcdefghijklmnop
+safe_var=hello_world</textarea>
+    <button class="btn" onclick="scanSecrets()">Scan Snippet</button>
+    <button class="btn ghost" onclick="document.getElementById('sec-in').value='';document.getElementById('sec-out').textContent='Cleared.'">Clear</button>
+    <div id="sec-out" class="out">Tap "Scan Snippet" to run audit_workspace_secrets rules.</div>
+  </div>
+</div>
+<div id="r-cfg" class="panel">
+  <div class="card"><h3>Provider <code>config.json</code> Generator</h3>
+    <select id="prov" onchange="genCfg()">
+      <option value="groq">Groq (Llama 3.3 70B)</option>
+      <option value="gemini">Google Gemini (Flash)</option>
+      <option value="hf">Hugging Face Router</option>
+      <option value="openrouter">OpenRouter</option>
+      <option value="ollama">Local Ollama (Offline)</option>
+    </select>
+    <input id="mdl" value="llama-3.3-70b-versatile" oninput="genCfg()" placeholder="Model ID">
+    <pre id="cfg-out"></pre>
+    <button class="btn" onclick="copyTxt(document.getElementById('cfg-out').textContent)">Copy config.json</button>
+  </div>
+  <div class="card"><h3>Termux One-Line Setup</h3>
+    <pre id="t-cmd">pkg install -y python git curl &amp;&amp; curl -sSL https://github.com/Ratan-patel/Ratan-patel.github.io/releases/download/ratan-agent-v2.4.0/ratan-agent-2.4.0.tar.gz | tar -xz &amp;&amp; cd ratan-agent-2.4.0 &amp;&amp; python3 ratan.py</pre>
+    <button class="btn" onclick="copyTxt(document.getElementById('t-cmd').textContent)">Copy Termux Cmd</button>
+    <button class="btn ghost" onclick="openExt('https://github.com/Ratan-patel/Ratan-patel.github.io/releases/download/ratan-agent-v2.4.0/ratan-agent-2.4.0.zip')">Download CLI ZIP</button>
+  </div>
+</div>
+<div id="r-cmds" class="panel">
+  <div class="card"><h3>RATAN CLI v2.4.0 Slash Commands</h3>
+    <div class="code">/tree [dir]            — Compact workspace tree (skips build/cache)</div>
+    <div class="code">/audit-secrets [dir]   — Scan files for AWS/GH/SK/Groq/HF/PEM keys</div>
+    <div class="code">/grep &lt;regex&gt; [dir]    — Search workspace with regex</div>
+    <div class="code">/export-json [file]    — Export full session transcript as JSON</div>
+    <div class="code">/undo                  — Roll back last edit_file backup</div>
+    <div class="code">/stats                 — Show tokens &amp; context utilization gauge</div>
+    <div class="code">/help                  — List all interactive commands</div>
+  </div>
+</div>
+<footer>Side-by-side compatible with RATAN AI Agent v2.1 · Ratan Kumar Patel</footer>
+<script>
+function copyTxt(t){ if(window.AndroidBridge && AndroidBridge.copy){ AndroidBridge.copy(t); } else if(navigator.clipboard){ navigator.clipboard.writeText(t); } }
+function openExt(u){ if(window.AndroidBridge && AndroidBridge.openUrl){ AndroidBridge.openUrl(u); } else { window.open(u,'_blank'); } }
+function switchTab(id, el){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  el.classList.add('active');
+}
+
+function scanSecrets(){
+  const txt=document.getElementById('sec-in').value||'';
+  const rules=[
+    ['aws-access-key',/\bAKIA[0-9A-Z]{16}\b/g],
+    ['github-token',/\bgh[pousr]_[A-Za-z0-9]{20,}\b/g],
+    ['openai-or-sk-key',/\bsk-[A-Za-z0-9_-]{20,}\b/g],
+    ['groq-api-key',/\bgsk_[A-Za-z0-9]{20,}\b/g],
+    ['hf-token',/\bhf_[A-Za-z0-9]{20,}\b/g],
+    ['private-key-header',/-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/g]
+  ];
+  const lines=txt.split('\n'); const hits=[];
+  lines.forEach((ln,i)=>rules.forEach(([id,rx])=>{ rx.lastIndex=0; if(rx.test(ln)) hits.push(`Line ${i+1}: [${id}]`); }));
+  document.getElementById('sec-out').textContent=hits.length?`[!] ${hits.length} potential secret(s) found:\n`+hits.join('\n'):'[✓] Clean — no known key/token patterns matched.';
+}
+const presets={
+  groq:{provider:'groq',model:'llama-3.3-70b-versatile',api_key_env:'GROQ_API_KEY'},
+  gemini:{provider:'gemini',model:'gemini-2.5-flash',api_key_env:'GEMINI_API_KEY'},
+  hf:{provider:'huggingface',model:'Qwen/Qwen2.5-Coder-32B-Instruct',api_key_env:'HF_TOKEN'},
+  openrouter:{provider:'openrouter',model:'deepseek/deepseek-chat',api_key_env:'OPENROUTER_API_KEY'},
+  ollama:{provider:'ollama',model:'qwen2.5-coder:7b',base_url:'http://127.0.0.1:11434'}
+};
+function genCfg(){
+  const p=document.getElementById('prov').value;
+  const obj={...presets[p]};
+  const mdl=document.getElementById('mdl').value.trim();
+  if(mdl) obj.model=mdl;
+  document.getElementById('cfg-out').textContent=JSON.stringify(obj,null,2);
+}
+document.getElementById('prov').addEventListener('change',()=>{ document.getElementById('mdl').value=presets[document.getElementById('prov').value].model; genCfg(); });
+genCfg();
+</script></body></html>
