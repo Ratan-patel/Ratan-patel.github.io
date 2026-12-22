@@ -597,7 +597,7 @@ def build() -> None:
         ly = draw_section_heading(c, M_L, ly, LEFT_W, "Professional Experience", C_CYAN)
         roles = [
             (
-                "Ethical Hacker & AI Red Team Lead",
+                "Ethical Hacker",
                 "Swastik Equator · New Delhi",
                 "2024 – Present",
                 [

@@ -65,7 +65,7 @@ function runTerminalCommand(cmd) {
     case 'exp':
       response.innerHTML = `
         <span class="text-white font-bold">Work Experience Summary:</span><br>
-        1. <span class="text-emerald-400">Swastik Equator · New Delhi (2024–Present)</span> : Ethical Hacker & AI Red Team Lead<br>
+        1. <span class="text-emerald-400">Swastik Equator · New Delhi (2024–Present)</span> : Ethical Hacker<br>
            - Authorized Web/API, network & cloud VAPT, Dark Web threat intel & AI/LLM red-teaming curricula<br>
            - Engineered RatanSec OS, 139-tool Super Agent & Operation Vajra<br>
         2. <span class="text-cyan-400">Appin Technology · New Delhi (2020–2024)</span> : Ethical Hacking Trainer & Security Consultant<br>
