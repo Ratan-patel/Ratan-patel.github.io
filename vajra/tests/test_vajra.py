@@ -255,7 +255,7 @@ class TestOperationVajra(unittest.TestCase):
 
         # 5. Doctor summary, metrics, ZIP evidence bundle & server endpoints
         doc = executor.doctor_summary()
-        self.assertEqual(doc["version"], "2.7.0")
+        self.assertEqual(doc["version"], "2.8.0")
         self.assertGreaterEqual(doc["tools_total"], 48)
         srv = vajra_server.create_server(host="127.0.0.1", port=0, token="doc-tok")
         sport = srv.server_address[1]
@@ -274,8 +274,22 @@ class TestOperationVajra(unittest.TestCase):
             )
             with urllib.request.urlopen(mreq) as resp:
                 mdata = json.loads(resp.read().decode("utf-8"))
-                self.assertEqual(mdata["version"], "2.7.0")
+                self.assertEqual(mdata["version"], "2.8.0")
                 self.assertIn("findings_by_severity", mdata)
+            mdreq = urllib.request.Request(
+                f"http://127.0.0.1:{sport}/api/metrics?fmt=md",
+                headers={"X-Vajra-Token": "doc-tok"},
+            )
+            with urllib.request.urlopen(mdreq) as resp:
+                self.assertIn("text/markdown", resp.headers.get("Content-Type", ""))
+                self.assertIn("Operation Vajra v2.8.0", resp.read().decode("utf-8"))
+            creq = urllib.request.Request(
+                f"http://127.0.0.1:{sport}/api/export/csv",
+                headers={"X-Vajra-Token": "doc-tok"},
+            )
+            with urllib.request.urlopen(creq) as resp:
+                self.assertIn("text/csv", resp.headers.get("Content-Type", ""))
+                self.assertIn("id,severity,title", resp.read().decode("utf-8"))
             sreq = urllib.request.Request(
                 f"http://127.0.0.1:{sport}/api/report?fmt=sarif",
                 headers={"X-Vajra-Token": "doc-tok"},

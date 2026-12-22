@@ -18,7 +18,7 @@ from agent import executor, missions, registry                 # noqa: E402
 from agent.chat import VajraSession                              # noqa: E402
 from agent.llm import DEFAULTS, FAST_MODELS, LLM, VajraError     # noqa: E402
 
-VERSION = "2.7.0"
+VERSION = "2.8.0"
 
 BANNER = r"""
 \033[1;35m██╗   ██╗ █████╗ ████████╗ █████╗ \033[0m

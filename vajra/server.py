@@ -146,7 +146,7 @@ class Handler(BaseHTTPRequestHandler):
         parsed = urlparse(self.path)
         path = parsed.path
         if path == "/healthz":
-            return self._json({"ok": True, "version": "2.7.0"})
+            return self._json({"ok": True, "version": "2.8.0"})
         if not self._is_authorized(parsed):
             return self._json({"error": "Token required (X-Vajra-Token)"}, 401)
 
@@ -179,7 +179,25 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/doctor":
             return self._json(executor.doctor_summary())
         if path == "/api/metrics":
+            fmt = (parse_qs(parsed.query).get("fmt", ["json"])[0] or "json").lower()
+            if fmt in ("md", "markdown"):
+                body = executor.metrics_markdown().encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "text/markdown; charset=utf-8")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+                return
             return self._json(executor.metrics_summary())
+        if path == "/api/export/csv":
+            body = executor.findings_csv().encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "text/csv; charset=utf-8")
+            self.send_header("Content-Disposition", 'attachment; filename="vajra-findings.csv"')
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
         if path == "/api/sessions":
             return self._json({"sessions": executor.session_list()})
         if path == "/api/scope":

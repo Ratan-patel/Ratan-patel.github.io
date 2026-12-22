@@ -87,8 +87,8 @@ function runTerminalCommand(cmd) {
       response.innerHTML = `
         <span class="text-white font-bold">Secure Gateway Channels:</span><br>
         - Email : <a class="text-emerald-400 hover:underline" href="mailto:patelratan460@gmail.com">patelratan460@gmail.com</a><br>
-        - Phone : +91-8700913645 / 9650053559<br>
-        - WhatsApp : <a class="text-emerald-400 hover:underline" href="https://wa.me/918700913645" target="_blank">Start Secure Chat</a><br>
+        - Phone : +91-8700914564 / 9650053559<br>
+        - WhatsApp : <a class="text-emerald-400 hover:underline" href="https://wa.me/918700914564" target="_blank">Start Secure Chat</a><br>
         - LinkedIn : <a class="text-cyan-400 hover:underline" href="https://www.linkedin.com/in/ratan-kumar-patel-032a43367/" target="_blank">LinkedIn Profile</a>
       `;
       break;
@@ -181,7 +181,7 @@ function runTerminalCommand(cmd) {
         <span class="text-white font-bold">Ratan Kumar Patel - Professional Networks:</span><br>
         - <span class="text-cyan-400">LinkedIn</span>: <a class="text-emerald-400 hover:underline" href="https://www.linkedin.com/in/ratan-kumar-patel-032a43367/" target="_blank">linkedin.com/in/ratan-kumar-patel-032a43367/</a><br>
         - <span class="text-cyan-400">GitHub</span>: <a class="text-emerald-400 hover:underline" href="https://github.com/ratan-patel" target="_blank">github.com/ratan-patel</a><br>
-        - <span class="text-cyan-400">WhatsApp</span>: <a class="text-emerald-400 hover:underline" href="https://wa.me/918700913645" target="_blank">Start WhatsApp Chat</a>
+        - <span class="text-cyan-400">WhatsApp</span>: <a class="text-emerald-400 hover:underline" href="https://wa.me/918700914564" target="_blank">Start WhatsApp Chat</a>
       `;
       break;
 

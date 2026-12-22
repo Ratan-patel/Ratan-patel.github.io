@@ -593,6 +593,21 @@ class TestSecurityAndTreeHelpers(unittest.TestCase):
             tree = ratan.workspace_tree_summary(".", td)
             self.assertIn("leak.txt", tree)
 
+    def test_loc_stats_and_todo_scan(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            pyf = os.path.join(td, "sample.py")
+            with open(pyf, "w", encoding="utf-8") as fh:
+                fh.write("# TODO: harden auth\n# SECURITY: rotate keys\nprint('ok')\n")
+            stats = ratan.workspace_loc_stats(".", td)
+            self.assertEqual(stats["files"], 1)
+            self.assertEqual(stats["lines"], 3)
+            self.assertEqual(stats["by_ext"][".py"]["lines"], 3)
+            todos = ratan.scan_workspace_todos(".", td)
+            self.assertEqual(len(todos), 2)
+            self.assertEqual(todos[0]["tag"], "TODO")
+            self.assertEqual(todos[1]["tag"], "SECURITY")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

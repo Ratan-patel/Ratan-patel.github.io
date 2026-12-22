@@ -624,8 +624,8 @@ def _build_sarif(findings, scope, chain):
         "runs": [{
             "tool": {
                 "driver": {
-                    "name": "Operation Vajra (VAJRA v2.7)",
-                    "version": "2.7.0",
+                    "name": "Operation Vajra (VAJRA v2.8)",
+                    "version": "2.8.0",
                     "informationUri": "https://ratan-patel.github.io/vajra.html",
                     "rules": rules,
                 }
@@ -680,7 +680,7 @@ def metrics_summary():
         sev[s if s in sev else "info"] += 1
     tools = registry.all_with_status()
     return {
-        "version": "2.7.0",
+        "version": "2.8.0",
         "tools_total": len(tools),
         "tools_installed": sum(1 for t in tools if t["installed"]),
         "missions_total": len(missions.list_missions()),
@@ -691,12 +691,52 @@ def metrics_summary():
     }
 
 
+def metrics_markdown():
+    """Render engagement telemetry as a compact GitHub-Flavored Markdown report."""
+    m = metrics_summary()
+    sev = m["findings_by_severity"]
+    audit_ok = "OK" if m["audit"].get("ok") else "TAMPERED"
+    return "\n".join([
+        f"# Operation Vajra v{m['version']} — Metrics Summary",
+        "",
+        "| Metric | Value |",
+        "|---|---|",
+        f"| Tools Installed / Total | {m['tools_installed']} / {m['tools_total']} |",
+        f"| Mission Playbooks | {m['missions_total']} |",
+        f"| Authorized Scope Entries | {m['scope_entries']} |",
+        f"| Findings Total | {m['findings_total']} |",
+        f"| Severity (C/H/M/L/I) | {sev['critical']}/{sev['high']}/{sev['medium']}/{sev['low']}/{sev['info']} |",
+        f"| Audit Hash Chain | {audit_ok} ({m['audit'].get('entries', 0)} entries) |",
+        "",
+    ])
+
+
+def findings_csv():
+    """Export findings as RFC 4180 CSV text."""
+    import csv
+    import io
+    buf = io.StringIO()
+    writer = csv.writer(buf)
+    writer.writerow(["id", "severity", "title", "target", "detail", "remediation", "timestamp"])
+    for f in finding_list():
+        writer.writerow([
+            f.get("id", ""),
+            f.get("severity", ""),
+            f.get("title", ""),
+            f.get("target", ""),
+            f.get("detail", ""),
+            f.get("remediation", ""),
+            f.get("ts", f.get("timestamp", "")),
+        ])
+    return buf.getvalue()
+
+
 def doctor_summary():
     from . import missions, registry
     tools = registry.all_with_status()
     installed = [t["name"] for t in tools if t["installed"]]
     return {
-        "version": "2.7.0",
+        "version": "2.8.0",
         "home": vajra_home(),
         "audit": verify_audit(),
         "scope_count": len(scope_list()),
@@ -736,7 +776,7 @@ def generate_report(fmt="md"):
     if fmt == "json":
         path = _path("report_%s.json" % now.strftime("%Y%m%d_%H%M%S"))
         payload = {
-            "tool": "Operation Vajra v2.5",
+            "tool": "Operation Vajra v2.8.0",
             "generated": now.strftime("%Y-%m-%dT%H:%M:%S"),
             "scope": scope,
             "audit": chain,

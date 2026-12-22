@@ -20,9 +20,9 @@ This repository hosts the personal portfolio and open-source cybersecurity platf
 | Red-Team Lab Shell | [lab.html](https://ratan-patel.github.io/lab.html) | Browser-based terminal hacking simulator (nmap, nikto, sqlmap, hydra, mimikatz) |
 | **Worldwide Training** | [training.html](https://ratan-patel.github.io/training.html) | Live online ethical hacking, CEH v12, VAPT, Dark Web OSINT & AI red teaming mentorship (EN/HI, free demo) |
 | **Downloads Hub** | [downloads.html](https://ratan-patel.github.io/downloads.html) · [Releases](https://github.com/Ratan-patel/Ratan-patel.github.io/releases) | Unified GitHub downloads for APKs, OS ISOs, VMs, CLI bundles & CV |
-| **Super Agent v2.3.0** | [ratansec-superagent.html](https://ratan-patel.github.io/ratansec-superagent.html) · [docs](ratansec-os/superagent/README.md) | 139 Kali tools, `/api/capabilities`, HTML/SARIF exports, RoE records & Android APK v2.3.0 |
-| **Operation Vajra (VAJRA v2.7.0)** | [vajra.html](https://ratan-patel.github.io/vajra.html) · [docs](vajra/README.md) | Zero-dependency Termux/Linux AI agent — 48 tools (incl. Dark Web OSINT), 5 playbooks, `--bundle` ZIP, SHA-256 audit chain |
-| **RATAN Agent v2.4.0** | [ratan-agent/README.md](ratan-agent/README.md) | Phone terminal AI agent (`/grep`, `/export-json`, context gauge, `/undo`, multi-provider presets) |
+| **Super Agent v2.4.0** | [ratansec-superagent.html](https://ratan-patel.github.io/ratansec-superagent.html) · [docs](ratansec-os/superagent/README.md) | 139 Kali tools, `/api/capabilities`, HTML/SARIF exports, RoE records & Android APK v2.4.0 |
+| **Operation Vajra (VAJRA v2.8.0)** | [vajra.html](https://ratan-patel.github.io/vajra.html) · [docs](vajra/README.md) | Zero-dependency Termux/Linux AI agent — 48 tools (incl. Dark Web OSINT), 5 playbooks, `--bundle` ZIP, SHA-256 audit chain |
+| **RATAN Agent v2.5.0** | [ratan-agent/README.md](ratan-agent/README.md) | Phone terminal AI agent (`/grep`, `/export-json`, context gauge, `/undo`, multi-provider presets) |
 | Ethical Hacking Foundation | [ethical-hacking-foundation.html](https://ratan-patel.github.io/ethical-hacking-foundation.html) | Course track |
 | Advanced Web & API Pentesting | [advanced-web-api-pentesting.html](https://ratan-patel.github.io/advanced-web-api-pentesting.html) | Course track |
 | Red Team Adversary Simulation | [red-team-adversary-simulation.html](https://ratan-patel.github.io/red-team-adversary-simulation.html) | Course track |
@@ -67,7 +67,7 @@ and every command lands in a hash-chained audit + evidence bundle.
 ## Contact
 
 - **Email:** patelratan460@gmail.com
-- **WhatsApp:** https://wa.me/918700913645
+- **WhatsApp:** https://wa.me/918700914564
 - **LinkedIn:** [linkedin.com/in/ratan-kumar-patel-032a43367](https://www.linkedin.com/in/ratan-kumar-patel-032a43367/)
 - **Website:** [ratan-patel.github.io](https://ratan-patel.github.io/)
 

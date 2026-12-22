@@ -38,7 +38,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-VERSION = "2.4.0"
+VERSION = "2.5.0"
 APP_DIR_NAME = ".ratan"
 CONFIG_NAME = "config.json"
 
@@ -1265,6 +1265,71 @@ def workspace_tree_summary(rel_dir: str, cwd: str, max_entries: int = 60) -> str
     return "\n".join(rows) if rows else "(empty)"
 
 
+_TODO_RX = re.compile(r"\b(TODO|FIXME|HACK|SECURITY|XXX)\b[:\s-]*(.*)$")
+
+
+def workspace_loc_stats(rel_dir: str, cwd: str) -> dict:
+    """Count files and lines of code grouped by extension (skips build/cache dirs)."""
+    root = os.path.abspath(os.path.join(cwd, rel_dir))
+    if not os.path.isdir(root):
+        return {"error": f"not a directory: {rel_dir}"}
+    by_ext: dict[str, dict[str, int]] = {}
+    total_files = 0
+    total_lines = 0
+    for cur, dirs, files in os.walk(root):
+        dirs[:] = [d for d in sorted(dirs) if d not in _SKIP_DIRS]
+        for fname in sorted(files):
+            fp = os.path.join(cur, fname)
+            try:
+                if os.path.getsize(fp) > 1_000_000:
+                    continue
+                with open(fp, "rb") as bf:
+                    raw = bf.read()
+                if b"\x00" in raw[:1024]:
+                    continue
+                lines = raw.count(b"\n") + (1 if raw and not raw.endswith(b"\n") else 0)
+            except OSError:
+                continue
+            ext = os.path.splitext(fname)[1].lower() or "(no-ext)"
+            bucket = by_ext.setdefault(ext, {"files": 0, "lines": 0})
+            bucket["files"] += 1
+            bucket["lines"] += lines
+            total_files += 1
+            total_lines += lines
+    top = sorted(by_ext.items(), key=lambda kv: kv[1]["lines"], reverse=True)[:15]
+    return {"files": total_files, "lines": total_lines, "by_ext": dict(top)}
+
+
+def scan_workspace_todos(rel_dir: str, cwd: str, max_hits: int = 40) -> list[dict]:
+    """Scan workspace text files for TODO/FIXME/HACK/SECURITY markers."""
+    root = os.path.abspath(os.path.join(cwd, rel_dir))
+    if not os.path.isdir(root):
+        return []
+    hits: list[dict] = []
+    for cur, dirs, files in os.walk(root):
+        dirs[:] = [d for d in sorted(dirs) if d not in _SKIP_DIRS]
+        for fname in sorted(files):
+            fp = os.path.join(cur, fname)
+            try:
+                if os.path.getsize(fp) > 512_000:
+                    continue
+                with open(fp, "r", encoding="utf-8", errors="ignore") as fh:
+                    for idx, line in enumerate(fh, 1):
+                        m = _TODO_RX.search(line)
+                        if m:
+                            hits.append({
+                                "file": os.path.relpath(fp, cwd),
+                                "line": idx,
+                                "tag": m.group(1),
+                                "text": m.group(2).strip()[:90],
+                            })
+                            if len(hits) >= max_hits:
+                                return hits
+            except OSError:
+                continue
+    return hits
+
+
 # --------------------------------------------------------------------------
 # Subcommands
 # --------------------------------------------------------------------------
@@ -1498,7 +1563,7 @@ HELP_TEXT = f"""{bold('Ratan')} - terminal AI agent (Hugging Face & multi-provid
 {bold('IN CHAT')}
   /help /model [id] /models [q] /preset [name] /tools /yes /clear /sysinfo /doctor
   /save [name] /load <name> /export [file.md] /export-json [file.json] /grep <rx> [dir]
-  /tree [dir]  /audit-secrets [dir]
+  /tree [dir]  /audit-secrets [dir]  /loc [dir]  /todo [dir]
   /sessions /undo /diff /stats /cwd <dir> /exit
   @file.py         attach a workspace file inline in your prompt
   !<command>       run a shell command directly, e.g.  !ls -la
@@ -1637,6 +1702,22 @@ def _slash_command(agent: Agent, line: str, session: str):
             print(yellow(f"found {len(hits)} potential secret pattern(s):"))
             for h in hits[:30]:
                 print(f"  - {h['file']}:{h['line']}  [{h['rule']}]")
+    elif cmd == "/loc":
+        stats = workspace_loc_stats(rest[0] if rest else ".", agent.cwd)
+        if "error" in stats:
+            print(red(stats["error"]))
+        else:
+            print(green(f"{stats['files']} files, {stats['lines']} lines:"))
+            for ext, info in stats["by_ext"].items():
+                print(f"  {ext:10s}  {info['files']:4d} files  {info['lines']:7d} lines")
+    elif cmd == "/todo":
+        hits = scan_workspace_todos(rest[0] if rest else ".", agent.cwd)
+        if not hits:
+            print(green("no TODO/FIXME/SECURITY markers found."))
+        else:
+            print(yellow(f"found {len(hits)} marker(s):"))
+            for h in hits[:30]:
+                print(f"  - {h['file']}:{h['line']} [{h['tag']}] {h['text']}")
     elif cmd == "/undo":
         try:
             print(green(undo_last_edit()))

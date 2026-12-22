@@ -3,7 +3,7 @@
 **Profile:** Ratan Kumar Patel — Cybersecurity Trainer, Ethical Hacker & AI Red Team Lead (CEH v12 · `ECC92840`)  
 **Primary Landing Page:** https://ratan-patel.github.io/training.html  
 **Portfolio:** https://ratan-patel.github.io/  
-**Direct Demo Booking (WhatsApp):** https://wa.me/918700913645  
+**Direct Demo Booking (WhatsApp):** https://wa.me/918700914564  
 **Email:** patelratan460@gmail.com  
 **Pricing (INR):** ₹2,999 (Foundation) · ₹7,999 (Web/API VAPT) · ₹9,999 (AI/LLM Red Team) · ₹14,999 (Red Team Sim)
 
@@ -60,7 +60,7 @@
 - **0–3s (Hook):** *"Cybersecurity aur Ethical Hacking real labs ke saath seekhna hai — sirf theory nahi?"*
 - **3–12s (Authority):** *"Main hoon Ratan Kumar Patel — CEH v12 certified Ethical Hacker aur AI Red Team Lead, 10+ saal ka experience aur 500+ students trained."*
 - **12–22s (Offer):** *"Live online 1-on-1 aur small-batch training — Ethical Hacking Foundation ₹2,999, Web/API VAPT ₹7,999, AI/LLM Red Teaming ₹9,999 — free Vajra APK, Security Lab APK aur Ratan OS ISOs ke saath."*
-- **22–30s (CTA):** *"English ya Hindi — worldwide live classes! Free demo class ke liye link pe click karo ya WhatsApp karo: +91-8700913645."*
+- **22–30s (CTA):** *"English ya Hindi — worldwide live classes! Free demo class ke liye link pe click karo ya WhatsApp karo: +91-8700914564."*
 
 ---
 
@@ -78,13 +78,13 @@ I'm Ratan Kumar Patel (CEH v12, AI Red Team Lead, 10+ years in cybersecurity, 50
 • 1-on-1 Dark Web / Tor OSINT & Threat Intel Mentorship
 
 Every student gets free hands-on open-source tools I built:
-- Operation Vajra v2.7.0 (48-tool APK & ISO)
+- Operation Vajra v2.8.0 (48-tool APK & ISO)
 - RatanSec Security Lab v2.0.0 (100% offline Android APK)
 - Ratan OS live ISOs & All-In-One 21 MB Suite ISO
 
 Book a FREE demo & career-roadmap session:
 https://ratan-patel.github.io/training.html
-WhatsApp: https://wa.me/918700913645
+WhatsApp: https://wa.me/918700914564
 
 #CyberSecurity #EthicalHacking #CEHv12 #VAPT #AIRedTeaming #InfoSec #BugBounty #OnlineTraining #Mentorship
 ```

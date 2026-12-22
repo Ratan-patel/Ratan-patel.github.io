@@ -538,6 +538,40 @@ def reports_html(name: str, _a: str = Authenticated):
     )
 
 
+@api.get("/reports/{name}/markdown")
+def reports_markdown(name: str, _a: str = Authenticated):
+    from fastapi.responses import PlainTextResponse
+
+    try:
+        md_doc = report.read(name)
+    except FileNotFoundError:
+        raise HTTPException(status_code=404, detail="Report nahi mili.")
+    stem = re.sub(r"[^A-Za-z0-9._-]+", "_", Path(name).stem) or "report"
+    return PlainTextResponse(
+        content=md_doc,
+        media_type="text/markdown",
+        headers={"Content-Disposition": f'attachment; filename="{stem}.md"'},
+    )
+
+
+@api.get("/reports/{name}/json")
+def reports_json(name: str, _a: str = Authenticated) -> dict[str, Any]:
+    try:
+        md_doc = report.read(name)
+    except FileNotFoundError:
+        raise HTTPException(status_code=404, detail="Report nahi mili.")
+    sarif_doc = report.build_sarif(name, md_doc)
+    findings_count = len(sarif_doc["runs"][0]["results"])
+    return {
+        "name": name,
+        "version": VERSION,
+        "findings_count": findings_count,
+        "bytes": len(md_doc.encode("utf-8")),
+        "lines": md_doc.count("\n") + 1,
+        "markdown": md_doc,
+    }
+
+
 @api.delete("/reports/{name}")
 def reports_delete(name: str, actor: str = Authenticated) -> dict[str, Any]:
     if not report.delete(name):

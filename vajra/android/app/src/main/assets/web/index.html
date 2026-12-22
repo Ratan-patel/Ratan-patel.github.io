@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Operation Vajra v2.7.0</title><style>
+<title>Operation Vajra v2.8.0</title><style>
 :root { --bg:#05080f; --card:#0d1424; --border:#1e2c4a; --txt:#e8f0ff; --dim:#8fa4c8; --accent:#00d4ff; --mint:#37f2a1; --amber:#ffaa33; --red:#ff5f7a; }
 * { box-sizing:border-box; }
 body { margin:0; padding:14px 14px 36px; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--txt); line-height:1.45; }
@@ -27,7 +27,7 @@ pre, .code { background:#060a13; border:1px solid #18233a; border-radius:8px; pa
 .out { background:#04070e; border:1px solid #1f3359; border-radius:9px; padding:10px; font-family:ui-monospace,monospace; font-size:11.5px; color:#7cffcb; white-space:pre-wrap; min-height:42px; margin-top:6px; }
 footer { text-align:center; color:var(--dim); font-size:11px; margin-top:18px; }
 :root{--accent:#b366ff;}</style></head><body>
-<header><span class="badge">VAJRA v2.7.0 · 48 TOOLS</span><h1>⚡ Operation Vajra</h1>
+<header><span class="badge">VAJRA v2.8.0 · 48 TOOLS</span><h1>⚡ Operation Vajra</h1>
 <p>AI Ethical Hacking, Red-Team (garak, pyrit, promptfoo, trivy) &amp; Dark Web OSINT Arsenal + Live Server Console</p></header>
 <div class="tabs">
   <button class="tab active" onclick="switchTab('t-tools',this)">48 Tools</button>
@@ -44,7 +44,7 @@ footer { text-align:center; color:var(--dim); font-size:11px; margin-top:18px; }
 <div id="t-live" class="panel">
   <div class="card"><h3>Connect to Live <code>vajra serve</code></h3>
     <p>Fetch live <code>/healthz</code> &amp; <code>/api/metrics</code> telemetry from your Termux / Kali / VPS instance.</p>
-    <input id="srv-url" value="http://127.0.0.1:8787" placeholder="http://192.168.1.10:8787">
+    <input id="srv-url" value="http://127.0.0.1:8080" placeholder="http://192.168.1.10:8080">
     <input id="srv-tok" placeholder="X-Vajra-Token (optional for /healthz)">
     <button class="btn" onclick="checkHealth()">Check /healthz</button>
     <button class="btn mint" onclick="fetchMetrics()">Fetch /api/metrics</button>
@@ -53,15 +53,15 @@ footer { text-align:center; color:var(--dim); font-size:11px; margin-top:18px; }
   </div>
 </div>
 <div id="t-setup" class="panel">
-  <div class="card"><h3>Termux / Linux Quick Install (v2.7.0)</h3>
-    <pre id="cmd-inst">curl -sSL https://github.com/Ratan-patel/Ratan-patel.github.io/releases/download/vajra-v2.7.0/vajra-2.7.0.tar.gz | tar -xz &amp;&amp; cd vajra-2.7.0 &amp;&amp; python3 vajra.py --selftest</pre>
+  <div class="card"><h3>Termux / Linux Quick Install (v2.8.0)</h3>
+    <pre id="cmd-inst">curl -sSL https://github.com/Ratan-patel/Ratan-patel.github.io/releases/download/vajra-v2.8.0/vajra-2.8.0.tar.gz | tar -xz &amp;&amp; cd vajra-2.8.0 &amp;&amp; python3 vajra.py --selftest</pre>
     <button class="btn" onclick="copyTxt(document.getElementById('cmd-inst').textContent)">Copy Install Cmd</button>
-    <button class="btn ghost" onclick="openExt('https://github.com/Ratan-patel/Ratan-patel.github.io/releases/download/vajra-v2.7.0/vajra-2.7.0.zip')">Download ZIP</button>
+    <button class="btn ghost" onclick="openExt('https://github.com/Ratan-patel/Ratan-patel.github.io/releases/download/vajra-v2.8.0/vajra-2.8.0.zip')">Download ZIP</button>
   </div>
   <div class="card"><h3>Evidence Bundle &amp; Reports</h3>
     <pre id="cmd-rep">python3 vajra.py --bundle ./evidence.zip
 python3 vajra.py --report html
-python3 vajra.py serve --host 0.0.0.0 --port 8787</pre>
+python3 vajra.py serve --host 0.0.0.0 --port 8080</pre>
     <button class="btn" onclick="copyTxt(document.getElementById('cmd-rep').textContent)">Copy Commands</button>
   </div>
 </div>
