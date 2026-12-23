@@ -46,13 +46,16 @@ HF_ROUTER = "https://router.huggingface.co/v1"
 HF_HUB_API = "https://huggingface.co/api"
 POLLINATIONS_FREE_URL = "https://text.pollinations.ai/openai/v1"
 POLLINATIONS_FREE_MODEL = "openai"
+LLM7_FREE_URL = "https://api.llm7.io/v1"
+LLM7_FREE_MODEL = "gpt-oss:20b"
 DEFAULT_MODEL = "openai/gpt-oss-120b:fastest"
 
 PROVIDER_PRESETS = {
-    "free": {"base_url": POLLINATIONS_FREE_URL, "model": POLLINATIONS_FREE_MODEL, "note": "Pollinations Free AI (no API key, ~1 req/45s)"},
+    "free": {"base_url": POLLINATIONS_FREE_URL, "model": POLLINATIONS_FREE_MODEL, "note": "Pollinations + LLM7 Free AI (no API key)"},
+    "llm7": {"base_url": LLM7_FREE_URL, "model": LLM7_FREE_MODEL, "note": "LLM7 Free AI (no API key, gpt-oss:20b)"},
     "hf": {"base_url": HF_ROUTER, "model": DEFAULT_MODEL, "note": "Hugging Face Inference Providers"},
     "groq": {"base_url": "https://api.groq.com/openai/v1", "model": "llama-3.3-70b-versatile", "note": "Groq fast inference"},
-    "gemini": {"base_url": "https://generativelanguage.googleapis.com/v1beta/openai", "model": "gemini-2.5-flash", "note": "Google Gemini OpenAI-compat"},
+    "gemini": {"base_url": "https://generativelanguage.googleapis.com/v1beta/openai", "model": "gemini-3.5-flash-lite", "note": "Google Gemini OpenAI-compat"},
     "openrouter": {"base_url": "https://openrouter.ai/api/v1", "model": "meta-llama/llama-3.3-70b-instruct:free", "note": "OpenRouter multi-provider"},
     "pollinations": {"base_url": "https://gen.pollinations.ai/v1", "model": "openai/gpt-5.4-nano", "note": "Pollinations keyed API"},
     "ollama": {"base_url": "http://127.0.0.1:11434/v1", "model": "llama3.2", "note": "Local offline Ollama"},
@@ -756,9 +759,39 @@ class RawHFClient:
             resp = urllib.request.urlopen(req, timeout=self.timeout)
         except urllib.error.HTTPError as exc:
             detail = exc.read().decode("utf-8", "replace")[:600]
-            raise RuntimeError(f"HTTP {exc.code} from {self._url()}: {detail}") from exc
+            if (
+                not self.token
+                and "pollinations.ai" in self.base_url
+                and exc.code in (402, 429, 500, 502, 503, 504)
+            ):
+                fallback_payload = dict(payload, model=LLM7_FREE_MODEL)
+                fallback_req = urllib.request.Request(
+                    LLM7_FREE_URL.rstrip("/") + "/chat/completions",
+                    data=json.dumps(fallback_payload).encode("utf-8"),
+                    headers={"Content-Type": "application/json", "User-Agent": f"ratan-agent/{VERSION}"},
+                    method="POST",
+                )
+                try:
+                    resp = urllib.request.urlopen(fallback_req, timeout=self.timeout)
+                except Exception:
+                    raise RuntimeError(f"HTTP {exc.code} from {self._url()}: {detail}") from exc
+            else:
+                raise RuntimeError(f"HTTP {exc.code} from {self._url()}: {detail}") from exc
         except urllib.error.URLError as exc:
-            raise RuntimeError(f"network error reaching {self._url()}: {exc.reason}") from exc
+            if not self.token and "pollinations.ai" in self.base_url:
+                fallback_payload = dict(payload, model=LLM7_FREE_MODEL)
+                fallback_req = urllib.request.Request(
+                    LLM7_FREE_URL.rstrip("/") + "/chat/completions",
+                    data=json.dumps(fallback_payload).encode("utf-8"),
+                    headers={"Content-Type": "application/json", "User-Agent": f"ratan-agent/{VERSION}"},
+                    method="POST",
+                )
+                try:
+                    resp = urllib.request.urlopen(fallback_req, timeout=self.timeout)
+                except Exception:
+                    raise RuntimeError(f"network error reaching {self._url()}: {exc.reason}") from exc
+            else:
+                raise RuntimeError(f"network error reaching {self._url()}: {exc.reason}") from exc
         if stream:
             return _iter_sse(resp)
         with resp:

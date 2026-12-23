@@ -130,7 +130,7 @@
   </header>
 
   <div class="notice">
-    <span><b>Free Auto Mode:</b> Pollinations.ai keyless API (~1 reply / 45s per network). Authorized learning &amp; defensive security only — do not paste secrets or client PII.</span>
+    <span><b>Free Auto Mode:</b> Pollinations + LLM7 keyless failover (no key needed). Authorized learning &amp; defensive security only — do not paste secrets or client PII.</span>
     <span id="cooldown-note"></span>
   </div>
 
@@ -139,7 +139,8 @@
       <div class="field">
         <label for="cfg-provider">Provider</label>
         <select id="cfg-provider">
-          <option value="free">Pollinations Free (No Key Needed)</option>
+          <option value="free">Pollinations + LLM7 Free (No Key Needed)</option>
+          <option value="llm7">LLM7 Free (No Key Needed)</option>
           <option value="groq">Groq (Fast Free Key)</option>
           <option value="gemini">Google Gemini (Free Key)</option>
           <option value="openrouter">OpenRouter (Free Models)</option>
@@ -165,7 +166,7 @@
     <div class="wrap" id="chat-log">
       <div class="empty" id="welcome">
         <h2>Ask Ratan AI anything</h2>
-        <p>Works automatically with <strong>zero API key</strong> using free Pollinations AI. Want faster replies or private quota? Tap <strong>Provider</strong> to add your own free Groq, Gemini, or OpenRouter key (saved only in your browser).</p>
+        <p>Works automatically with <strong>zero API key</strong> using free Pollinations AI with automatic LLM7 failover. Want faster replies or private quota? Tap <strong>Provider</strong> to add your own free Groq, Gemini, or OpenRouter key (saved only in your browser).</p>
         <div class="chips">
           <button type="button" class="chip" data-q="Explain OWASP Top 10 API risks in simple Hinglish with one fix each.">OWASP API Top 10 (Hinglish)</button>
           <button type="button" class="chip" data-q="Write a safe authorized recon checklist for a web app scope.">Authorized Recon Checklist</button>
@@ -191,8 +192,9 @@
     "use strict";
     const PROVIDERS = {
       free: { label: "Free Auto AI (No Key)", url: "https://text.pollinations.ai/openai/v1/chat/completions", model: "openai", needsKey: false },
+      llm7: { label: "LLM7 Free (No Key)", url: "https://api.llm7.io/v1/chat/completions", model: "gpt-oss:20b", needsKey: false },
       groq: { label: "Groq", url: "https://api.groq.com/openai/v1/chat/completions", model: "llama-3.3-70b-versatile", needsKey: true },
-      gemini: { label: "Gemini", url: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", model: "gemini-2.5-flash", needsKey: true },
+      gemini: { label: "Gemini", url: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", model: "gemini-3.5-flash-lite", needsKey: true },
       openrouter: { label: "OpenRouter", url: "https://openrouter.ai/api/v1/chat/completions", model: "meta-llama/llama-3.3-70b-instruct:free", needsKey: true },
       pollinations: { label: "Pollinations API", url: "https://gen.pollinations.ai/v1/chat/completions", model: "openai/gpt-5.4-nano", needsKey: true }
     };
@@ -338,37 +340,53 @@
       const p = useFallback ? PROVIDERS.free : PROVIDERS[cfg.provider];
       const model = useFallback ? p.model : (cfg.model || p.model);
       const mode = $("#mode-select").value;
-      const headers = { "Content-Type": "application/json" };
-      if (!useFallback && cfg.apiKey) headers.Authorization = `Bearer ${cfg.apiKey}`;
-
-      const payload = {
-        model,
-        messages: [
-          { role: "system", content: SYSTEM_PROMPTS[mode] || SYSTEM_PROMPTS.whitehat },
-          ...history.slice(-14)
-        ],
-        temperature: 0.3,
-        max_tokens: 1800
-      };
+      const targets = useFallback
+        ? [
+            { label: PROVIDERS.free.label, url: PROVIDERS.free.url, model: PROVIDERS.free.model, apiKey: "" },
+            { label: PROVIDERS.llm7.label, url: PROVIDERS.llm7.url, model: PROVIDERS.llm7.model, apiKey: "" }
+          ]
+        : [{ label: p.label, url: p.url, model, apiKey: cfg.apiKey }];
 
       try {
-        const res = await fetch(p.url, { method: "POST", headers, body: JSON.stringify(payload) });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) {
-          const msg = (data && data.error && (data.error.message || data.error.code)) || `HTTP ${res.status}`;
-          if (res.status === 402) {
-            const match = /Retry after\s+(\d+)s/i.exec(String(msg));
-            if (match) startCooldown(Number(match[1]));
-            throw new Error(`${msg}\n\nTip: Click ⚙ Provider to add a free Groq/Gemini/OpenRouter key for unlimited fast replies.`);
+        let lastErr = null;
+        for (const target of targets) {
+          const headers = { "Content-Type": "application/json" };
+          if (target.apiKey) headers.Authorization = `Bearer ${target.apiKey}`;
+          const payload = {
+            model: target.model,
+            messages: [
+              { role: "system", content: SYSTEM_PROMPTS[mode] || SYSTEM_PROMPTS.whitehat },
+              ...history.slice(-14)
+            ],
+            temperature: 0.3,
+            max_tokens: 1800
+          };
+          try {
+            const res = await fetch(target.url, { method: "POST", headers, body: JSON.stringify(payload) });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+              const msg = (data && data.error && (data.error.message || data.error.code)) || `HTTP ${res.status}`;
+              if (res.status === 402 || res.status === 429 || res.status === 503) {
+                const match = /Retry after\s+(\d+)s/i.exec(String(msg));
+                if (match) startCooldown(Number(match[1]));
+              }
+              throw new Error(msg);
+            }
+            const reply = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content || "").trim();
+            if (!reply) throw new Error("AI returned an empty response. Please retry.");
+            pendingBubble.innerHTML = safeMarkdown(reply);
+            history.push({ role: "assistant", content: reply });
+            persistHistory();
+            $("#status-text").textContent = `Answered via ${target.label} (${data.model || target.model})`;
+            lastErr = null;
+            break;
+          } catch (innerErr) {
+            lastErr = innerErr;
           }
-          throw new Error(msg);
         }
-        const reply = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content || "").trim();
-        if (!reply) throw new Error("AI returned an empty response. Please retry.");
-        pendingBubble.innerHTML = safeMarkdown(reply);
-        history.push({ role: "assistant", content: reply });
-        persistHistory();
-        $("#status-text").textContent = `Answered via ${p.label} (${data.model || model})`;
+        if (lastErr) {
+          throw new Error(`${lastErr.message || "Network error"}\n\nTip: Click ⚙ Provider to add a free Groq/Gemini/OpenRouter key for unlimited fast replies.`);
+        }
       } catch (err) {
         history.pop();
         pendingBubble.closest(".msg").classList.add("err");

@@ -21,7 +21,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from . import approvals, audit, report
-from .config import settings
+from .config import LLM7_FREE_BASE_URL, LLM7_FREE_MODEL, settings
 from .executor import Run, run_command, runs
 from .security import check_target, parse_target
 from .tools import (
@@ -137,36 +137,55 @@ def chat(
         payload["tools"] = tools
         payload["tool_choice"] = "auto"
 
-    url = settings.openrouter_base_url.rstrip("/") + "/chat/completions"
-    data = json.dumps(payload).encode("utf-8")
-    request = urllib.request.Request(url, data=data, headers=_headers(), method="POST")
+    candidates = [(settings.openrouter_base_url.rstrip("/") + "/chat/completions", _pick_model(model))]
+    if settings.free_mode and "pollinations.ai" in settings.openrouter_base_url:
+        candidates.append((LLM7_FREE_BASE_URL.rstrip("/") + "/chat/completions", LLM7_FREE_MODEL))
 
-    try:
-        with urllib.request.urlopen(request, timeout=settings.ai_timeout) as response:
-            body = json.loads(response.read().decode("utf-8", "replace"))
-    except urllib.error.HTTPError as exc:
-        detail = ""
+    body: dict[str, Any] | None = None
+    used_model = payload["model"]
+    last_error: AIError | None = None
+    for idx, (url, cand_model) in enumerate(candidates):
+        cand_payload = {**payload, "model": cand_model}
+        data = json.dumps(cand_payload).encode("utf-8")
+        request = urllib.request.Request(url, data=data, headers=_headers(), method="POST")
         try:
-            detail = exc.read().decode("utf-8", "replace")[:400]
-        except Exception:
-            pass
-        friendly = {
-            401: "API key galat ya expire ho gayi (401).",
-            402: (
-                "Free AI rate limit (402) — thoda ruk kar retry karo, ya fast/private quota ke liye "
-                "GROQ_API_KEY / GEMINI_API_KEY / OPENROUTER_API_KEY / POLLINATIONS_API_KEY set karo."
-                if settings.free_mode
-                else "OpenRouter credits khatam (402) — account me balance add karo."
-            ),
-            403: "Access denied (403) — model ya account allowed nahi hai.",
-            404: "Model nahi mila (404) — MODEL env me valid model id daalo.",
-            429: "Rate limit (429) — thodi der baad try karo ya chhota model use karo.",
-        }.get(exc.code, f"Provider error ({exc.code}).")
-        raise AIError(f"{friendly} Detail: {detail}") from exc
-    except urllib.error.URLError as exc:
-        raise AIError(f"AI provider se connect nahi ho paya: {exc.reason}") from exc
-    except json.JSONDecodeError as exc:
-        raise AIError("Provider ne invalid JSON bheja.") from exc
+            with urllib.request.urlopen(request, timeout=settings.ai_timeout) as response:
+                body = json.loads(response.read().decode("utf-8", "replace"))
+            used_model = cand_model
+            last_error = None
+            break
+        except urllib.error.HTTPError as exc:
+            detail = ""
+            try:
+                detail = exc.read().decode("utf-8", "replace")[:400]
+            except Exception:
+                pass
+            if idx + 1 < len(candidates) and exc.code in (402, 429, 500, 502, 503, 504):
+                continue
+            friendly = {
+                401: "API key galat ya expire ho gayi (401).",
+                402: (
+                    "Free AI rate limit (402) — thoda ruk kar retry karo, ya fast/private quota ke liye "
+                    "GROQ_API_KEY / GEMINI_API_KEY / OPENROUTER_API_KEY / POLLINATIONS_API_KEY set karo."
+                    if settings.free_mode
+                    else "OpenRouter credits khatam (402) — account me balance add karo."
+                ),
+                403: "Access denied (403) — model ya account allowed nahi hai.",
+                404: "Model nahi mila (404) — MODEL env me valid model id daalo.",
+                429: "Rate limit (429) — thodi der baad try karo ya chhota model use karo.",
+            }.get(exc.code, f"Provider error ({exc.code}).")
+            last_error = AIError(f"{friendly} Detail: {detail}")
+        except urllib.error.URLError as exc:
+            if idx + 1 < len(candidates):
+                continue
+            last_error = AIError(f"AI provider se connect nahi ho paya: {exc.reason}")
+        except json.JSONDecodeError:
+            if idx + 1 < len(candidates):
+                continue
+            last_error = AIError("Provider ne invalid JSON bheja.")
+
+    if last_error is not None or body is None:
+        raise last_error or AIError("Provider ne response nahi diya.")
 
     choices = body.get("choices") or []
     if not choices:
@@ -178,7 +197,7 @@ def chat(
         "content": _content_text(message),
         "tool_calls": message.get("tool_calls") or [],
         "_usage": body.get("usage") or {},
-        "_model": body.get("model") or payload["model"],
+        "_model": body.get("model") or used_model,
     }
 
 

@@ -28,7 +28,7 @@ DEFAULTS = {
     "gemini": {
         "label": "Google Gemini (free tier)",
         "base": "https://generativelanguage.googleapis.com/v1beta/openai",
-        "model": "gemini-2.5-flash",
+        "model": "gemini-3.5-flash-lite",
         "needs_key": True,
         "hint": "aistudio.google.com/apikey par free key banao",
     },
@@ -71,10 +71,13 @@ DEFAULTS = {
 
 FAST_MODELS = {
     "groq": "llama-3.3-70b-versatile",
-    "gemini": "gemini-2.5-flash",
+    "gemini": "gemini-3.5-flash-lite",
     "huggingface": "Qwen/Qwen2.5-72B-Instruct",
     "openrouter": "meta-llama/llama-3.3-70b-instruct:free",
 }
+
+LLM7_FREE_BASE = "https://api.llm7.io/v1"
+LLM7_FREE_MODEL = "gpt-oss:20b"
 
 
 class VajraError(Exception):
@@ -115,46 +118,58 @@ class LLM:
         return p
 
     def _open(self, payload, timeout=300):
-        req = urllib.request.Request(
-            self.base + "/chat/completions",
-            data=json.dumps(payload).encode("utf-8"),
-            headers=self._headers(),
-            method="POST",
-        )
+        candidates = [(self.base + "/chat/completions", payload)]
+        if self.backend == "pollinations" and not self.api_key and "pollinations.ai" in self.base:
+            candidates.append((LLM7_FREE_BASE + "/chat/completions", dict(payload, model=LLM7_FREE_MODEL)))
         ctx = ssl.create_default_context()
-        try:
-            return urllib.request.urlopen(req, timeout=timeout, context=ctx)
-        except urllib.error.HTTPError as e:
-            body = ""
+        last_err = None
+        for idx, (url, body_payload) in enumerate(candidates):
+            req = urllib.request.Request(
+                url,
+                data=json.dumps(body_payload).encode("utf-8"),
+                headers=self._headers(),
+                method="POST",
+            )
             try:
-                body = e.read().decode("utf-8", "replace")
-            except Exception:
-                pass
-            msg = body[:400]
-            try:
-                j = json.loads(body)
-                msg = (j.get("error") or {}).get("message") or body[:400]
-            except Exception:
-                pass
-            friendly = {
-                401: "API key invalid/expired",
-                402: (
-                    "Free AI rate limit (~1 req/45s) — wait & retry, or set Groq/Gemini key"
-                    if self.backend == "pollinations" and not self.api_key
-                    else "Provider credits exhausted"
-                ),
-                404: "Model or endpoint not found",
-                429: "Rate limit hit — wait or switch model (/fast)",
-            }.get(e.code, "HTTP %s" % e.code)
-            raise VajraError("%s (%s): %s" % (friendly, e.code, msg)) from None
-        except urllib.error.URLError as e:
-            reason = getattr(e, "reason", e)
-            if "Connection refused" in str(reason) or "refused" in str(reason).lower():
-                raise VajraError(
-                    "Server se connection nahi bana (%s).\n"
-                    "Local server use kar rahe ho? Check karo ki service chal rahi hai." % reason
-                ) from None
-            raise VajraError("Connection fail: %s" % reason) from None
+                return urllib.request.urlopen(req, timeout=timeout, context=ctx)
+            except urllib.error.HTTPError as e:
+                body = ""
+                try:
+                    body = e.read().decode("utf-8", "replace")
+                except Exception:
+                    pass
+                if idx + 1 < len(candidates) and e.code in (402, 429, 500, 502, 503, 504):
+                    last_err = e
+                    continue
+                msg = body[:400]
+                try:
+                    j = json.loads(body)
+                    msg = (j.get("error") or {}).get("message") or body[:400]
+                except Exception:
+                    pass
+                friendly = {
+                    401: "API key invalid/expired",
+                    402: (
+                        "Free AI rate limit (~1 req/45s) — wait & retry, or set Groq/Gemini key"
+                        if self.backend == "pollinations" and not self.api_key
+                        else "Provider credits exhausted"
+                    ),
+                    404: "Model or endpoint not found",
+                    429: "Rate limit hit — wait or switch model (/fast)",
+                }.get(e.code, "HTTP %s" % e.code)
+                raise VajraError("%s (%s): %s" % (friendly, e.code, msg)) from None
+            except urllib.error.URLError as e:
+                if idx + 1 < len(candidates):
+                    last_err = e
+                    continue
+                reason = getattr(e, "reason", e)
+                if "Connection refused" in str(reason) or "refused" in str(reason).lower():
+                    raise VajraError(
+                        "Server se connection nahi bana (%s).\n"
+                        "Local server use kar rahe ho? Check karo ki service chal rahi hai." % reason
+                    ) from None
+                raise VajraError("Connection fail: %s" % reason) from None
+        raise VajraError("Connection fail: %s" % last_err) from None
 
     def chat_stream(self, messages, tools=None):
         """

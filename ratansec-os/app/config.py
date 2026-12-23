@@ -77,11 +77,13 @@ def _env_list(name: str) -> list[str]:
 
 POLLINATIONS_FREE_BASE_URL = "https://text.pollinations.ai/openai/v1"
 POLLINATIONS_FREE_MODEL = "openai"
+LLM7_FREE_BASE_URL = "https://api.llm7.io/v1"
+LLM7_FREE_MODEL = "gpt-oss:20b"
 
 _PROVIDER_DEFAULTS = (
     ("OPENROUTER_API_KEY", "https://openrouter.ai/api/v1", "openai/gpt-4o-mini"),
     ("GROQ_API_KEY", "https://api.groq.com/openai/v1", "llama-3.3-70b-versatile"),
-    ("GEMINI_API_KEY", "https://generativelanguage.googleapis.com/v1beta/openai", "gemini-2.5-flash"),
+    ("GEMINI_API_KEY", "https://generativelanguage.googleapis.com/v1beta/openai", "gemini-3.5-flash-lite"),
     ("DEEPSEEK_API_KEY", "https://api.deepseek.com/v1", "deepseek-chat"),
     ("OPENAI_API_KEY", "https://api.openai.com/v1", "gpt-4o-mini"),
     ("HF_TOKEN", "https://router.huggingface.co/v1", "openai/gpt-oss-120b:fastest"),
