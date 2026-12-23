@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Advanced Ethical Hacking Theory &amp; Standards Library — RatanSec Academy</title>
+  <meta name="description" content="Authoritative, graduate-level ethical hacking theory compendium by RatanSec Academy — grounded in OWASP Top 10 (2025), WSTG v4.2, API Top 10 (2023), LLM Top 10, NIST SP 800-115 / 800-61 Rev. 3 / CSF 2.0 / AI RMF, CVSS v4.0, MITRE ATT&amp;CK &amp; ATLAS, RFC 9293/9110/8446/9700, Tor rend-spec-v3, CERT-In 2022 &amp; IT Act 2000/2008.">
+  <meta name="author" content="Ratan Kumar Patel">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <link rel="canonical" href="https://ratan-patel.github.io/theory.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="RatanSec Academy — Advanced Ethical Hacking Theory & Standards">
+  <meta property="og:description" content="8 deep technical theory units aligned with official global standards (OWASP, NIST, MITRE, IETF RFCs, Tor v3, CVSS v4.0 & Indian Cyber Law) paired directly with @Ratan-patel GitHub practical labs.">
+  <meta property="og:url" content="https://ratan-patel.github.io/theory.html">
+  <meta property="og:image" content="https://ratan-patel.github.io/assets/og-cover.png">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "LearningResource",
+    "name": "RatanSec Advanced Ethical Hacking Theory & Standards Library",
+    "description": "Original technical study notes synthesizing official cybersecurity standards: OWASP Top 10 (2025), WSTG v4.2, API Security Top 10 (2023), LLM Top 10, NIST SP 800-115, NIST SP 800-61 Rev. 3, NIST CSF 2.0, NIST AI RMF, FIRST CVSS v3.1/v4.0, MITRE ATT&CK & ATLAS, IETF RFCs (9293, 9110, 8446, 9700), Tor rend-spec-v3, IT Act 2000/2008 & CERT-In 2022.",
+    "educationalLevel": "Intermediate to Graduate",
+    "learningResourceType": "Reference Curriculum",
+    "provider": {
+      "@type": "EducationalOrganization",
+      "name": "RatanSec Academy",
+      "url": "https://ratan-patel.github.io/academy.html",
+      "telephone": "+91-8700914564",
+      "email": "mailto:patelratan460@gmail.com"
+    },
+    "inLanguage": ["en"]
+  }
+  </script>
+
+  <style>
+    :root{
+      --navy:#071320; --navy2:#0c1f33; --slate:#132a42; --line:#213d59;
+      --card:#0d1e30; --txt:#f1f5f9; --muted:#9cb2c9;
+      --gold:#d9b25f; --mint:#34d399; --cyan:#38bdf8; --violet:#a78bfa;
+      --serif:Georgia,"Times New Roman",serif;
+      --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+      --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:var(--navy);color:var(--txt);font:15px/1.64 var(--sans)}
+    a{color:inherit}
+    code{background:#05111e;padding:1px 5px;border-radius:4px;font:12px var(--mono);color:#93c5fd;border:1px solid #1b3652}
+    .wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+    section.band{padding:52px 0;border-bottom:1px solid #162b42;scroll-margin-top:88px}
+    section.band.alt{background:#091827}
+
+    .utility{background:#040b14;border-bottom:1px solid rgba(56,189,248,.3);font:600 12px var(--sans);color:#c7d7e8}
+    .utility .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 20px;flex-wrap:wrap}
+    .utility a{text-decoration:none;color:#b8cbe0}
+    .utility a:hover{color:var(--gold)}
+
+    header.site-hd{position:sticky;top:0;z-index:40;background:rgba(7,19,32,.96);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+    .hd-in{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 0;flex-wrap:wrap}
+    .brand strong{display:block;font:700 18px/1.05 var(--serif);color:#fff}
+    .brand span{display:block;font:600 10px/1.3 var(--mono);letter-spacing:.12em;color:var(--cyan);text-transform:uppercase}
+    nav.main-nav{display:flex;gap:15px;align-items:center;flex-wrap:wrap;font-size:13px;font-weight:600;color:#d6e3f0}
+    nav.main-nav a{text-decoration:none}
+    nav.main-nav a:hover{color:var(--gold)}
+
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 16px;border-radius:6px;border:1px solid var(--line);font:700 13px var(--sans);text-decoration:none;cursor:pointer;background:var(--slate);color:#fff;transition:.16s}
+    .btn:hover{border-color:var(--gold);transform:translateY(-1px)}
+    .btn.gold{background:var(--gold);border-color:var(--gold);color:#09131f}
+    .btn.mint{background:var(--mint);border-color:var(--mint);color:#052116}
+    .btn.outline{background:transparent;border-color:rgba(56,189,248,.5);color:var(--cyan)}
+    .btn.sm{padding:6px 11px;font-size:12px}
+
+    .hero{position:relative;overflow:hidden;background:radial-gradient(circle at 80% 18%,rgba(56,189,248,.16),transparent 42%),radial-gradient(circle at 12% 85%,rgba(217,178,95,.12),transparent 40%),linear-gradient(180deg,#081726 0%,#06101c 100%);border-bottom:1px solid var(--line);padding:50px 0 46px}
+    .hero>.wrap{position:relative;z-index:2}
+    .acad-3d-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;opacity:.88}
+    .eyebrow{display:inline-block;font:700 11px var(--mono);letter-spacing:.14em;color:var(--cyan);text-transform:uppercase;border-left:3px solid var(--cyan);padding-left:10px;margin-bottom:12px}
+    h1{font:700 clamp(30px,4.5vw,50px)/1.08 var(--serif);margin:0 0 14px;color:#fff}
+    h1 em{font-style:normal;color:var(--cyan)}
+    .hero-lead{color:#c2d4e6;font-size:16.5px;max-width:790px;margin:0 0 22px}
+    .disclaimer{margin-top:18px;border:1px solid rgba(217,178,95,.34);background:rgba(217,178,95,.07);border-radius:8px;padding:12px 16px;font-size:13px;color:#f3dfb0}
+    .cta-row{display:flex;gap:10px;flex-wrap:wrap}
+
+    .sec-kicker{font:700 11px var(--mono);letter-spacing:.14em;color:var(--cyan);text-transform:uppercase;margin-bottom:6px}
+    .sec-head{max-width:800px;margin-bottom:24px}
+    .sec-head h2{font:700 clamp(24px,3.4vw,36px)/1.14 var(--serif);margin:0 0 8px}
+    .sec-head p{margin:0;color:var(--muted)}
+
+    .controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+    input[type=search]{flex:1 1 240px;padding:9px 12px;border-radius:6px;border:1px solid var(--line);background:#06111d;color:#fff;font:13px var(--mono)}
+    .chips{display:flex;gap:7px;flex-wrap:wrap}
+    .chip{padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:#c7d8e8;font:700 12px var(--sans);cursor:pointer}
+    .chip.active{background:var(--cyan);color:#06131f;border-color:var(--cyan)}
+
+    .unit-list{display:grid;gap:18px}
+    .unit-card{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--cyan);border-radius:9px;padding:22px}
+    .unit-card.ai{border-left-color:var(--mint)}
+    .unit-card.law{border-left-color:var(--violet)}
+    .unit-card.off{border-left-color:var(--gold)}
+    .utop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+    .ucode{font:700 11px var(--mono);color:var(--gold);letter-spacing:.1em;text-transform:uppercase}
+    .std-row{display:flex;gap:6px;flex-wrap:wrap}
+    .stag{font:600 11px var(--mono);background:#10253b;border:1px solid #224466;color:#93c5fd;padding:2px 7px;border-radius:4px}
+    .unit-card h3{margin:0 0 8px;font:700 22px/1.2 var(--serif);color:#fff}
+    .unit-card .sum{margin:0 0 12px;color:#c9d9e9;font-size:14.2px}
+    .two-col{display:grid;grid-template-columns:1.25fr .75fr;gap:16px;margin-top:10px}
+    .theory-box{background:#071523;border:1px solid #18324c;border-radius:7px;padding:14px}
+    .theory-box h4{margin:0 0 8px;font:700 12px var(--mono);letter-spacing:.08em;color:var(--cyan);text-transform:uppercase}
+    .theory-box ul{margin:0;padding-left:18px;font-size:13.2px;color:#d6e4f2}
+    .theory-box li{margin:5px 0}
+    .pair-box{background:#071422;border:1px solid rgba(52,211,153,.32);border-radius:7px;padding:14px;font-size:13px}
+    .pair-box h4{margin:0 0 8px;font:700 12px var(--mono);letter-spacing:.08em;color:var(--mint);text-transform:uppercase}
+    .pair-box p{margin:0 0 8px;color:#c9dad8}
+    details.deep{margin-top:12px;background:#06121f;border:1px solid #1b3855;border-radius:7px;padding:10px 14px}
+    details.deep summary{cursor:pointer;font:700 13px var(--sans);color:var(--gold)}
+    details.deep p{margin:8px 0 0;font-size:13.2px;color:#bfd1e2}
+
+    .tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:9px;background:var(--card)}
+    table{width:100%;border-collapse:collapse;font-size:13px}
+    th,td{padding:11px 13px;border-bottom:1px solid #18314b;text-align:left;vertical-align:top}
+    th{background:#071523;color:var(--gold);font:700 11px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+    tr:last-child td{border-bottom:0}
+    td a{color:var(--cyan);text-decoration:underline}
+
+    footer{background:#040b14;border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-size:13px}
+    .ft-grid{display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px}
+    @media(max-width:860px){.two-col{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+
+<div class="utility">
+  <div class="wrap">
+    <span><strong>RatanSec Academy</strong> · Verified Standards &amp; Advanced Theory Compendium</span>
+    <div style="display:flex;gap:14px;flex-wrap:wrap">
+      <a href="academy.html">← Academy Portal</a>
+      <a href="masters-curriculum.html">Master’s RS-MS 600</a>
+      <a href="research-curriculum.html">Research RS-RES 700</a>
+      <a href="academy.html#live-labs">6 Live Labs</a>
+    </div>
+  </div>
+</div>
+
+<header class="site-hd">
+  <div class="wrap hd-in">
+    <div class="brand">
+      <strong>RatanSec Theory Library</strong>
+      <span>Official Standards · RFCs · Defense &amp; Offense Theory</span>
+    </div>
+    <nav class="main-nav">
+      <a href="#units">8 Theory Units</a>
+      <a href="#sources">Primary Citations</a>
+      <a href="#law">IT Act &amp; CERT-In</a>
+      <a href="academy.html#live-labs" class="btn gold sm">Practice Labs →</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <canvas class="acad-3d-canvas" data-theme="emerald" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <span class="eyebrow">Transparent Sourcing · Authoritative Cybersecurity Foundations</span>
+    <h1>Advanced Ethical Hacking <em>Theory &amp; Standards</em>.</h1>
+    <p class="hero-lead">Your <code>@Ratan-patel</code> GitHub projects power the <strong>practicals</strong> — this library supplies the <strong>rigorous theory foundation</strong> behind them. Every unit is freshly authored from current, authoritative public standards (<strong>OWASP 2025, NIST SP 800-61 Rev. 3, CSF 2.0, AI RMF, CVSS v4.0, MITRE ATT&amp;CK/ATLAS, IETF RFCs 9293/9110/8446/9700, Tor rend-spec-v3 &amp; Indian IT Act / CERT-In 2022</strong>) with direct links to the official primary sources.</p>
+    <div class="cta-row">
+      <a href="#units" class="btn gold">Read 8 Advanced Theory Units</a>
+      <button type="button" class="btn outline" id="btnDlTheory">⤓ Export Theory Notes (.md)</button>
+      <a href="#sources" class="btn mint">View Primary Source URLs</a>
+    </div>
+    <div class="disclaimer">
+      <strong>Originality &amp; Attribution Notice:</strong> RatanSec Academy does <strong>not</strong> redistribute pirated books or copyrighted course dumps. All explanations below are original educational summaries referencing <em>official, freely accessible standards, RFCs, and public government/foundation specifications</em>.
+    </div>
+  </div>
+</section>
+
+<section class="band" id="units">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-kicker">Core Theoretical Corpus · Intermediate → Graduate</div>
+      <h2>8 Deep Technical Theory Units</h2>
+      <p>Filter by domain or search any concept (e.g., <code>PKCE</code>, <code>TLS 1.3</code>, <code>seccomp</code>, <code>CVSS v4.0</code>, <code>PROMPT</code>, <code>CERT-In</code>).</p>
+    </div>
+
+    <div class="controls">
+      <input id="thSearch" type="search" placeholder="Search concepts, RFCs, CWEs, OWASP, NIST, Tor v3...">
+      <div class="chips" id="thChips"></div>
+    </div>
+
+    <div class="unit-list" id="unitList"></div>
+  </div>
+</section>
+
+<section class="band alt" id="sources">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-kicker">Verified Reading Directory · Official Public Specifications</div>
+      <h2>Primary Sources Behind RatanSec Academy Theory</h2>
+      <p>Every student should read primary standards — not secondhand blog rumors. Direct links to official, authoritative maintainers:</p>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Standard / Spec</th><th>Maintainer</th><th>Edition / Key Focus</th><th>Used In Track</th></tr></thead>
+        <tbody>
+          <tr><td><a href="https://top10.owasp.org/2025/" target="_blank" rel="noopener">OWASP Top 10 (2025)</a></td><td>OWASP Foundation</td><td>Core web application risk taxonomy</td><td>Diploma, Degree, Master’s</td></tr>
+          <tr><td><a href="https://wstg.owasp.org/v4.2/" target="_blank" rel="noopener">OWASP WSTG v4.2</a></td><td>OWASP Foundation</td><td>Test methodology, IDs &amp; verification steps</td><td>Degree, Master’s</td></tr>
+          <tr><td><a href="https://api-security.owasp.org/editions/2023/en/0-about/" target="_blank" rel="noopener">OWASP API Security Top 10</a></td><td>OWASP Foundation</td><td>2023 Edition (BOLA, BFLA, SSRF, Auth)</td><td>Degree, Master’s</td></tr>
+          <tr><td><a href="https://genai.owasp.org/llm-top-10/" target="_blank" rel="noopener">OWASP Top 10 for LLM Apps</a></td><td>OWASP GenAI</td><td>Prompt injection, agency, data leakage, supply chain</td><td>Master’s, Research</td></tr>
+          <tr><td><a href="https://csrc.nist.gov/pubs/sp/800/115/final" target="_blank" rel="noopener">NIST SP 800-115</a></td><td>NIST</td><td>Technical guide to security testing &amp; assessment</td><td>Diploma, Degree</td></tr>
+          <tr><td><a href="https://csrc.nist.gov/pubs/sp/800/61/r3/final" target="_blank" rel="noopener">NIST SP 800-61 Rev. 3</a></td><td>NIST</td><td>Incident response integrated into CSF 2.0 risk mgmt</td><td>Master’s, Research</td></tr>
+          <tr><td><a href="https://www.nist.gov/cyberframework" target="_blank" rel="noopener">NIST CSF 2.0</a> &amp; <a href="https://www.nist.gov/itl/ai-risk-management-framework" target="_blank" rel="noopener">AI RMF 1.0</a></td><td>NIST</td><td>6 functions (Govern→Recover) &amp; Trustworthy AI</td><td>Master’s, Research</td></tr>
+          <tr><td><a href="https://attack.mitre.org/" target="_blank" rel="noopener">MITRE ATT&amp;CK</a> · <a href="https://atlas.mitre.org/" target="_blank" rel="noopener">ATLAS</a> · <a href="https://cwe.mitre.org/top25/" target="_blank" rel="noopener">CWE Top 25</a></td><td>MITRE / CISA</td><td>Adversary tactics, AI threats &amp; root-cause weaknesses</td><td>All 4 Tracks</td></tr>
+          <tr><td><a href="https://www.first.org/cvss/v4.0/specification-document" target="_blank" rel="noopener">FIRST CVSS v4.0</a> &amp; <a href="https://www.first.org/cvss/v3.1/specification-document" target="_blank" rel="noopener">v3.1</a></td><td>FIRST</td><td>Base, Threat, Environmental &amp; Supplementary scoring</td><td>Degree, Master’s</td></tr>
+          <tr><td><a href="https://www.rfc-editor.org/rfc/rfc9293" target="_blank" rel="noopener">RFC 9293</a> · <a href="https://www.rfc-editor.org/rfc/rfc9110" target="_blank" rel="noopener">RFC 9110</a> · <a href="https://www.rfc-editor.org/rfc/rfc8446" target="_blank" rel="noopener">RFC 8446</a> · <a href="https://www.rfc-editor.org/rfc/rfc9700" target="_blank" rel="noopener">RFC 9700</a></td><td>IETF</td><td>TCP, HTTP Semantics, TLS 1.3 &amp; OAuth 2.0 BCP 240 (2025)</td><td>Degree, Master’s, Research</td></tr>
+          <tr><td><a href="https://spec.torproject.org/rend-spec/index.html" target="_blank" rel="noopener">Tor Rendezvous Spec v3</a></td><td>The Tor Project</td><td><code>ed25519</code> + <code>curve25519</code> v3 onion service protocol</td><td>CTI Lab, Research</td></tr>
+          <tr><td><a href="https://portswigger.net/web-security" target="_blank" rel="noopener">PortSwigger Web Security Academy</a></td><td>PortSwigger</td><td>Free interactive web vulnerability theory &amp; labs</td><td>Diploma, Degree</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="law">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-kicker">Mandatory Ethics &amp; Legal Foundation (India &amp; Global)</div>
+      <h2>Why Theory Always Starts With Law &amp; Authorization</h2>
+    </div>
+    <div class="two-col">
+      <div class="theory-box">
+        <h4>Indian IT Act, 2000 (Amended 2008)</h4>
+        <ul>
+          <li><strong>Section 43:</strong> Civil liability &amp; compensation (up to ₹1 crore) for unauthorized access, data extraction, malware introduction, or DoS disruption.</li>
+          <li><strong>Section 43A:</strong> Corporate duty to maintain reasonable security practices for sensitive personal data.</li>
+          <li><strong>Section 66:</strong> Criminal penalties (imprisonment + fines) when Section 43 acts are committed dishonestly or fraudulently.</li>
+          <li><strong>Section 70B:</strong> Empowers CERT-In as India’s national incident-response authority.</li>
+        </ul>
+      </div>
+      <div class="pair-box">
+        <h4>CERT-In Directions (April 2022)</h4>
+        <p>Mandatory compliance obligations for covered organizations, VPS/cloud &amp; service providers in India:</p>
+        <p>• Report designated cyber incidents within <strong>6 hours</strong> of noticing/being notified.<br>
+        • Retain ICT logs for a rolling <strong>180 days</strong> within Indian jurisdiction.<br>
+        • Synchronize system clocks with <strong>NIC / NPL</strong> NTP servers.<br>
+        • 5-year subscriber KYC retention obligations for VPN, cloud &amp; VPS providers.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap ft-grid">
+    <div><strong style="font-family:var(--serif);color:#fff">RatanSec Academy</strong> · Authoritative Theory &amp; Standards Library · Contact: +91-8700914564 · patelratan460@gmail.com</div>
+    <div style="display:flex;gap:14px;flex-wrap:wrap">
+      <a href="academy.html">Academy Portal</a>
+      <a href="masters-curriculum.html">Master’s RS-MS 600</a>
+      <a href="research-curriculum.html">Research RS-RES 700</a>
+      <a href="acceptable-use.html">Acceptable Use</a>
+    </div>
+  </div>
+</footer>
+
+<script src="academy-3d.js"></script>
+<script>
+(function(){
+  const UNITS = [
+    {
+      code:"TH-01", cat:"Protocols", cls:"",
+      stds:["RFC 9293 (TCP)","RFC 9110 (HTTP)","RFC 8446 (TLS 1.3)"],
+      title:"Transport, HTTP Semantics & TLS 1.3 Internals",
+      sum:"Deep protocol mechanics behind scanning, request smuggling, TLS downgrade defense, and traffic forensics — far beyond running flag combinations blindly.",
+      concepts:[
+        "TCP state machine (RFC 9293): 3-way handshake, RST/FIN semantics, SYN floods & stateless SYN-cookie mitigation, window scaling & SACK.",
+        "HTTP semantics & framing (RFC 9110): Content-Length vs Transfer-Encoding ambiguities causing CL.TE / TE.CL request smuggling & cache-key desync.",
+        "TLS 1.3 (RFC 8446): Mandatory AEAD ciphers, removal of static RSA, RC4, 3DES, SHA-1 & CBC padding oracles; 1-RTT ECDHE forward secrecy & 0-RTT replay risk.",
+        "DNS & CT logs: Authoritative vs recursive resolution, DNSSEC trust chains, SPF/DKIM/DMARC alignment, and passive Certificate Transparency enumeration."
+      ],
+      pair:"Lab 1 (CIDR/OSINT) + Operation Vajra v2.8.0 (sslscan, passive HTTP/TLS probe, crt.sh)",
+      deep:"Why TLS 1.3 0-RTT matters for pentesters: Early data allows replaying idempotent-assumed requests if servers fail to track nonces or single-use tickets — never send state-changing POST/payment calls inside 0-RTT without replay protection."
+    },
+    {
+      code:"TH-02", cat:"Web & API", cls:"off",
+      stds:["OWASP Top 10:2025","WSTG v4.2","API Top 10:2023","CWE Top 25"],
+      title:"Browser Trust Model, Web Exploitation & API Authorization",
+      sum:"Root-cause theory of Same-Origin Policy, modern XSS/CSP bypasses, SSRF pivots, and multi-tenant broken access control.",
+      concepts:[
+        "Same-Origin Policy (scheme + host + port) & CORS: why preflight OPTIONS fails to protect simple requests and why Access-Control-Allow-Origin: * + Credentials: true breaks browser isolation.",
+        "CSP theory: nonce/hash-based script-src strict policies vs bypasses created by 'unsafe-inline', 'unsafe-eval', overly broad CDNs, or JSONP endpoints.",
+        "API authorization models (BOLA/IDOR & BFLA): object-level vs function-level checks must bind every database lookup to the verified server-side tenant/principal.",
+        "SSRF theory: parser differentials (URL encoding, IPv6/octal forms, DNS rebinding) targeting link-local cloud metadata services (169.254.169.254)."
+      ],
+      pair:"Lab 2 (Headers/CORS/CSP Grader) + Super Agent v2.4.0 (139 tools) + PortSwigger Labs",
+      deep:"Defense-in-depth for SSRF: Never rely only on regex blacklists. Resolve DNS once, pin the IP, reject RFC 1918/loopback/link-local ranges post-resolution, disable unnecessary redirects, and enforce IMDSv2 hop-limit = 1."
+    },
+    {
+      code:"TH-03", cat:"Crypto & Auth", cls:"off",
+      stds:["RFC 9700 (BCP 240)","RFC 7519 (JWT)","TLS 1.3"],
+      title:"Applied Cryptography, Identity Protocols & OAuth 2.0 Security BCP",
+      sum:"Real-world cryptographic engineering mistakes, JWT verification failures, and the January 2025 OAuth 2.0 Security Best Current Practice.",
+      concepts:[
+        "AEAD (AES-GCM / ChaCha20-Poly1305) integrity guarantees vs malleable CBC/CTR modes & fatal nonce-reuse failures.",
+        "JWT verification theory (RFC 7519): strict server-side algorithm allowlists stop alg=none unsigned tokens & RS256→HS256 public-key confusion; always validate iss, aud, exp & nbf.",
+        "OAuth 2.0 BCP 240 (RFC 9700): mandates PKCE (S256) for authorization code flows, deprecates Implicit & Resource Owner Password grants, and enforces exact redirect_uri matching.",
+        "Password & secret storage: Argon2id/scrypt/bcrypt memory-hard KDFs vs fast SHA-256 hashes; Ed25519 asymmetric signing & key rotation lifecycles."
+      ],
+      pair:"Lab 3 (JWT Inspector + alg=none Downgrade) + Security Lab v2.0.0 WebCrypto APK",
+      deep:"Why RFC 9700 deprecates the Implicit Grant: Returning access tokens inside URL fragments leaks tokens into browser history, referrer headers, extensions, and client-side XSS — Authorization Code + PKCE prevents both code interception and mix-up attacks."
+    },
+    {
+      code:"TH-04", cat:"OS & Systems", cls:"",
+      stds:["CWE Top 25","Linux Kernel Security","MIT 6.566/6.858"],
+      title:"OS Isolation, Sandboxing & Memory-Safety Foundations",
+      sum:"How operating systems contain untrusted code — and the exact bug classes and compiler mitigations shaping modern systems security.",
+      concepts:[
+        "Privilege separation & defense layers: DAC (UID/GID), POSIX capabilities, Linux namespaces, cgroups v2, seccomp-bpf syscall filtering & MAC (AppArmor/SELinux).",
+        "Memory-safety taxonomy (CWE Top 25): stack/heap overflows, use-after-free, double free, integer overflow & type confusion in unsafe C/C++ parsers.",
+        "Exploit-mitigation theory: NX/DEP (non-executable stack), ASLR entropy, PIE, Stack Canaries, RELRO & Control-Flow Integrity (CFI).",
+        "Automated bug finding: coverage-guided fuzzing (feedback loop via edge bitmaps), ASan/UBSan sanitizers & differential testing across implementations."
+      ],
+      pair:"Ratan OS v1.4.1 (ratan-audit sysctl/SSH hardening) + vmctl v2.3.0 QEMU Isolation",
+      deep:"Core principle of modern sandboxing: Even if memory corruption achieves code execution inside a parser process, seccomp-bpf + unprivileged namespaces + read-only mounts shrink the blast radius to zero host privileges."
+    },
+    {
+      code:"TH-05", cat:"Methodology", cls:"",
+      stds:["PTES","NIST SP 800-115","CVSS v3.1 & v4.0","SARIF 2.1.0"],
+      title:"Assessment Methodology, Quantitative Scoring & CI Standards",
+      sum:"Transforming ad-hoc tool output into defensible, repeatable security engineering reports trusted by CISOs and DevSecOps pipelines.",
+      concepts:[
+        "PTES 7-phase lifecycle & NIST SP 800-115: pre-engagement RoE, intelligence gathering, threat modeling, vuln analysis, controlled validation, post-assessment & reporting.",
+        "CVSS v3.1 formula intuition: Exploitability × Impact (Unchanged vs Changed Scope) producing Base scores (e.g., AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H = 9.8 Critical).",
+        "CVSS v4.0 evolution: replaces v3's Temporal/Scope quirks with explicit Base, Threat, Environmental & Supplementary metrics (Automatable, Recovery, Safety, Value Density).",
+        "SARIF 2.1.0 schema: standard JSON graph linking tool.driver.rules to physicalLocation, level (error/warning/note) & remediation metadata inside GitHub Code Scanning."
+      ],
+      pair:"Lab 6 (CVSS v3.1 Calculator + SARIF 2.1.0 Download) + ratan-audit CSV/MD/HTML/SARIF",
+      deep:"Why CVSS alone is NOT risk prioritization: A CVSS 9.8 bug on an air-gapped lab server with zero exploitability may carry lower real urgency than a CVSS 7.5 actively exploited internet-facing flaw — combine CVSS v4.0 Threat metrics with EPSS & asset criticality."
+    },
+    {
+      code:"TH-06", cat:"Defense & IR", cls:"",
+      stds:["MITRE ATT&CK","NIST CSF 2.0","NIST SP 800-61 Rev. 3"],
+      title:"Threat Modeling, Adversary Emulation & Risk-Driven Incident Response",
+      sum:"Modern blue/purple-team theory connecting attacker behavior graphs directly to detection engineering, CSF 2.0 governance & IR playbooks.",
+      concepts:[
+        "NIST CSF 2.0: 6 continuous functions — Govern (added as umbrella), Identify, Protect, Detect, Respond & Recover — elevating supply-chain & third-party oversight.",
+        "NIST SP 800-61 Rev. 3 shift: moves away from rigid standalone 4-phase checklists toward continuous incident response embedded directly inside enterprise CSF 2.0 risk management.",
+        "MITRE ATT&CK vs Cyber Kill Chain: Kill Chain models linear perimeter stages, whereas ATT&CK captures non-linear post-compromise TTPs mapped cleanly to Sigma/YARA detections.",
+        "Purple-team metrics: MTTD (detection latency), MTTC (containment), alert fidelity/false-positive rate & deterministic coverage regression tests."
+      ],
+      pair:"Research Track (RS-RES 700/800) + Super Agent Evidence Bundles & Hash-Chained Logs",
+      deep:"Tamper-evident forensic integrity: Hashing each log record with the previous record’s SHA-256 digest (H_n = SHA256(H_{n-1} || entry_n)) ensures any silent deletion or edit breaks every downstream checksum during post-incident review."
+    },
+    {
+      code:"TH-07", cat:"AI & LLM", cls:"ai",
+      stds:["OWASP LLM Top 10","MITRE ATLAS","NIST AI RMF 1.0"],
+      title:"Adversarial ML, LLM Architecture Risks & Agentic AI Safety",
+      sum:"Cutting-edge theory explaining why LLMs fail structurally at separating trusted instructions from untrusted data — and how to engineer safer agents.",
+      concepts:[
+        "Instruction–data confusion: transformer self-attention attends uniformly over system prompts, user text & retrieved RAG documents — making prompt injection fundamentally analogous to SQL injection without parameterized queries.",
+        "Direct vs indirect prompt injection (LLM01) & excessive agency (LLM06): hidden payloads in webpages/PDFs/tool outputs hijacking autonomous tool-calling workflows (confused-deputy).",
+        "Adversarial ML foundations (MITRE ATLAS): white-box vs black-box evasion perturbations, training-data poisoning, model extraction & memorization/PII leakage.",
+        "NIST AI RMF 1.0 (Govern, Map, Measure, Manage): defense-in-depth combines strict tool allowlists, least-privilege tokens, SSRF blocks, human approval gates & automated regression (garak/PyRIT/promptfoo)."
+      ],
+      pair:"Lab 5 (OWASP LLM01 Risk Analyzer) + Operation Vajra v2.8.0 + Agent Starter v2.3.0",
+      deep:"Why system-prompt wording alone cannot fix LLM01: Prompting is probabilistic, not an enforceable security boundary. Real safety moves authorization OUT of the model into deterministic policy code, read-only scopes, and explicit human approval for high-impact tool calls."
+    },
+    {
+      code:"TH-08", cat:"CTI & Law", cls:"law",
+      stds:["Tor rend-spec-v3","IT Act 2000/2008","CERT-In 2022","ISO/IEC 29147"],
+      title:"Tor v3 Onion Protocol, CTI Rigor & Cyber Law / Disclosure Ethics",
+      sum:"Cryptographic theory behind v3 onion services, disciplined intelligence analysis, and strict statutory boundaries governing ethical hackers.",
+      concepts:[
+        "Tor rend-spec-v3 internals: replaces deprecated RSA-1024 v2 services with Ed25519 identity keys & Curve25519 ECDH, creating 56-character base32 .onion addresses with blinded descriptors & introduction/rendezvous points.",
+        "Structured CTI analysis: separating raw indicators from verified intelligence using source reliability grades, Diamond Model pivots, defanged IOCs & STIX representations.",
+        "IT Act 2000/2008 (India): Sec. 43 (civil damages up to ₹1 cr), Sec. 43A (data protection), Sec. 66 (criminal offences), Sec. 70B (CERT-In); written RoE is mandatory before any active probe.",
+        "CERT-In 2022 & ISO/IEC 29147: 6-hour incident reporting, 180-day Indian log retention, NIC/NPL NTP sync, and ethical coordinated vulnerability disclosure (no ransom/extortion)."
+      ],
+      pair:"Academy #darkweb-cti (3-Hop Onion Visualizer + OPSEC Checklist) + Research Proposal Builder",
+      deep:"Why v3 .onion addresses are 56 chars: Base32 encoding of [32-byte Ed25519 public key || 2-byte truncated SHA3-256 checksum || 1-byte version 0x03] = 35 bytes → 56 Base32 characters, self-authenticating the service’s identity without a centralized CA."
+    }
+  ];
+
+  function esc(s){ return String(s).replace(/[&<>"]/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch])); }
+
+  let cat = "All";
+  const cats = ["All", ...new Set(UNITS.map(u => u.cat))];
+  document.getElementById("thChips").innerHTML = cats.map(c =>
+    `<button type="button" class="chip ${c === "All" ? "active" : ""}" data-cat="${esc(c)}">${esc(c)}</button>`
+  ).join("");
+  document.querySelectorAll("#thChips .chip").forEach(b => {
+    b.addEventListener("click", () => {
+      cat = b.dataset.cat;
+      document.querySelectorAll("#thChips .chip").forEach(x => x.classList.remove("active"));
+      b.classList.add("active");
+      render();
+    });
+  });
+
+  function render(){
+    const q = (document.getElementById("thSearch").value || "").toLowerCase();
+    const list = UNITS.filter(u => (cat === "All" || u.cat === cat) &&
+      (!q || (u.code + " " + u.title + " " + u.sum + " " + u.stds.join(" ") + " " + u.concepts.join(" ") + " " + u.deep).toLowerCase().includes(q)));
+    document.getElementById("unitList").innerHTML = list.map(u => `
+      <article class="unit-card ${u.cls}">
+        <div class="utop">
+          <span class="ucode">${esc(u.code)} · ${esc(u.cat)}</span>
+          <div class="std-row">${u.stds.map(s => `<span class="stag">${esc(s)}</span>`).join("")}</div>
+        </div>
+        <h3>${esc(u.title)}</h3>
+        <p class="sum">${esc(u.sum)}</p>
+        <div class="two-col">
+          <div class="theory-box">
+            <h4>Core Technical Theory</h4>
+            <ul>${u.concepts.map(c => `<li>${esc(c)}</li>`).join("")}</ul>
+          </div>
+          <div class="pair-box">
+            <h4>Paired Practical Lab &amp; GitHub Tool</h4>
+            <p>${esc(u.pair)}</p>
+            <a href="academy.html#live-labs" class="btn mint sm">Launch Live Lab →</a>
+          </div>
+        </div>
+        <details class="deep">
+          <summary>Advanced Deep-Dive Insight (Graduate Level)</summary>
+          <p>${esc(u.deep)}</p>
+        </details>
+      </article>
+    `).join("") || `<div class="unit-card"><p>No matching theory units.</p></div>`;
+  }
+  document.getElementById("thSearch").addEventListener("input", render);
+
+  document.getElementById("btnDlTheory").addEventListener("click", () => {
+    const md = [
+      "# RatanSec Academy — Advanced Ethical Hacking Theory & Standards Notes",
+      "",
+      "Source: https://ratan-patel.github.io/theory.html",
+      "Notice: Original educational synthesis referencing public standards (OWASP, NIST, MITRE, IETF RFCs, Tor rend-spec-v3, CVSS v4.0, IT Act 2000/2008 & CERT-In 2022).",
+      "",
+      ...UNITS.flatMap(u => [
+        `## ${u.code}: ${u.title}`,
+        `- **Standards:** ${u.stds.join(", ")}`,
+        `- **Paired Lab:** ${u.pair}`,
+        "",
+        ...u.concepts.map(c => `- ${c}`),
+        "",
+        `> **Advanced Insight:** ${u.deep}`,
+        ""
+      ])
+    ].join("\n");
+    const blob = new Blob([md], {type:"text/markdown"});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "RatanSec-Advanced-Theory-Compendium.md";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
