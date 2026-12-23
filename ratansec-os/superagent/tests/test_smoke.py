@@ -37,6 +37,27 @@ def main() -> int:
     check(Settings(mobile_token="mob-tok").auth_required, "mobile_token enforces auth_required")
     check(not Settings().auth_required, "empty auth leaves auth_required=False")
     check(effective_approval(True, True), "intrusive tool never bypasses approval")
+    from superagent.settings import _detect_provider
+    _prev_groq = os.environ.get("GROQ_API_KEY")
+    _prev_free = os.environ.get("SUPERAGENT_FREE_AI")
+    try:
+        for _k in ("SUPERAGENT_API_KEY", "OPENROUTER_API_KEY", "GROQ_API_KEY", "GEMINI_API_KEY", "DEEPSEEK_API_KEY", "OPENAI_API_KEY", "HF_TOKEN", "HUGGINGFACE_TOKEN", "POLLINATIONS_API_KEY"):
+            os.environ.pop(_k, None)
+        os.environ["SUPERAGENT_FREE_AI"] = "1"
+        _fk, _fsrc, _fbase, _fmodel = _detect_provider()
+        check(_fsrc == "POLLINATIONS_FREE" and "pollinations.ai" in _fbase and bool(_fmodel), "free auto AI activates without key")
+        os.environ["GROQ_API_KEY"] = "gsk_test_only"
+        _gk, _gsrc, _gbase, _gmodel = _detect_provider()
+        check(_gsrc == "GROQ_API_KEY" and "api.groq.com" in _gbase, "GROQ_API_KEY auto-selects Groq endpoint")
+    finally:
+        if _prev_groq is None:
+            os.environ.pop("GROQ_API_KEY", None)
+        else:
+            os.environ["GROQ_API_KEY"] = _prev_groq
+        if _prev_free is None:
+            os.environ.pop("SUPERAGENT_FREE_AI", None)
+        else:
+            os.environ["SUPERAGENT_FREE_AI"] = _prev_free
 
     print("\n[1] catalog")
     check(catalog.TOTAL_TOOLS >= 100, f"tools catalog {catalog.TOTAL_TOOLS} entries (>=100)")

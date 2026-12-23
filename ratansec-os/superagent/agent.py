@@ -87,12 +87,13 @@ Har result ko honest analysis ke saath summarize karo.
 # ---------------------------------------------------------------------------
 def _headers() -> dict[str, str]:
     headers = {
-        "Authorization": f"Bearer {settings.api_key}",
         "Content-Type": "application/json",
         "HTTP-Referer": "https://ratan-patel.github.io/",
         "X-Title": "RatanSec Super Agent",
         "User-Agent": "RatanSecSuperAgent/1.0",
     }
+    if settings.api_key:
+        headers["Authorization"] = f"Bearer {settings.api_key}"
     headers.update(settings.header_map())
     return headers
 
@@ -100,6 +101,8 @@ def _headers() -> dict[str, str]:
 def ai_status() -> dict[str, Any]:
     return {
         "configured": settings.ai_configured,
+        "provider_source": settings.api_key_source,
+        "free_mode": settings.free_mode,
         "model": settings.model,
         "base_url": settings.base_url,
         "max_steps": settings.max_steps,
@@ -134,8 +137,8 @@ def chat(
 ) -> dict[str, Any]:
     if not settings.ai_configured:
         raise AgentError(
-            "API key set nahi hai. `SUPERAGENT_API_KEY` (ya OPENROUTER_API_KEY) environment me daalo "
-            "— koi bhi OpenAI-compatible private endpoint chalega (base URL bhi badal sakte ho)."
+            "AI disabled hai. `SUPERAGENT_FREE_AI=1` rakho (free auto AI) ya "
+            "`SUPERAGENT_API_KEY` / `GROQ_API_KEY` / `GEMINI_API_KEY` / `OPENROUTER_API_KEY` set karo."
         )
     payload: dict[str, Any] = {
         "model": _pick_model(model),
@@ -162,7 +165,12 @@ def chat(
             pass
         friendly = {
             401: "API key galat/expired (401).",
-            402: "Provider credits khatam (402).",
+            402: (
+                "Free AI rate limit (402) — thoda ruk kar retry karo, ya unlimited speed ke liye "
+                "GROQ_API_KEY / GEMINI_API_KEY / OPENROUTER_API_KEY / POLLINATIONS_API_KEY set karo."
+                if settings.free_mode
+                else "Provider credits khatam (402)."
+            ),
             403: "Access denied (403) — model ya account allowed nahi.",
             404: "Model/endpoint nahi mila (404) — SUPERAGENT_MODEL / SUPERAGENT_BASE_URL check karo.",
             429: "Rate limit (429) — thoda ruk kar try karo.",

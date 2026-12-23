@@ -75,17 +75,45 @@ def _env_list(name: str) -> list[str]:
     return [item.strip().lower() for item in raw.split(",") if item.strip()]
 
 
+POLLINATIONS_FREE_BASE_URL = "https://text.pollinations.ai/openai/v1"
+POLLINATIONS_FREE_MODEL = "openai"
+
+_PROVIDER_DEFAULTS = (
+    ("OPENROUTER_API_KEY", "https://openrouter.ai/api/v1", "openai/gpt-4o-mini"),
+    ("GROQ_API_KEY", "https://api.groq.com/openai/v1", "llama-3.3-70b-versatile"),
+    ("GEMINI_API_KEY", "https://generativelanguage.googleapis.com/v1beta/openai", "gemini-2.5-flash"),
+    ("DEEPSEEK_API_KEY", "https://api.deepseek.com/v1", "deepseek-chat"),
+    ("OPENAI_API_KEY", "https://api.openai.com/v1", "gpt-4o-mini"),
+    ("HF_TOKEN", "https://router.huggingface.co/v1", "openai/gpt-oss-120b:fastest"),
+    ("HUGGINGFACE_TOKEN", "https://router.huggingface.co/v1", "openai/gpt-oss-120b:fastest"),
+    ("POLLINATIONS_API_KEY", "https://gen.pollinations.ai/v1", "openai/gpt-5.4-nano"),
+)
+
+
+def detect_ai_provider() -> tuple[str, str, str, str]:
+    """Return (api_key, source, default_base_url, default_model)."""
+    for env_name, default_base, default_model in _PROVIDER_DEFAULTS:
+        val = _env(env_name)
+        if val:
+            return val, env_name, default_base, default_model
+    if _env_bool("FREE_AI_FALLBACK", True):
+        return "", "POLLINATIONS_FREE", POLLINATIONS_FREE_BASE_URL, POLLINATIONS_FREE_MODEL
+    return "", "", "https://openrouter.ai/api/v1", "openai/gpt-4o-mini"
+
+
 @dataclass(frozen=True)
 class Settings:
     # --- Auth -------------------------------------------------------------
     app_password: str = field(default_factory=lambda: _env("APP_PASSWORD"))
 
-    # --- AI (OpenRouter, OpenAI-compatible) -------------------------------
-    openrouter_api_key: str = field(default_factory=lambda: _env("OPENROUTER_API_KEY"))
+    # --- AI (auto-detects env key + matching endpoint, or free keyless Pollinations) ---
+    free_ai_fallback: bool = field(default_factory=lambda: _env_bool("FREE_AI_FALLBACK", True))
+    openrouter_api_key: str = field(default_factory=lambda: detect_ai_provider()[0])
+    ai_source: str = field(default_factory=lambda: detect_ai_provider()[1])
     openrouter_base_url: str = field(
-        default_factory=lambda: _env("OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1")
+        default_factory=lambda: _env("OPENROUTER_BASE_URL") or detect_ai_provider()[2]
     )
-    model: str = field(default_factory=lambda: _env("MODEL", "openai/gpt-4o-mini"))
+    model: str = field(default_factory=lambda: _env("MODEL") or detect_ai_provider()[3])
     model_override_allowed: bool = field(default_factory=lambda: _env_bool("MODEL_OVERRIDE_ALLOWED", True))
     ai_timeout: int = field(default_factory=lambda: _env_int("AI_TIMEOUT", 90))
     ai_max_steps: int = field(default_factory=lambda: _env_int("AI_MAX_STEPS", 4))
@@ -123,8 +151,12 @@ class Settings:
         return bool(self.app_password)
 
     @property
+    def free_mode(self) -> bool:
+        return not self.openrouter_api_key and self.ai_source == "POLLINATIONS_FREE"
+
+    @property
     def ai_configured(self) -> bool:
-        return bool(self.openrouter_api_key)
+        return bool(self.openrouter_api_key) or self.free_mode
 
     @property
     def reports_dir(self) -> Path:

@@ -192,7 +192,12 @@ def status(request: Request) -> dict[str, Any]:
         "version": VERSION,
         "auth_required": settings.auth_required,
         "authenticated": _authenticated(request),
-        "ai": {"configured": settings.ai_configured, "model": settings.model},
+        "ai": {
+            "configured": settings.ai_configured,
+            "model": settings.model,
+            "source": settings.api_key_source,
+            "free_mode": settings.free_mode,
+        },
         "tools_total": catalog.TOTAL_TOOLS,
         "intrusive_tools": catalog.INTRUSIVE_COUNT,
         "approvals_pending": approvals.pending_count(),
@@ -349,7 +354,10 @@ def records_seed(actor: str = Authenticated) -> dict[str, Any]:
 def agent_chat(body: ChatBody, request: Request, actor: str = Authenticated) -> dict[str, Any]:
     _rate(f"chat:{actor}", 40, 60)
     if not settings.ai_configured:
-        raise HTTPException(status_code=503, detail="AI key set nahi hai — SUPERAGENT_API_KEY daalo.")
+        raise HTTPException(
+            status_code=503,
+            detail="AI disabled hai — SUPERAGENT_FREE_AI=1 rakho ya API key (GROQ/GEMINI/OPENROUTER) set karo.",
+        )
     session_id = body.session_id or f"s-{int(time.time() * 1000)}"
     try:
         result = agent.run_turn(

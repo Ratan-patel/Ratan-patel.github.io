@@ -56,12 +56,32 @@ def _save_config(cfg):
         pass
 
 
+def _detect_env_backend():
+    for env_name, backend in (
+        ("GROQ_API_KEY", "groq"),
+        ("GEMINI_API_KEY", "gemini"),
+        ("OPENROUTER_API_KEY", "openrouter"),
+        ("HF_TOKEN", "huggingface"),
+        ("OPENAI_API_KEY", "openai"),
+    ):
+        val = (os.environ.get(env_name) or "").strip()
+        if val:
+            return backend, val
+    return "pollinations", ""
+
+
 def _make_llm(cfg):
+    backend = cfg.get("backend")
+    api_key = cfg.get("api_key", "")
+    if not backend or (DEFAULTS.get(backend, {}).get("needs_key") and not api_key):
+        env_backend, env_key = _detect_env_backend()
+        backend = env_backend
+        api_key = env_key
     return LLM(
-        backend=cfg.get("backend", "groq"),
-        api_key=cfg.get("api_key", ""),
-        model=cfg.get("model", ""),
-        base_url=cfg.get("base_url", ""),
+        backend=backend,
+        api_key=api_key,
+        model=cfg.get("model", "") if backend == cfg.get("backend") else "",
+        base_url=cfg.get("base_url", "") if backend == cfg.get("backend") else "",
     )
 
 
@@ -152,13 +172,14 @@ class Handler(BaseHTTPRequestHandler):
 
         st = self._app_state()
         if path == "/api/config":
-            b = st.config.get("backend") or "groq"
-            d = DEFAULTS.get(b, DEFAULTS["groq"])
+            b = st.llm.backend
+            d = DEFAULTS.get(b, DEFAULTS["pollinations"])
             return self._json({
                 "backend": b,
-                "model": st.config.get("model") or d["model"],
+                "model": st.llm.model or d["model"],
                 "base_url": st.config.get("base_url") or "",
-                "has_key": bool(st.config.get("api_key")),
+                "has_key": bool(st.llm.api_key),
+                "free_mode": b == "pollinations" and not st.llm.api_key,
                 "auth_required": bool(st.auth_token),
                 "defaults": {
                     k: {"label": v["label"], "model": v["model"], "needs_key": v["needs_key"], "hint": v["hint"]}

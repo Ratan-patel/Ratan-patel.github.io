@@ -67,20 +67,43 @@ def save_config(cfg):
         pass
 
 
+def _detect_env_backend():
+    for env_name, backend in (
+        ("GROQ_API_KEY", "groq"),
+        ("GEMINI_API_KEY", "gemini"),
+        ("OPENROUTER_API_KEY", "openrouter"),
+        ("HF_TOKEN", "huggingface"),
+        ("OPENAI_API_KEY", "openai"),
+    ):
+        val = (os.environ.get(env_name) or "").strip()
+        if val:
+            return backend, val
+    return "pollinations", ""
+
+
 def make_llm(cfg=None):
     cfg = cfg or load_config()
+    backend = cfg.get("backend")
+    api_key = cfg.get("api_key", "")
+    if not backend or (DEFAULTS.get(backend, {}).get("needs_key") and not api_key):
+        env_backend, env_key = _detect_env_backend()
+        backend = env_backend
+        api_key = env_key
     return LLM(
-        backend=cfg.get("backend", "groq"),
-        api_key=cfg.get("api_key", ""),
-        model=cfg.get("model", ""),
-        base_url=cfg.get("base_url", ""),
+        backend=backend,
+        api_key=api_key,
+        model=cfg.get("model", "") if backend == cfg.get("backend") else "",
+        base_url=cfg.get("base_url", "") if backend == cfg.get("backend") else "",
     )
 
 
 def needs_setup(cfg):
-    b = cfg.get("backend", "groq")
-    d = DEFAULTS.get(b, DEFAULTS["groq"])
-    return (not cfg.get("backend")) or (d["needs_key"] and not cfg.get("api_key"))
+    # Free keyless Pollinations backend works out of the box when no config/key is saved.
+    if not cfg.get("backend"):
+        return False
+    b = cfg.get("backend")
+    d = DEFAULTS.get(b, DEFAULTS["pollinations"])
+    return bool(d["needs_key"] and not cfg.get("api_key") and _detect_env_backend()[0] == "pollinations" and b != "pollinations")
 
 
 def setup_wizard():

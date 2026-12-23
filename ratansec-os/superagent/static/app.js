@@ -147,7 +147,9 @@ async function loadStatus() {
     banners.innerHTML += `<div class="banner">⚠ Koi active authorization record nahi — agent target scan nahi karega. <b>Records</b> tab me engagement record banao.</div>`;
   }
   if (!s.ai.configured) {
-    banners.innerHTML += `<div class="banner bad">AI key set nahi (SUPERAGENT_API_KEY). Terminal + manual tools chalenge, chat nahi.</div>`;
+    banners.innerHTML += `<div class="banner bad">AI disabled hai. SUPERAGENT_FREE_AI=1 rakho ya API key (GROQ/GEMINI/OPENROUTER) set karo.</div>`;
+  } else if (s.ai.free_mode) {
+    banners.innerHTML += `<div class="banner">⚡ <b>Free Auto AI active</b> (Pollinations, no key required · ~1 req/45s). Fast/private replies ke liye <code>GROQ_API_KEY</code>, <code>GEMINI_API_KEY</code>, ya <code>OPENROUTER_API_KEY</code> set karo. Sensitive secrets mat bhejo.</div>`;
   }
   if (s.auth_required === false) {
     banners.innerHTML += `<div class="banner bad">APP_PASSWORD/token set nahi — dashboard khula hai. Deploy se pehle set karo.</div>`;

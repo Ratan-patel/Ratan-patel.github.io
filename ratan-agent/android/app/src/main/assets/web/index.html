@@ -47,13 +47,14 @@ safe_var=hello_world</textarea>
 <div id="r-cfg" class="panel">
   <div class="card"><h3>Provider <code>config.json</code> Generator</h3>
     <select id="prov" onchange="genCfg()">
+      <option value="free">Pollinations Free AI (No Key Required)</option>
       <option value="groq">Groq (Llama 3.3 70B)</option>
       <option value="gemini">Google Gemini (Flash)</option>
       <option value="hf">Hugging Face Router</option>
       <option value="openrouter">OpenRouter</option>
       <option value="ollama">Local Ollama (Offline)</option>
     </select>
-    <input id="mdl" value="llama-3.3-70b-versatile" oninput="genCfg()" placeholder="Model ID">
+    <input id="mdl" value="openai" oninput="genCfg()" placeholder="Model ID">
     <pre id="cfg-out"></pre>
     <button class="btn" onclick="copyTxt(document.getElementById('cfg-out').textContent)">Copy config.json</button>
   </div>
@@ -102,6 +103,7 @@ function scanSecrets(){
   document.getElementById('sec-out').textContent=hits.length?`[!] ${hits.length} potential secret(s) found:\n`+hits.join('\n'):'[✓] Clean — no known key/token patterns matched.';
 }
 const presets={
+  free:{provider:'free',model:'openai',base_url:'https://text.pollinations.ai/openai/v1'},
   groq:{provider:'groq',model:'llama-3.3-70b-versatile',api_key_env:'GROQ_API_KEY'},
   gemini:{provider:'gemini',model:'gemini-2.5-flash',api_key_env:'GEMINI_API_KEY'},
   hf:{provider:'huggingface',model:'Qwen/Qwen2.5-Coder-32B-Instruct',api_key_env:'HF_TOKEN'},

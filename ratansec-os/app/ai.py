@@ -82,6 +82,8 @@ Approval: kuch actions (sqlmap/hydra jaise intrusive, ya jab scope set na ho) ke
 def ai_status() -> dict[str, Any]:
     return {
         "configured": settings.ai_configured,
+        "provider_source": settings.ai_source,
+        "free_mode": settings.free_mode,
         "model": settings.model,
         "base_url": settings.openrouter_base_url,
         "max_steps": settings.ai_max_steps,
@@ -90,13 +92,15 @@ def ai_status() -> dict[str, Any]:
 
 
 def _headers() -> dict[str, str]:
-    return {
-        "Authorization": f"Bearer {settings.openrouter_api_key}",
+    headers = {
         "Content-Type": "application/json",
         "HTTP-Referer": settings.openrouter_referer,
         "X-Title": "RatanSec OS",
         "User-Agent": "RatanSecOS/1.0",
     }
+    if settings.openrouter_api_key:
+        headers["Authorization"] = f"Bearer {settings.openrouter_api_key}"
+    return headers
 
 
 def _pick_model(requested: str | None) -> str:
@@ -119,8 +123,9 @@ def chat(
     """Ek chat completion call. Returns assistant message dict."""
     if not settings.ai_configured:
         raise AIError(
-            "OPENROUTER_API_KEY set nahi hai. Render/VPS ke environment me key daalo, "
-            "phir AI chat chalega. (Tools/scanning bina AI ke bhi kaam karte hain.)"
+            "AI disabled hai. `FREE_AI_FALLBACK=1` rakho (free auto AI) ya "
+            "OPENROUTER_API_KEY / GROQ_API_KEY / GEMINI_API_KEY set karo. "
+            "(Tools/scanning bina AI ke bhi kaam karte hain.)"
         )
     payload: dict[str, Any] = {
         "model": _pick_model(model),
@@ -147,7 +152,12 @@ def chat(
             pass
         friendly = {
             401: "API key galat ya expire ho gayi (401).",
-            402: "OpenRouter credits khatam (402) — account me balance add karo.",
+            402: (
+                "Free AI rate limit (402) — thoda ruk kar retry karo, ya fast/private quota ke liye "
+                "GROQ_API_KEY / GEMINI_API_KEY / OPENROUTER_API_KEY / POLLINATIONS_API_KEY set karo."
+                if settings.free_mode
+                else "OpenRouter credits khatam (402) — account me balance add karo."
+            ),
             403: "Access denied (403) — model ya account allowed nahi hai.",
             404: "Model nahi mila (404) — MODEL env me valid model id daalo.",
             429: "Rate limit (429) — thodi der baad try karo ya chhota model use karo.",
@@ -812,7 +822,8 @@ def run_agent(
 ) -> dict[str, Any]:
     if not settings.ai_configured:
         raise AIError(
-            "AI chat ke liye OPENROUTER_API_KEY chahiye. Environment variable set karo aur restart karo. "
+            "AI disabled hai. `FREE_AI_FALLBACK=1` rakho ya OPENROUTER_API_KEY / GROQ_API_KEY / "
+            "GEMINI_API_KEY environment variable set karo aur restart karo. "
             "(Scanning, tools aur reports bina AI ke bhi chalte hain.)"
         )
     messages: list[dict[str, Any]] = [{"role": "system", "content": SYSTEM_PROMPT}]

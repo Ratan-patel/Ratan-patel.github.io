@@ -11,6 +11,13 @@ import urllib.error
 import urllib.request
 
 DEFAULTS = {
+    "pollinations": {
+        "label": "Pollinations Free AI (no API key — auto default, ~1 req/45s)",
+        "base": "https://text.pollinations.ai/openai/v1",
+        "model": "openai",
+        "needs_key": False,
+        "hint": "Koi key nahi chahiye! Unlimited/fast replies ke liye Groq/Gemini key lo.",
+    },
     "groq": {
         "label": "Groq (sabse TEZ + free) — groq.com se key lo",
         "base": "https://api.groq.com/openai/v1",
@@ -75,21 +82,23 @@ class VajraError(Exception):
 
 
 class LLM:
-    def __init__(self, backend="groq", api_key="", model="", base_url="", extra_headers=None):
-        self.backend = backend or "groq"
-        d = DEFAULTS.get(self.backend, DEFAULTS["groq"])
+    def __init__(self, backend="pollinations", api_key="", model="", base_url="", extra_headers=None):
+        self.backend = backend or "pollinations"
+        d = DEFAULTS.get(self.backend, DEFAULTS["pollinations"])
         self.base = (base_url or d["base"]).rstrip("/")
         self.model = model or d["model"]
         self.api_key = api_key or ""
         self.extra_headers = dict(extra_headers or {})
 
     def _headers(self):
-        key = self.api_key or "local"
         h = {
-            "Authorization": "Bearer " + key,
             "Content-Type": "application/json",
-            "User-Agent": "vajra/2.0",
+            "User-Agent": "vajra/2.8",
         }
+        if self.api_key:
+            h["Authorization"] = "Bearer " + self.api_key
+        elif self.backend in ("ollama", "custom"):
+            h["Authorization"] = "Bearer local"
         h.update(self.extra_headers)
         return h
 
@@ -129,7 +138,11 @@ class LLM:
                 pass
             friendly = {
                 401: "API key invalid/expired",
-                402: "Provider credits exhausted",
+                402: (
+                    "Free AI rate limit (~1 req/45s) — wait & retry, or set Groq/Gemini key"
+                    if self.backend == "pollinations" and not self.api_key
+                    else "Provider credits exhausted"
+                ),
                 404: "Model or endpoint not found",
                 429: "Rate limit hit — wait or switch model (/fast)",
             }.get(e.code, "HTTP %s" % e.code)

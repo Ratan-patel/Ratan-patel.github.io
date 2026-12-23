@@ -91,6 +91,33 @@ SHELL_BLOCKLIST = (
 )
 
 
+POLLINATIONS_FREE_BASE_URL = "https://text.pollinations.ai/openai/v1"
+POLLINATIONS_FREE_MODEL = "openai"
+
+_PROVIDER_DEFAULTS = (
+    ("SUPERAGENT_API_KEY", "https://openrouter.ai/api/v1", "openai/gpt-4o-mini"),
+    ("OPENROUTER_API_KEY", "https://openrouter.ai/api/v1", "openai/gpt-4o-mini"),
+    ("GROQ_API_KEY", "https://api.groq.com/openai/v1", "llama-3.3-70b-versatile"),
+    ("GEMINI_API_KEY", "https://generativelanguage.googleapis.com/v1beta/openai", "gemini-2.5-flash"),
+    ("DEEPSEEK_API_KEY", "https://api.deepseek.com/v1", "deepseek-chat"),
+    ("OPENAI_API_KEY", "https://api.openai.com/v1", "gpt-4o-mini"),
+    ("HF_TOKEN", "https://router.huggingface.co/v1", "openai/gpt-oss-120b:fastest"),
+    ("HUGGINGFACE_TOKEN", "https://router.huggingface.co/v1", "openai/gpt-oss-120b:fastest"),
+    ("POLLINATIONS_API_KEY", "https://gen.pollinations.ai/v1", "openai/gpt-5.4-nano"),
+)
+
+
+def _detect_provider() -> tuple[str, str, str, str]:
+    """Return (api_key, source, default_base_url, default_model)."""
+    for env_name, default_base, default_model in _PROVIDER_DEFAULTS:
+        val = _env(env_name)
+        if val:
+            return val, env_name, default_base, default_model
+    if _env_bool("SUPERAGENT_FREE_AI", True):
+        return "", "POLLINATIONS_FREE", POLLINATIONS_FREE_BASE_URL, POLLINATIONS_FREE_MODEL
+    return "", "", "https://openrouter.ai/api/v1", "openai/gpt-4o-mini"
+
+
 @dataclass(frozen=True)
 class Settings:
     # --- auth ---
@@ -98,22 +125,12 @@ class Settings:
     api_token: str = field(default_factory=lambda: _env("SUPERAGENT_API_TOKEN"))
     mobile_token: str = field(default_factory=lambda: _env("SUPERAGENT_MOBILE_TOKEN"))
 
-    # --- AI (user apni private API key deta hai) ---
-    # Priority: apni key > OpenRouter > OpenAI > koi bhi OpenAI-compatible
-    api_key: str = field(default_factory=lambda: (
-        _env("SUPERAGENT_API_KEY") or _env("OPENROUTER_API_KEY") or _env("OPENAI_API_KEY")
-        or _env("GEMINI_API_KEY") or _env("GROQ_API_KEY") or _env("DEEPSEEK_API_KEY")
-    ))
-    api_key_source: str = field(default_factory=lambda: (
-        "SUPERAGENT_API_KEY" if _env("SUPERAGENT_API_KEY") else
-        "OPENROUTER_API_KEY" if _env("OPENROUTER_API_KEY") else
-        "OPENAI_API_KEY" if _env("OPENAI_API_KEY") else
-        "GEMINI_API_KEY" if _env("GEMINI_API_KEY") else
-        "GROQ_API_KEY" if _env("GROQ_API_KEY") else
-        "DEEPSEEK_API_KEY" if _env("DEEPSEEK_API_KEY") else ""
-    ))
-    base_url: str = field(default_factory=lambda: _env("SUPERAGENT_BASE_URL", "https://openrouter.ai/api/v1"))
-    model: str = field(default_factory=lambda: _env("SUPERAGENT_MODEL", _env("MODEL", "openai/gpt-4o-mini")))
+    # --- AI (auto-detects env key + matching endpoint, or free keyless Pollinations) ---
+    free_ai_enabled: bool = field(default_factory=lambda: _env_bool("SUPERAGENT_FREE_AI", True))
+    api_key: str = field(default_factory=lambda: _detect_provider()[0])
+    api_key_source: str = field(default_factory=lambda: _detect_provider()[1])
+    base_url: str = field(default_factory=lambda: _env("SUPERAGENT_BASE_URL") or _detect_provider()[2])
+    model: str = field(default_factory=lambda: _env("SUPERAGENT_MODEL") or _env("MODEL") or _detect_provider()[3])
     model_override: bool = field(default_factory=lambda: _env_bool("SUPERAGENT_MODEL_OVERRIDE", True))
     temperature: float = field(default_factory=lambda: float(_env("SUPERAGENT_TEMPERATURE", "0.2") or 0.2))
     ai_timeout: int = field(default_factory=lambda: _env_int("SUPERAGENT_AI_TIMEOUT", 120, 10, 600))
@@ -148,8 +165,12 @@ class Settings:
 
     # -- helpers -----------------------------------------------------------
     @property
+    def free_mode(self) -> bool:
+        return not self.api_key and self.api_key_source == "POLLINATIONS_FREE"
+
+    @property
     def ai_configured(self) -> bool:
-        return bool(self.api_key)
+        return bool(self.api_key) or self.free_mode
 
     @property
     def auth_required(self) -> bool:

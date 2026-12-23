@@ -14,12 +14,15 @@ services:
         sync: false
       - key: SUPERAGENT_API_TOKEN
         generateValue: true
+      - key: SUPERAGENT_FREE_AI
+        value: "1"
       - key: SUPERAGENT_API_KEY
         sync: false
-      - key: SUPERAGENT_BASE_URL
-        value: https://openrouter.ai/api/v1
-      - key: SUPERAGENT_MODEL
-        value: openai/gpt-4o-mini
+      # Optional: endpoint/model auto-detect hota hai (key nahi -> free Pollinations AI)
+      # - key: SUPERAGENT_BASE_URL
+      #   value: https://openrouter.ai/api/v1
+      # - key: SUPERAGENT_MODEL
+      #   value: openai/gpt-4o-mini
       - key: SUPERAGENT_ALLOWED_TARGETS
         sync: false
       - key: SUPERAGENT_REQUIRE_ROE

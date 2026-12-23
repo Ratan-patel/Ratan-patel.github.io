@@ -23,6 +23,7 @@ os.environ.setdefault("ALLOWED_TARGETS", "")
 os.environ.setdefault("ALLOW_ANY_TARGET", "1")
 os.environ.setdefault("APP_PASSWORD", "")
 os.environ.setdefault("OPENROUTER_API_KEY", "")
+os.environ.setdefault("FREE_AI_FALLBACK", "0")
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -176,7 +177,23 @@ def test_ai_layer() -> None:
         ai.run_agent([{"role": "user", "content": "hi"}], actor="smoke", conversation_id="c1")
         check("AI without key raises", False, "— exception expected")
     except ai.AIError as exc:
-        check("AI without key raises friendly error", "OPENROUTER_API_KEY" in str(exc))
+        check("AI disabled raises friendly error", "OPENROUTER_API_KEY" in str(exc) or "FREE_AI_FALLBACK" in str(exc))
+
+    prev_fb = os.environ.get("FREE_AI_FALLBACK")
+    os.environ["FREE_AI_FALLBACK"] = "1"
+    try:
+        from app.config import detect_ai_provider
+        key, src, base_url, model = detect_ai_provider()
+        check(
+            "free auto AI fallback activates without key",
+            src == "POLLINATIONS_FREE" and "pollinations.ai" in base_url and bool(model),
+            f"got {(src, base_url, model)}",
+        )
+    finally:
+        if prev_fb is None:
+            os.environ.pop("FREE_AI_FALLBACK", None)
+        else:
+            os.environ["FREE_AI_FALLBACK"] = prev_fb
 
     check("args validator rejects shell chars", ai._validate_args(["a;b"])[1] is not None)
     check("args validator allows normal flags", ai._validate_args(["-sV", "--top-ports", "1000"])[1] is None)

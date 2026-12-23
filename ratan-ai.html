@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ratan AI — Free White-Hat Security Assistant</title>
+  <meta name="description" content="Ratan AI — free browser-based white-hat ethical hacking and security assistant powered by automatic keyless free AI with optional Groq, Gemini, OpenRouter, or Pollinations API key support." />
+  <style>
+    :root {
+      --bg: #05080f;
+      --panel: #0b1220;
+      --panel2: #0f192d;
+      --line: #1d2c48;
+      --txt: #e8f0ff;
+      --dim: #8ea4c8;
+      --mint: #37f2a1;
+      --cyan: #00d4ff;
+      --amber: #ffba49;
+      --red: #ff5f7a;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: var(--bg); color: var(--txt); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    body { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
+    header {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 18px; background: #070d18; border-bottom: 1px solid var(--line); flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand h1 { margin: 0; font-size: 17px; letter-spacing: 0.2px; }
+    .brand small { display: block; color: var(--dim); font-size: 11.5px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px;
+      border-radius: 999px; font-size: 11px; font-weight: 600;
+      border: 1px solid #37f2a155; color: var(--mint); background: #0a241d;
+    }
+    .badge.warn { border-color: #ffba4955; color: var(--amber); background: #261b08; }
+    .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    select, button, input {
+      font: inherit; font-size: 12.5px; border-radius: 9px;
+      border: 1px solid var(--line); background: var(--panel2); color: var(--txt);
+      padding: 7px 11px;
+    }
+    button { cursor: pointer; font-weight: 600; }
+    button:hover { border-color: var(--cyan); }
+    button.primary { background: linear-gradient(135deg, var(--mint), #1ec889); color: #04150e; border-color: transparent; }
+    button.ghost { background: transparent; color: var(--dim); }
+    a.navlink { color: var(--dim); text-decoration: none; font-size: 12.5px; padding: 6px 9px; border-radius: 8px; border: 1px solid var(--line); }
+    a.navlink:hover { color: var(--txt); border-color: var(--cyan); }
+
+    .notice {
+      padding: 7px 18px; font-size: 12px; color: var(--dim); background: #091121;
+      border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .notice b { color: var(--amber); }
+
+    #settings-panel {
+      display: none; padding: 12px 18px; background: #0a1324; border-bottom: 1px solid var(--line);
+    }
+    #settings-panel.open { display: block; }
+    .settings-grid { max-width: 920px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; align-items: end; }
+    .field label { display: block; font-size: 11px; color: var(--dim); margin-bottom: 4px; }
+    .field input, .field select { width: 100%; }
+
+    main { flex: 1; overflow-y: auto; padding: 18px 16px 24px; }
+    .wrap { max-width: 900px; margin: 0 auto; }
+    .empty {
+      text-align: center; padding: 48px 16px; border: 1px dashed var(--line); border-radius: 16px;
+      background: linear-gradient(180deg, #091020, #060b14);
+    }
+    .empty h2 { margin: 0 0 8px; font-size: 22px; color: var(--mint); }
+    .empty p { margin: 0 auto 18px; max-width: 560px; color: var(--dim); font-size: 14px; line-height: 1.5; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+    .chip { background: var(--panel); border: 1px solid var(--line); color: var(--txt); font-weight: 500; padding: 8px 12px; border-radius: 999px; font-size: 12.5px; }
+
+    .msg { display: flex; gap: 10px; margin-bottom: 14px; align-items: flex-start; }
+    .msg.user { flex-direction: row-reverse; }
+    .avatar {
+      width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center;
+      font-size: 15px; flex: 0 0 32px; background: var(--panel2); border: 1px solid var(--line);
+    }
+    .bubble {
+      max-width: min(760px, 84%); padding: 11px 14px; border-radius: 14px;
+      background: var(--panel); border: 1px solid var(--line); font-size: 14px; line-height: 1.55;
+      overflow-wrap: anywhere;
+    }
+    .msg.user .bubble { background: #0b261e; border-color: #1e5f48; white-space: pre-wrap; }
+    .msg.err .bubble { background: #260d14; border-color: #6b2434; color: #ffb5c2; }
+    .bubble pre {
+      background: #04070d; border: 1px solid #18253e; border-radius: 9px; padding: 10px;
+      overflow-x: auto; font-family: var(--mono); font-size: 12.5px; margin: 8px 0;
+    }
+    .bubble code { font-family: var(--mono); font-size: 12.5px; background: #060c16; padding: 1px 5px; border-radius: 5px; color: #8ff0ff; }
+    .bubble pre code { background: transparent; padding: 0; color: #d6f7ff; }
+    .meta { margin-top: 6px; font-size: 11px; color: var(--dim); display: flex; gap: 10px; align-items: center; }
+
+    footer { border-top: 1px solid var(--line); background: #070d18; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); }
+    .composer { max-width: 900px; margin: 0 auto; display: flex; gap: 10px; align-items: flex-end; }
+    textarea {
+      flex: 1; resize: none; min-height: 46px; max-height: 160px; padding: 11px 14px;
+      border-radius: 12px; border: 1px solid var(--line); background: var(--panel); color: var(--txt);
+      font: inherit; font-size: 14px; line-height: 1.45;
+    }
+    textarea:focus { outline: none; border-color: var(--mint); }
+    #btn-send { height: 46px; padding: 0 18px; }
+    #btn-send:disabled { opacity: 0.55; cursor: not-allowed; }
+    .status-line { max-width: 900px; margin: 6px auto 0; font-size: 11.5px; color: var(--dim); display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <a class="navlink" href="./index.html">← Portfolio</a>
+      <div>
+        <h1>🤖 Ratan AI <span style="color:var(--mint);font-weight:500;">(White Hat)</span></h1>
+        <small>Self-hosted browser assistant — replaces expired Z.ai preview</small>
+      </div>
+    </div>
+    <div class="controls">
+      <span class="badge" id="provider-badge">Free Auto AI</span>
+      <select id="mode-select" aria-label="Assistant mode">
+        <option value="whitehat">White-Hat / Pentest</option>
+        <option value="code">Code &amp; Security Review</option>
+        <option value="general">General / Hinglish</option>
+      </select>
+      <button type="button" id="btn-settings">⚙ Provider</button>
+      <button type="button" class="ghost" id="btn-export">Export</button>
+      <button type="button" class="ghost" id="btn-clear">Clear</button>
+    </div>
+  </header>
+
+  <div class="notice">
+    <span><b>Free Auto Mode:</b> Pollinations.ai keyless API (~1 reply / 45s per network). Authorized learning &amp; defensive security only — do not paste secrets or client PII.</span>
+    <span id="cooldown-note"></span>
+  </div>
+
+  <section id="settings-panel" aria-label="Optional AI provider settings">
+    <div class="settings-grid">
+      <div class="field">
+        <label for="cfg-provider">Provider</label>
+        <select id="cfg-provider">
+          <option value="free">Pollinations Free (No Key Needed)</option>
+          <option value="groq">Groq (Fast Free Key)</option>
+          <option value="gemini">Google Gemini (Free Key)</option>
+          <option value="openrouter">OpenRouter (Free Models)</option>
+          <option value="pollinations">Pollinations Keyed API</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="cfg-model">Model (optional override)</label>
+        <input id="cfg-model" type="text" placeholder="auto default" autocomplete="off" />
+      </div>
+      <div class="field">
+        <label for="cfg-key">API Key (stored only in your browser)</label>
+        <input id="cfg-key" type="password" placeholder="leave blank for free mode" autocomplete="off" />
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="primary" id="btn-save-cfg">Save</button>
+        <button type="button" class="ghost" id="btn-reset-cfg">Use Free</button>
+      </div>
+    </div>
+  </section>
+
+  <main id="chat-scroll">
+    <div class="wrap" id="chat-log">
+      <div class="empty" id="welcome">
+        <h2>Ask Ratan AI anything</h2>
+        <p>Works automatically with <strong>zero API key</strong> using free Pollinations AI. Want faster replies or private quota? Tap <strong>Provider</strong> to add your own free Groq, Gemini, or OpenRouter key (saved only in your browser).</p>
+        <div class="chips">
+          <button type="button" class="chip" data-q="Explain OWASP Top 10 API risks in simple Hinglish with one fix each.">OWASP API Top 10 (Hinglish)</button>
+          <button type="button" class="chip" data-q="Write a safe authorized recon checklist for a web app scope.">Authorized Recon Checklist</button>
+          <button type="button" class="chip" data-q="How do I harden HTTP security headers on Nginx?">Harden Nginx Headers</button>
+          <button type="button" class="chip" data-q="Explain how to test JWT alg=none vulnerability safely in a lab.">JWT Security Lab Guide</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <form class="composer" id="chat-form">
+      <textarea id="prompt" rows="1" placeholder="Ask in English or Hinglish… (Enter to send, Shift+Enter for new line)"></textarea>
+      <button type="submit" class="primary" id="btn-send">Send ➤</button>
+    </form>
+    <div class="status-line">
+      <span id="status-text">Ready</span>
+      <span>Built for <a href="./ratansec-superagent.html" style="color:var(--cyan);text-decoration:none;">RatanSec Ecosystem</a></span>
+    </div>
+  </footer>
+
+  <script>
+    "use strict";
+    const PROVIDERS = {
+      free: { label: "Free Auto AI (No Key)", url: "https://text.pollinations.ai/openai/v1/chat/completions", model: "openai", needsKey: false },
+      groq: { label: "Groq", url: "https://api.groq.com/openai/v1/chat/completions", model: "llama-3.3-70b-versatile", needsKey: true },
+      gemini: { label: "Gemini", url: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", model: "gemini-2.5-flash", needsKey: true },
+      openrouter: { label: "OpenRouter", url: "https://openrouter.ai/api/v1/chat/completions", model: "meta-llama/llama-3.3-70b-instruct:free", needsKey: true },
+      pollinations: { label: "Pollinations API", url: "https://gen.pollinations.ai/v1/chat/completions", model: "openai/gpt-5.4-nano", needsKey: true }
+    };
+    const SYSTEM_PROMPTS = {
+      whitehat: "You are Ratan AI, an ethical hacking and defensive cybersecurity assistant built by Ratan Kumar Patel. Answer in the user's language (Hinglish if they write Hinglish, English otherwise). Provide practical, copy-paste-ready guidance strictly for authorized security testing, CTFs, labs, and defensive hardening. Refuse unauthorized attacks, phishing, malware, or destructive actions politely and suggest safe lab alternatives.",
+      code: "You are Ratan AI (Code & Security Review mode). Review snippets for vulnerabilities, secrets leakage, injection flaws, and hardening fixes. Answer concisely in the user's language (Hinglish or English).",
+      general: "You are Ratan AI, a helpful assistant for cybersecurity learners, developers, and researchers. Match the user's language (Hinglish or English) and keep answers clear and practical."
+    };
+
+    const HIST_KEY = "ratan_ai_web_history_v1";
+    const CFG_KEY = "ratan_ai_web_cfg_v1";
+    const $ = (s) => document.querySelector(s);
+    let history = [];
+    let busy = false;
+    let cooldownTimer = null;
+
+    function loadCfg() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(CFG_KEY) || "{}");
+        const provider = PROVIDERS[raw.provider] ? raw.provider : "free";
+        return { provider, model: String(raw.model || "").trim(), apiKey: String(raw.apiKey || "").trim() };
+      } catch (_) {
+        return { provider: "free", model: "", apiKey: "" };
+      }
+    }
+
+    function saveCfg(cfg) {
+      localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+      renderBadge(cfg);
+    }
+
+    function renderBadge(cfg) {
+      const p = PROVIDERS[cfg.provider] || PROVIDERS.free;
+      const badge = $("#provider-badge");
+      if (p.needsKey && !cfg.apiKey) {
+        badge.textContent = "Free Auto AI (fallback)";
+        badge.className = "badge warn";
+      } else {
+        badge.textContent = `${p.label} · ${cfg.model || p.model}`;
+        badge.className = "badge";
+      }
+      $("#cfg-provider").value = cfg.provider;
+      $("#cfg-model").value = cfg.model;
+      $("#cfg-model").placeholder = p.model;
+      $("#cfg-key").value = cfg.apiKey;
+    }
+
+    function escapeHtml(text) {
+      return String(text ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function safeMarkdown(text) {
+      let s = escapeHtml(text);
+      const blocks = [];
+      s = s.replace(/```[a-zA-Z0-9_-]*\n?([\s\S]*?)```/g, (_, code) => {
+        const idx = blocks.push(`<pre><code>${code.replace(/\n$/, "")}</code></pre>`) - 1;
+        return `\u0000BLOCK${idx}\u0000`;
+      });
+      s = s.replace(/`([^`\n]+)`/g, "<code>$1</code>");
+      s = s.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>");
+      s = s.replace(/^### (.*)$/gm, "<strong>$1</strong>");
+      s = s.replace(/^## (.*)$/gm, "<strong>$1</strong>");
+      s = s.replace(/^# (.*)$/gm, "<strong>$1</strong>");
+      s = s.replace(/\n/g, "<br>");
+      s = s.replace(/\u0000BLOCK(\d+)\u0000/g, (_, i) => blocks[Number(i)] || "");
+      return s;
+    }
+
+    function addBubble(role, text, extraClass = "") {
+      const welcome = $("#welcome");
+      if (welcome) welcome.remove();
+      const row = document.createElement("div");
+      row.className = `msg ${role} ${extraClass}`.trim();
+      const av = document.createElement("div");
+      av.className = "avatar";
+      av.textContent = role === "user" ? "🧑" : "🤖";
+      const bubble = document.createElement("div");
+      bubble.className = "bubble";
+      if (role === "user") {
+        bubble.textContent = text;
+      } else {
+        bubble.innerHTML = safeMarkdown(text);
+      }
+      row.appendChild(av);
+      row.appendChild(bubble);
+      $("#chat-log").appendChild(row);
+      $("#chat-scroll").scrollTop = $("#chat-scroll").scrollHeight;
+      return bubble;
+    }
+
+    function startCooldown(seconds) {
+      if (cooldownTimer) clearInterval(cooldownTimer);
+      let left = Math.max(1, Math.ceil(seconds));
+      const tick = () => {
+        if (left <= 0) {
+          clearInterval(cooldownTimer);
+          cooldownTimer = null;
+          $("#cooldown-note").textContent = "";
+          return;
+        }
+        $("#cooldown-note").textContent = `Free tier cooldown: ${left}s`;
+        left -= 1;
+      };
+      tick();
+      cooldownTimer = setInterval(tick, 1000);
+    }
+
+    function persistHistory() {
+      try { localStorage.setItem(HIST_KEY, JSON.stringify(history.slice(-24))); } catch (_) {}
+    }
+
+    function restoreHistory() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(HIST_KEY) || "[]");
+        if (Array.isArray(saved) && saved.length) {
+          history = saved.filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string");
+          for (const m of history) addBubble(m.role, m.content);
+        }
+      } catch (_) {}
+    }
+
+    async function askAI(text) {
+      if (busy) return;
+      const clean = text.trim();
+      if (!clean) return;
+      busy = true;
+      $("#btn-send").disabled = true;
+      $("#prompt").value = "";
+      $("#prompt").style.height = "auto";
+      $("#status-text").textContent = "Thinking…";
+
+      history.push({ role: "user", content: clean });
+      addBubble("user", clean);
+      const pendingBubble = addBubble("assistant", "…soch raha hoon");
+
+      const cfg = loadCfg();
+      const useFallback = PROVIDERS[cfg.provider].needsKey && !cfg.apiKey;
+      const p = useFallback ? PROVIDERS.free : PROVIDERS[cfg.provider];
+      const model = useFallback ? p.model : (cfg.model || p.model);
+      const mode = $("#mode-select").value;
+      const headers = { "Content-Type": "application/json" };
+      if (!useFallback && cfg.apiKey) headers.Authorization = `Bearer ${cfg.apiKey}`;
+
+      const payload = {
+        model,
+        messages: [
+          { role: "system", content: SYSTEM_PROMPTS[mode] || SYSTEM_PROMPTS.whitehat },
+          ...history.slice(-14)
+        ],
+        temperature: 0.3,
+        max_tokens: 1800
+      };
+
+      try {
+        const res = await fetch(p.url, { method: "POST", headers, body: JSON.stringify(payload) });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          const msg = (data && data.error && (data.error.message || data.error.code)) || `HTTP ${res.status}`;
+          if (res.status === 402) {
+            const match = /Retry after\s+(\d+)s/i.exec(String(msg));
+            if (match) startCooldown(Number(match[1]));
+            throw new Error(`${msg}\n\nTip: Click ⚙ Provider to add a free Groq/Gemini/OpenRouter key for unlimited fast replies.`);
+          }
+          throw new Error(msg);
+        }
+        const reply = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content || "").trim();
+        if (!reply) throw new Error("AI returned an empty response. Please retry.");
+        pendingBubble.innerHTML = safeMarkdown(reply);
+        history.push({ role: "assistant", content: reply });
+        persistHistory();
+        $("#status-text").textContent = `Answered via ${p.label} (${data.model || model})`;
+      } catch (err) {
+        history.pop();
+        pendingBubble.closest(".msg").classList.add("err");
+        pendingBubble.innerHTML = safeMarkdown(`Error: ${err && err.message ? err.message : "Network error"}`);
+        $("#status-text").textContent = "Request failed";
+      } finally {
+        busy = false;
+        $("#btn-send").disabled = false;
+        $("#chat-scroll").scrollTop = $("#chat-scroll").scrollHeight;
+      }
+    }
+
+    $("#chat-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      void askAI($("#prompt").value);
+    });
+    $("#prompt").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        void askAI($("#prompt").value);
+      }
+    });
+    $("#prompt").addEventListener("input", () => {
+      const el = $("#prompt");
+      el.style.height = "auto";
+      el.style.height = Math.min(el.scrollHeight, 160) + "px";
+    });
+    document.querySelectorAll(".chip").forEach((btn) => {
+      btn.addEventListener("click", () => void askAI(btn.dataset.q || btn.textContent));
+    });
+    $("#btn-settings").addEventListener("click", () => $("#settings-panel").classList.toggle("open"));
+    $("#cfg-provider").addEventListener("change", () => {
+      const p = PROVIDERS[$("#cfg-provider").value] || PROVIDERS.free;
+      $("#cfg-model").placeholder = p.model;
+    });
+    $("#btn-save-cfg").addEventListener("click", () => {
+      const cfg = { provider: $("#cfg-provider").value, model: $("#cfg-model").value.trim(), apiKey: $("#cfg-key").value.trim() };
+      saveCfg(cfg);
+      $("#settings-panel").classList.remove("open");
+      $("#status-text").textContent = `Provider saved: ${PROVIDERS[cfg.provider].label}`;
+    });
+    $("#btn-reset-cfg").addEventListener("click", () => {
+      saveCfg({ provider: "free", model: "", apiKey: "" });
+      $("#settings-panel").classList.remove("open");
+      $("#status-text").textContent = "Switched to Free Auto AI (no key)";
+    });
+    $("#btn-clear").addEventListener("click", () => {
+      history = [];
+      localStorage.removeItem(HIST_KEY);
+      location.reload();
+    });
+    $("#btn-export").addEventListener("click", () => {
+      if (!history.length) return;
+      const md = history.map((m) => `## ${m.role === "user" ? "User" : "Ratan AI"}\n\n${m.content}\n`).join("\n");
+      const url = URL.createObjectURL(new Blob([md], { type: "text/markdown;charset=utf-8" }));
+      const a = document.createElement("a");
+      a.href = url; a.download = "ratan-ai-chat.md"; a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    renderBadge(loadCfg());
+    restoreHistory();
+  </script>
+</body>
+</html>

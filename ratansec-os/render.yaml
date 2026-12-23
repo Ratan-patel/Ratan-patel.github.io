@@ -22,10 +22,13 @@ services:
     envVars:
       - key: APP_PASSWORD
         sync: false          # Render dashboard me daalo (public deploy ke liye MUST)
+      - key: FREE_AI_FALLBACK
+        value: "1"
       - key: OPENROUTER_API_KEY
         sync: false
-      - key: MODEL
-        value: openai/gpt-4o-mini
+      # Optional: key nahi -> free auto Pollinations AI; ya GROQ_API_KEY / GEMINI_API_KEY set karo
+      # - key: MODEL
+      #   value: openai/gpt-4o-mini
       - key: ALLOWED_TARGETS
         sync: false          # jaise: example.com,*.yourdomain.com
       - key: ALLOW_ANY_TARGET

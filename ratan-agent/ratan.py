@@ -44,15 +44,26 @@ CONFIG_NAME = "config.json"
 
 HF_ROUTER = "https://router.huggingface.co/v1"
 HF_HUB_API = "https://huggingface.co/api"
+POLLINATIONS_FREE_URL = "https://text.pollinations.ai/openai/v1"
+POLLINATIONS_FREE_MODEL = "openai"
 DEFAULT_MODEL = "openai/gpt-oss-120b:fastest"
 
 PROVIDER_PRESETS = {
+    "free": {"base_url": POLLINATIONS_FREE_URL, "model": POLLINATIONS_FREE_MODEL, "note": "Pollinations Free AI (no API key, ~1 req/45s)"},
     "hf": {"base_url": HF_ROUTER, "model": DEFAULT_MODEL, "note": "Hugging Face Inference Providers"},
     "groq": {"base_url": "https://api.groq.com/openai/v1", "model": "llama-3.3-70b-versatile", "note": "Groq fast inference"},
     "gemini": {"base_url": "https://generativelanguage.googleapis.com/v1beta/openai", "model": "gemini-2.5-flash", "note": "Google Gemini OpenAI-compat"},
     "openrouter": {"base_url": "https://openrouter.ai/api/v1", "model": "meta-llama/llama-3.3-70b-instruct:free", "note": "OpenRouter multi-provider"},
+    "pollinations": {"base_url": "https://gen.pollinations.ai/v1", "model": "openai/gpt-5.4-nano", "note": "Pollinations keyed API"},
     "ollama": {"base_url": "http://127.0.0.1:11434/v1", "model": "llama3.2", "note": "Local offline Ollama"},
 }
+
+_AUTO_KEY_PROVIDERS = (
+    ("GROQ_API_KEY", "groq"),
+    ("GEMINI_API_KEY", "gemini"),
+    ("OPENROUTER_API_KEY", "openrouter"),
+    ("POLLINATIONS_API_KEY", "pollinations"),
+)
 
 MAX_TOOL_ROUNDS = 8
 MAX_TOOL_OUTPUT = 12000          # chars of tool output fed back to the model
@@ -237,6 +248,23 @@ def load_config() -> dict:
         cfg["base_url"] = os.environ["RATAN_BASE_URL"]
     if os.environ.get("RATAN_PROVIDER"):
         cfg["provider"] = os.environ["RATAN_PROVIDER"]
+    # Auto-detect free-tier provider env keys or fall back to keyless Pollinations AI
+    if not cfg["token"] and not cfg["base_url"]:
+        matched = False
+        for env_name, preset_name in _AUTO_KEY_PROVIDERS:
+            val = (os.environ.get(env_name) or "").strip()
+            if val:
+                preset = PROVIDER_PRESETS[preset_name]
+                cfg["token"] = val
+                cfg["base_url"] = preset["base_url"]
+                if not os.environ.get("RATAN_MODEL"):
+                    cfg["model"] = preset["model"]
+                matched = True
+                break
+        if not matched and os.environ.get("RATAN_FREE_AI", "1").lower() not in ("0", "false", "no", "off"):
+            cfg["base_url"] = POLLINATIONS_FREE_URL
+            if not os.environ.get("RATAN_MODEL"):
+                cfg["model"] = POLLINATIONS_FREE_MODEL
     return cfg
 
 
@@ -1052,6 +1080,8 @@ class Agent:
                 eprint(red(f"[ratan] {msg}"))
                 if "401" in msg or "403" in msg:
                     eprint(yellow("  -> token missing/invalid. Fix: ratan login   (or export HF_TOKEN=hf_...)"))
+                if "402" in msg or "FREE_LIMIT" in msg:
+                    eprint(yellow("  -> free AI rate limit (~1 req/45s). Wait a bit, or set GROQ_API_KEY / GEMINI_API_KEY / HF_TOKEN / OPENROUTER_API_KEY."))
                 if "429" in msg:
                     eprint(yellow("  -> rate limited on the free tier. Wait a bit, or switch model: ratan --model <id>"))
                 return final_text
@@ -1355,8 +1385,12 @@ def cmd_doctor(_args) -> int:
     print(f"  router      : {cfg.get('base_url') or HF_ROUTER}")
     print(f"  token       : {mask_token(cfg.get('token', ''))}")
     if not cfg.get("token"):
-        print(yellow("  -> no token. Get a free one at https://huggingface.co/settings/tokens"))
-        print(yellow("     then run: ratan login     (or: export HF_TOKEN=hf_...)"))
+        if (cfg.get("base_url") or "").startswith(POLLINATIONS_FREE_URL):
+            print(green("  -> Free Auto AI active (Pollinations, no key needed, ~1 req/45s)."))
+            print(dim("     For faster/private quota: set GROQ_API_KEY / GEMINI_API_KEY / OPENROUTER_API_KEY / HF_TOKEN."))
+        else:
+            print(yellow("  -> no token. Get a free one at https://huggingface.co/settings/tokens"))
+            print(yellow("     then run: ratan login     (or: export HF_TOKEN=hf_...)"))
     try:
         _, backend = build_client(cfg)
     except Exception as exc:  # RATAN_BACKEND=sdk can raise
@@ -1507,7 +1541,10 @@ def cmd_ask(args) -> int:
         print(red("nothing to ask. Usage: ratan ask \"your question\"   (or pipe text in)"))
         return 2
     if not cfg.get("token"):
-        eprint(yellow("[ratan] no HF token set - run: ratan login   (free tier works)"))
+        if (cfg.get("base_url") or "").startswith(POLLINATIONS_FREE_URL):
+            eprint(dim("[ratan] Free Auto AI (Pollinations, no key required · ~1 req/45s)"))
+        else:
+            eprint(yellow("[ratan] no HF token set - run: ratan login   (free tier works)"))
     agent = Agent(
         cfg,
         interactive=args.yes or sys.stdin.isatty(),
@@ -1574,7 +1611,11 @@ def cmd_chat(args) -> int:
     cfg = load_config()
     cfg["model"] = args.model or cfg["model"]
     if not cfg.get("token"):
-        eprint(yellow("[ratan] no HF token yet - answers will fail until you run: ratan login"))
+        if (cfg.get("base_url") or "").startswith(POLLINATIONS_FREE_URL):
+            eprint(green("[ratan] Free Auto AI ready (Pollinations, no key required · ~1 req/45s)."))
+            eprint(dim("        Tip: set GROQ_API_KEY / GEMINI_API_KEY / OPENROUTER_API_KEY / HF_TOKEN for fast unlimited replies."))
+        else:
+            eprint(yellow("[ratan] no HF token yet - answers will fail until you run: ratan login"))
     agent = Agent(
         cfg,
         interactive=True,

@@ -37,7 +37,9 @@ async def lifespan(app: FastAPI):
     if not settings.auth_required:
         log.warning("APP_PASSWORD / token set nahi — dashboard khula hai. Public deploy se pehle set karo!")
     if not settings.ai_configured:
-        log.warning("SUPERAGENT_API_KEY set nahi hai — AI chat off rahega (manual terminal kaam karega).")
+        log.warning("AI disabled hai — SUPERAGENT_FREE_AI=1 rakho ya API key set karo.")
+    elif settings.free_mode:
+        log.info("Free Auto AI active (Pollinations, no key required — ~1 req/45s). Fast/private quota ke liye GROQ_API_KEY / GEMINI_API_KEY / OPENROUTER_API_KEY set karo.")
     if settings.allow_shell:
         log.warning("Shell mode ON hai — approval + blocklist active hai, phir bhi dhyan se.")
     log.info("%s %s ready | tools=%s | approvals=%s", APP_NAME, VERSION, catalog.TOTAL_TOOLS,

@@ -240,7 +240,11 @@ async function loadStatus() {
   }
   if (!s.ai.configured) {
     banners.push(
-      `<div class="banner warn">🧠 <strong>OPENROUTER_API_KEY set nahi hai</strong> — AI chat/report analysis off hai. Env var add karke restart karo. (Scans/tools kaam kar rahe hain.)</div>`
+      `<div class="banner warn">🧠 <strong>AI disabled hai</strong> — <code>FREE_AI_FALLBACK=1</code> rakho ya <code>GROQ_API_KEY</code> / <code>GEMINI_API_KEY</code> / <code>OPENROUTER_API_KEY</code> set karke restart karo.</div>`
+    );
+  } else if (s.ai.free_mode) {
+    banners.push(
+      `<div class="banner ok">⚡ <strong>Free Auto AI active</strong> (Pollinations, no key required · ~1 req/45s). Fast/private replies ke liye <code>GROQ_API_KEY</code>, <code>GEMINI_API_KEY</code> ya <code>OPENROUTER_API_KEY</code> set karo. Sensitive secrets mat bhejo.</div>`
     );
   } else if (!scope.allowed_targets || !scope.allowed_targets.length) {
     banners.push(
