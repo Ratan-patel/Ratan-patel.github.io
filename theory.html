@@ -126,6 +126,18 @@
     details.deep{margin-top:12px;background:#06121f;border:1px solid #1b3855;border-radius:7px;padding:10px 14px}
     details.deep summary{cursor:pointer;font:700 13px var(--sans);color:var(--gold)}
     details.deep p{margin:8px 0 0;font-size:13.2px;color:#bfd1e2}
+    .vid-box{margin-top:12px;background:#071423;border:1px solid rgba(217,178,95,.32);border-radius:7px;padding:13px}
+    .vid-box h4{margin:0 0 8px;font:700 11.5px var(--mono);letter-spacing:.08em;color:var(--gold);text-transform:uppercase}
+    .vid-list{display:grid;gap:7px}
+    .vid-item{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:#06111e;border:1px solid #18324c;border-radius:6px;padding:8px 11px;font-size:12.6px}
+    .vid-meta b{color:#fff}
+    .vid-meta span{color:var(--muted);font-size:11.6px}
+    .lang-b{font:700 10px var(--mono);padding:2px 6px;border-radius:4px;background:#1a3653;color:#7dd3fc;margin-right:6px}
+    .lang-b.hi{background:#312e59;color:#ddd6fe}
+    .vid-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .vid-card{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:8px}
+    .player-slot iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:6px;background:#000}
+    @media(max-width:860px){.vid-grid{grid-template-columns:1fr}}
 
     .tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:9px;background:var(--card)}
     table{width:100%;border-collapse:collapse;font-size:13px}
@@ -161,6 +173,7 @@
     </div>
     <nav class="main-nav">
       <a href="#units">8 Theory Units</a>
+      <a href="#videos">24 Video Lectures</a>
       <a href="#sources">Primary Citations</a>
       <a href="#law">IT Act &amp; CERT-In</a>
       <a href="academy.html#live-labs" class="btn gold sm">Practice Labs →</a>
@@ -199,6 +212,17 @@
     </div>
 
     <div class="unit-list" id="unitList"></div>
+  </div>
+</section>
+
+<section class="band alt" id="videos">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-kicker">Verified Public Video Citations · Zero Rehosting</div>
+      <h2>Cited YouTube Lectures &amp; Deep Dives (24 Videos · EN &amp; HI)</h2>
+      <p>Every link below is a <strong>real, verified, public educational video</strong> from university, foundation, vendor, or respected security channels (MIT OpenCourseWare, Microsoft Developer, Andrej Karpathy, MITRE, Computerphile, NahamSec/James Kettle, OktaDev, Databricks, WsCube Cyber Security &amp; The Amit Aryan). Click <em>Play Inline</em> to load via privacy-enhanced <code>youtube-nocookie.com</code> — zero pirated or private uploads.</p>
+    </div>
+    <div class="vid-grid" id="vidGrid"></div>
   </div>
 </section>
 
@@ -287,6 +311,12 @@
         "DNS & CT logs: Authoritative vs recursive resolution, DNSSEC trust chains, SPF/DKIM/DMARC alignment, and passive Certificate Transparency enumeration."
       ],
       pair:"Lab 1 (CIDR/OSINT) + Operation Vajra v2.8.0 (sslscan, passive HTTP/TLS probe, crt.sh)",
+      videos:[
+        {id:"ZkL10eoG1PY", t:"TLS Handshake - EVERYTHING that happens when you visit an HTTPS website", ch:"Practical Networking", l:"EN"},
+        {id:"86cQJ0MMses", t:"TLS Handshake Explained", ch:"Computerphile", l:"EN"},
+        {id:"S4PnMUEgCCw", t:"The TLS Handshake Explained: TLS 1.3 Step by Step", ch:"Core Concept Learning", l:"EN"},
+        {id:"QjPFjd8GJWY", t:"HTTP Request Smuggling Explained (with James Kettle)", ch:"NahamSec", l:"EN"}
+      ],
       deep:"Why TLS 1.3 0-RTT matters for pentesters: Early data allows replaying idempotent-assumed requests if servers fail to track nonces or single-use tickets — never send state-changing POST/payment calls inside 0-RTT without replay protection."
     },
     {
@@ -301,6 +331,11 @@
         "SSRF theory: parser differentials (URL encoding, IPv6/octal forms, DNS rebinding) targeting link-local cloud metadata services (169.254.169.254)."
       ],
       pair:"Lab 2 (Headers/CORS/CSP Grader) + Super Agent v2.4.0 (139 tools) + PortSwigger Labs",
+      videos:[
+        {id:"B7p8dIB7bFg", t:"Novel HTTP/1 Request Smuggling/Desync Attacks with James Kettle", ch:"Off By One Security", l:"EN"},
+        {id:"IooghM6Tw7Q", t:"API authentication explained: API keys, OAuth 2.0 and JWT", ch:"Routebase", l:"EN"},
+        {id:"cKEf8H9cQGM", t:"Ethical Hacking Full Course for Beginners in 5 Hours [Part-1] (2025)", ch:"WsCube Cyber Security", l:"HI"}
+      ],
       deep:"Defense-in-depth for SSRF: Never rely only on regex blacklists. Resolve DNS once, pin the IP, reject RFC 1918/loopback/link-local ranges post-resolution, disable unnecessary redirects, and enforce IMDSv2 hop-limit = 1."
     },
     {
@@ -315,6 +350,11 @@
         "Password & secret storage: Argon2id/scrypt/bcrypt memory-hard KDFs vs fast SHA-256 hashes; Ed25519 asymmetric signing & key rotation lifecycles."
       ],
       pair:"Lab 3 (JWT Inspector + alg=none Downgrade) + Security Lab v2.0.0 WebCrypto APK",
+      videos:[
+        {id:"996OiexHze0", t:"OAuth 2.0 and OpenID Connect (in plain English)", ch:"OktaDev", l:"EN"},
+        {id:"gEIfV3ZSt-8", t:"OAuth 2.0 + PKCE Explained: Authentication, Tokens & Security", ch:"CsMadeEz", l:"EN"},
+        {id:"jgH_x8Jej-Q", t:"PortSwigger - JWT Authentication Bypass Via Weak Signing Key", ch:"theshyhat", l:"EN"}
+      ],
       deep:"Why RFC 9700 deprecates the Implicit Grant: Returning access tokens inside URL fragments leaks tokens into browser history, referrer headers, extensions, and client-side XSS — Authorization Code + PKCE prevents both code interception and mix-up attacks."
     },
     {
@@ -329,6 +369,10 @@
         "Automated bug finding: coverage-guided fuzzing (feedback loop via edge bitmaps), ASan/UBSan sanitizers & differential testing across implementations."
       ],
       pair:"Ratan OS v1.4.1 (ratan-audit sysctl/SSH hardening) + vmctl v2.3.0 QEMU Isolation",
+      videos:[
+        {id:"GqmQg-cszw4", t:"MIT 6.858 Lecture 1: Introduction, Threat Models", ch:"MIT OpenCourseWare", l:"EN"},
+        {id:"xSQxaie_h1o", t:"MIT 6.858 Lecture 3: Buffer Overflow Exploits and Defenses", ch:"MIT OpenCourseWare", l:"EN"}
+      ],
       deep:"Core principle of modern sandboxing: Even if memory corruption achieves code execution inside a parser process, seccomp-bpf + unprivileged namespaces + read-only mounts shrink the blast radius to zero host privileges."
     },
     {
@@ -343,6 +387,10 @@
         "SARIF 2.1.0 schema: standard JSON graph linking tool.driver.rules to physicalLocation, level (error/warning/note) & remediation metadata inside GitHub Code Scanning."
       ],
       pair:"Lab 6 (CVSS v3.1 Calculator + SARIF 2.1.0 Download) + ratan-audit CSV/MD/HTML/SARIF",
+      videos:[
+        {id:"b5JsO1WIIqA", t:"CVSS 4.0 and its Evolving Role in Vulnerability Management", ch:"Nucleus Security", l:"EN"},
+        {id:"AOVBrHdLcMQ", t:"How CVSS 4.0 Will Change The Vulnerability Game Forever", ch:"Hackery", l:"EN"}
+      ],
       deep:"Why CVSS alone is NOT risk prioritization: A CVSS 9.8 bug on an air-gapped lab server with zero exploitability may carry lower real urgency than a CVSS 7.5 actively exploited internet-facing flaw — combine CVSS v4.0 Threat metrics with EPSS & asset criticality."
     },
     {
@@ -357,6 +405,11 @@
         "Purple-team metrics: MTTD (detection latency), MTTC (containment), alert fidelity/false-positive rate & deterministic coverage regression tests."
       ],
       pair:"Research Track (RS-RES 700/800) + Super Agent Evidence Bundles & Hash-Chained Logs",
+      videos:[
+        {id:"Yxv1suJYMI8", t:"MITRE ATT&CK® Framework", ch:"The MITRE Corporation", l:"EN"},
+        {id:"tDgxcJ52Dg8", t:"NIST Cybersecurity Framework 2.0 | Step-by-Step Guide", ch:"CyberPlatter", l:"EN"},
+        {id:"Y2oKE6c6Yjw", t:"NIST CSF 2.0 Explained: How to Use the Cybersecurity Framework", ch:"Enterprise Security Architecture", l:"EN"}
+      ],
       deep:"Tamper-evident forensic integrity: Hashing each log record with the previous record’s SHA-256 digest (H_n = SHA256(H_{n-1} || entry_n)) ensures any silent deletion or edit breaks every downstream checksum during post-incident review."
     },
     {
@@ -371,6 +424,12 @@
         "NIST AI RMF 1.0 (Govern, Map, Measure, Manage): defense-in-depth combines strict tool allowlists, least-privilege tokens, SSRF blocks, human approval gates & automated regression (garak/PyRIT/promptfoo)."
       ],
       pair:"Lab 5 (OWASP LLM01 Risk Analyzer) + Operation Vajra v2.8.0 + Agent Starter v2.3.0",
+      videos:[
+        {id:"DwFVhFdD2fs", t:"AI Red Teaming 101 – Full Course (Episodes 1-10)", ch:"Microsoft Developer", l:"EN"},
+        {id:"zjkBMFhNj_g", t:"[1hr Talk] Intro to Large Language Models", ch:"Andrej Karpathy", l:"EN"},
+        {id:"8FRkRLY-bAY", t:"LLM Security: Practical Protection for AI Developers", ch:"Databricks", l:"EN"},
+        {id:"2imUNsVI9T0", t:"Part 1: AI Pentesting | LLM01 Prompt Injection in Hindi", ch:"The Amit Aryan", l:"HI"}
+      ],
       deep:"Why system-prompt wording alone cannot fix LLM01: Prompting is probabilistic, not an enforceable security boundary. Real safety moves authorization OUT of the model into deterministic policy code, read-only scopes, and explicit human approval for high-impact tool calls."
     },
     {
@@ -385,6 +444,11 @@
         "CERT-In 2022 & ISO/IEC 29147: 6-hour incident reporting, 180-day Indian log retention, NIC/NPL NTP sync, and ethical coordinated vulnerability disclosure (no ransom/extortion)."
       ],
       pair:"Academy #darkweb-cti (3-Hop Onion Visualizer + OPSEC Checklist) + Research Proposal Builder",
+      videos:[
+        {id:"QRYzre4bf7I", t:"How TOR Works", ch:"Computerphile", l:"EN"},
+        {id:"oiR2mvep_nQ", t:"Web vs Internet (Deep Dark Web Pt1)", ch:"Computerphile", l:"EN"},
+        {id:"cQYACLLAPOw", t:"Information Technology Act 2000 / Cyber Law India (Sec 65-71)", ch:"STAARKEN INFOSEC", l:"EN"}
+      ],
       deep:"Why v3 .onion addresses are 56 chars: Base32 encoding of [32-byte Ed25519 public key || 2-byte truncated SHA3-256 checksum || 1-byte version 0x03] = 35 bytes → 56 Base32 characters, self-authenticating the service’s identity without a centralized CA."
     }
   ];
@@ -401,7 +465,8 @@
       cat = b.dataset.cat;
       document.querySelectorAll("#thChips .chip").forEach(x => x.classList.remove("active"));
       b.classList.add("active");
-      render();
+      renderVideoGrid();
+  render();
     });
   });
 
@@ -428,12 +493,58 @@
             <a href="academy.html#live-labs" class="btn mint sm">Launch Live Lab →</a>
           </div>
         </div>
+        <div class="vid-box">
+          <h4>🎬 Cited YouTube Lectures (Official Public Sources)</h4>
+          <div class="vid-list">
+            ${(u.videos || []).map(v => `
+              <div class="vid-item">
+                <div class="vid-meta"><span class="lang-b ${v.l === "HI" ? "hi" : ""}">${v.l}</span><b>${esc(v.t)}</b><br><span>${esc(v.ch)}</span></div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap">
+                  <button type="button" class="btn outline sm" data-play="${v.id}">▶ Play</button>
+                  <a href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener" class="btn sm">YouTube ↗</a>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+          <div class="player-slot" id="slot-${esc(u.code)}"></div>
+        </div>
         <details class="deep">
           <summary>Advanced Deep-Dive Insight (Graduate Level)</summary>
           <p>${esc(u.deep)}</p>
         </details>
       </article>
     `).join("") || `<div class="unit-card"><p>No matching theory units.</p></div>`;
+    document.querySelectorAll("#unitList button[data-play]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const card = btn.closest(".unit-card");
+        const slot = card ? card.querySelector(".player-slot") : null;
+        if (!slot) return;
+        slot.innerHTML = `<iframe style="margin-top:8px" src="https://www.youtube-nocookie.com/embed/${btn.dataset.play}?rel=0&autoplay=1" allow="encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe>`;
+      });
+    });
+  }
+
+  function renderVideoGrid(){
+    const all = UNITS.flatMap(u => (u.videos || []).map(v => ({...v, unit: u.code, cat: u.cat})));
+    document.getElementById("vidGrid").innerHTML = all.map(v => `
+      <article class="vid-card">
+        <div class="utop" style="margin:0"><span class="ucode">${esc(v.unit)} · ${esc(v.cat)}</span><span class="lang-b ${v.l === "HI" ? "hi" : ""}">${v.l}</span></div>
+        <b style="font-size:14.5px;color:#fff">${esc(v.t)}</b>
+        <span style="font-size:12.5px;color:var(--muted)">Channel: ${esc(v.ch)}</span>
+        <div class="player-slot" id="vslot-${v.id}"></div>
+        <div style="margin-top:auto;display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn gold sm" data-vplay="${v.id}">▶ Play Inline</button>
+          <a href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener" class="btn outline sm">Open YouTube ↗</a>
+        </div>
+      </article>
+    `).join("");
+    document.querySelectorAll("button[data-vplay]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const slot = document.getElementById("vslot-" + btn.dataset.vplay);
+        if (!slot) return;
+        slot.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${btn.dataset.vplay}?rel=0&autoplay=1" allow="encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe>`;
+      });
+    });
   }
   document.getElementById("thSearch").addEventListener("input", render);
 
@@ -451,6 +562,9 @@
         "",
         ...u.concepts.map(c => `- ${c}`),
         "",
+        "### Cited YouTube Lectures",
+        ...(u.videos || []).map(v => `- [${v.l}] ${v.t} (${v.ch}) — https://www.youtube.com/watch?v=${v.id}`),
+        "",
         `> **Advanced Insight:** ${u.deep}`,
         ""
       ])
@@ -463,6 +577,7 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   });
 
+  renderVideoGrid();
   render();
 })();
 </script>
