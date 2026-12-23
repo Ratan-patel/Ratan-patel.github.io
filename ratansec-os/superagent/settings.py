@@ -97,9 +97,10 @@ LLM7_FREE_BASE_URL = "https://api.llm7.io/v1"
 LLM7_FREE_MODEL = "gpt-oss:20b"
 
 _PROVIDER_DEFAULTS = (
-    ("SUPERAGENT_API_KEY", "https://openrouter.ai/api/v1", "openai/gpt-4o-mini"),
-    ("OPENROUTER_API_KEY", "https://openrouter.ai/api/v1", "openai/gpt-4o-mini"),
-    ("GROQ_API_KEY", "https://api.groq.com/openai/v1", "llama-3.3-70b-versatile"),
+    ("SUPERAGENT_API_KEY", "https://openrouter.ai/api/v1", "openrouter/free"),
+    ("OPENROUTER_API_KEY", "https://openrouter.ai/api/v1", "openrouter/free"),
+    ("GROQ_API_KEY", "https://api.groq.com/openai/v1", "openai/gpt-oss-120b"),
+    ("CEREBRAS_API_KEY", "https://api.cerebras.ai/v1", "gpt-oss-120b"),
     ("GEMINI_API_KEY", "https://generativelanguage.googleapis.com/v1beta/openai", "gemini-3.5-flash-lite"),
     ("DEEPSEEK_API_KEY", "https://api.deepseek.com/v1", "deepseek-chat"),
     ("OPENAI_API_KEY", "https://api.openai.com/v1", "gpt-4o-mini"),
@@ -117,7 +118,44 @@ def _detect_provider() -> tuple[str, str, str, str]:
             return val, env_name, default_base, default_model
     if _env_bool("SUPERAGENT_FREE_AI", True):
         return "", "POLLINATIONS_FREE", POLLINATIONS_FREE_BASE_URL, POLLINATIONS_FREE_MODEL
-    return "", "", "https://openrouter.ai/api/v1", "openai/gpt-4o-mini"
+    return "", "", "https://openrouter.ai/api/v1", "openrouter/free"
+
+
+def provider_chain(
+    *,
+    primary_base: str = "",
+    primary_model: str = "",
+    primary_key: str = "",
+    primary_source: str = "",
+    include_free: bool = True,
+) -> list[dict[str, Any]]:
+    """Build ordered failover list of configured providers + keyless free fallbacks."""
+    chain: list[dict[str, Any]] = []
+    seen: set[tuple[str, str]] = set()
+
+    def add(name: str, base_url: str, model: str, api_key: str, is_public: bool) -> None:
+        base = base_url.rstrip("/")
+        if not base or (base, model) in seen:
+            return
+        seen.add((base, model))
+        chain.append({
+            "name": name,
+            "base_url": base,
+            "model": model,
+            "api_key": api_key,
+            "is_public": is_public,
+        })
+
+    if primary_key and primary_base:
+        add(primary_source or "PRIMARY", primary_base, primary_model or "openrouter/free", primary_key, False)
+    for env_name, default_base, default_model in _PROVIDER_DEFAULTS:
+        val = _env(env_name)
+        if val:
+            add(env_name, default_base, default_model, val, False)
+    if include_free and _env_bool("SUPERAGENT_FREE_AI", True):
+        add("POLLINATIONS_FREE", POLLINATIONS_FREE_BASE_URL, POLLINATIONS_FREE_MODEL, "", True)
+        add("LLM7_FREE", LLM7_FREE_BASE_URL, LLM7_FREE_MODEL, "", True)
+    return chain
 
 
 @dataclass(frozen=True)

@@ -70,6 +70,7 @@ def save_config(cfg):
 def _detect_env_backend():
     for env_name, backend in (
         ("GROQ_API_KEY", "groq"),
+        ("CEREBRAS_API_KEY", "cerebras"),
         ("GEMINI_API_KEY", "gemini"),
         ("OPENROUTER_API_KEY", "openrouter"),
         ("HF_TOKEN", "huggingface"),

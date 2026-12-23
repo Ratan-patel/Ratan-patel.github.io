@@ -189,6 +189,13 @@ def test_ai_layer() -> None:
             src == "POLLINATIONS_FREE" and "pollinations.ai" in base_url and bool(model),
             f"got {(src, base_url, model)}",
         )
+        from app.config import provider_chain
+        chain = provider_chain(include_free=True)
+        check("multi-provider failover chain includes Pollinations + LLM7", any(p["name"] == "LLM7_FREE" for p in chain))
+        red, rcnt = ai.redact_text_secrets("TOKEN=ghp_1234567890abcdefghijklmno clean=1")
+        check("ASI03 outbound secret redaction works", rcnt == 1 and "[REDACTED:GH_TOKEN]" in red and "clean=1" in red)
+        cname, cargs = ai._parse_call({"function": {"name": "check_scope", "arguments": '```json\n{"target": "example.com",}\n```'}})
+        check("ASI02 tool-arg JSON repair works", cname == "check_scope" and cargs.get("target") == "example.com")
     finally:
         if prev_fb is None:
             os.environ.pop("FREE_AI_FALLBACK", None)

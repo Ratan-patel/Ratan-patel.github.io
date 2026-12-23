@@ -5,10 +5,44 @@ Supports: Groq, Gemini, OpenAI, OpenRouter, Hugging Face Router, Ollama, Custom.
 """
 
 import json
+import re
 import ssl
 import time
 import urllib.error
 import urllib.request
+
+_SECRET_RX = (
+    ("AWS_KEY", re.compile(r"\bAKIA[0-9A-Z]{16}\b")),
+    ("GH_TOKEN", re.compile(r"\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{22,})\b")),
+    ("SK_KEY", re.compile(r"\bsk-(?:proj-|or-v1-)?[A-Za-z0-9_-]{20,}\b")),
+    ("GROQ_KEY", re.compile(r"\bgsk_[A-Za-z0-9]{20,}\b")),
+    ("HF_TOKEN", re.compile(r"\bhf_[A-Za-z0-9]{20,}\b")),
+    ("GOOGLE_KEY", re.compile(r"\bAIza[0-9A-Za-z_-]{32,}\b")),
+    ("PEM_KEY", re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----")),
+)
+
+
+def redact_secrets(text):
+    out = str(text or "")
+    count = 0
+    for label, rx in _SECRET_RX:
+        def _repl(_m, lbl=label):
+            nonlocal count
+            count += 1
+            return "[REDACTED:%s]" % lbl
+        out = rx.sub(_repl, out)
+    return out, count
+
+
+def _redact_messages(messages):
+    cleaned = []
+    for m in messages:
+        if m.get("role") == "system" or not isinstance(m.get("content"), str):
+            cleaned.append(m)
+            continue
+        txt, _ = redact_secrets(m["content"])
+        cleaned.append(dict(m, content=txt))
+    return cleaned
 
 DEFAULTS = {
     "pollinations": {
@@ -21,9 +55,16 @@ DEFAULTS = {
     "groq": {
         "label": "Groq (sabse TEZ + free) — groq.com se key lo",
         "base": "https://api.groq.com/openai/v1",
-        "model": "llama-3.3-70b-versatile",
+        "model": "openai/gpt-oss-120b",
         "needs_key": True,
         "hint": "console.groq.com/keys par free key banao",
+    },
+    "cerebras": {
+        "label": "Cerebras (ultra-fast wafer-scale free tier)",
+        "base": "https://api.cerebras.ai/v1",
+        "model": "gpt-oss-120b",
+        "needs_key": True,
+        "hint": "cloud.cerebras.ai par free key banao",
     },
     "gemini": {
         "label": "Google Gemini (free tier)",
@@ -40,9 +81,9 @@ DEFAULTS = {
         "hint": "huggingface.co/settings/tokens (Inference Providers permission)",
     },
     "openrouter": {
-        "label": "OpenRouter (GPT/Claude/Llama, free models bhi)",
+        "label": "OpenRouter (smart openrouter/free router + paid models)",
         "base": "https://openrouter.ai/api/v1",
-        "model": "meta-llama/llama-3.3-70b-instruct:free",
+        "model": "openrouter/free",
         "needs_key": True,
         "hint": "openrouter.ai/keys",
     },
@@ -70,10 +111,11 @@ DEFAULTS = {
 }
 
 FAST_MODELS = {
-    "groq": "llama-3.3-70b-versatile",
+    "groq": "openai/gpt-oss-120b",
+    "cerebras": "gpt-oss-120b",
     "gemini": "gemini-3.5-flash-lite",
     "huggingface": "Qwen/Qwen2.5-72B-Instruct",
-    "openrouter": "meta-llama/llama-3.3-70b-instruct:free",
+    "openrouter": "openrouter/free",
 }
 
 LLM7_FREE_BASE = "https://api.llm7.io/v1"
@@ -106,9 +148,10 @@ class LLM:
         return h
 
     def _payload(self, messages, tools=None, stream=True):
+        is_public = not self.api_key and ("pollinations.ai" in self.base or "llm7.io" in self.base)
         p = {
             "model": self.model,
-            "messages": messages,
+            "messages": _redact_messages(messages) if is_public else messages,
             "stream": stream,
             "temperature": 0.25,
         }

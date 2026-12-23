@@ -104,10 +104,10 @@ function scanSecrets(){
 }
 const presets={
   free:{provider:'free',model:'openai',base_url:'https://text.pollinations.ai/openai/v1'},
-  groq:{provider:'groq',model:'llama-3.3-70b-versatile',api_key_env:'GROQ_API_KEY'},
+  groq:{provider:'groq',model:'openai/gpt-oss-120b',api_key_env:'GROQ_API_KEY'},
   gemini:{provider:'gemini',model:'gemini-3.5-flash-lite',api_key_env:'GEMINI_API_KEY'},
-  hf:{provider:'huggingface',model:'Qwen/Qwen2.5-Coder-32B-Instruct',api_key_env:'HF_TOKEN'},
-  openrouter:{provider:'openrouter',model:'deepseek/deepseek-chat',api_key_env:'OPENROUTER_API_KEY'},
+  hf:{provider:'huggingface',model:'openai/gpt-oss-120b:fastest',api_key_env:'HF_TOKEN'},
+  openrouter:{provider:'openrouter',model:'openrouter/free',api_key_env:'OPENROUTER_API_KEY'},
   ollama:{provider:'ollama',model:'qwen2.5-coder:7b',base_url:'http://127.0.0.1:11434'}
 };
 function genCfg(){

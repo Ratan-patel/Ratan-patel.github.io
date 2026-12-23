@@ -49,6 +49,14 @@ def main() -> int:
         os.environ["GROQ_API_KEY"] = "gsk_test_only"
         _gk, _gsrc, _gbase, _gmodel = _detect_provider()
         check(_gsrc == "GROQ_API_KEY" and "api.groq.com" in _gbase, "GROQ_API_KEY auto-selects Groq endpoint")
+        from superagent.settings import provider_chain
+        from superagent.agent import _parse_call, redact_text_secrets
+        _chain = provider_chain(include_free=True)
+        check(len(_chain) >= 3 and _chain[-1]["name"] == "LLM7_FREE", "multi-provider failover chain built")
+        _red, _rcnt = redact_text_secrets("key=sk-1234567890abcdefghijklmnop safe=ok")
+        check(_rcnt == 1 and "[REDACTED:SK_KEY]" in _red and "safe=ok" in _red, "ASI03 secret redaction scrubs keys")
+        _cname, _cargs, _ = _parse_call({"function": {"name": "check_scope", "arguments": '```json\n{"target": "lab.local",}\n```'}})
+        check(_cname == "check_scope" and _cargs.get("target") == "lab.local", "ASI02 tool-arg JSON repair works")
     finally:
         if _prev_groq is None:
             os.environ.pop("GROQ_API_KEY", None)
