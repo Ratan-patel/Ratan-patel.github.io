@@ -35,3 +35,15 @@ ratansec-os/superagent/android/**/build/
 ratansec-os/superagent/android/.gradle/
 ratansec-os/superagent/android/local.properties
 ratansec-os/superagent/android/out/
+ratan-ai-android/**/build/
+ratan-ai-android/.gradle/
+ratan-ai-android/local.properties
+ratan-ai-android/*.apk
+ratan-agent/android/**/build/
+ratan-agent/android/.gradle/
+ratan-agent/android/local.properties
+ratan-agent/android/*.apk
+vajra/android/**/build/
+vajra/android/.gradle/
+vajra/android/local.properties
+vajra/android/*.apk
