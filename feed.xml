@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>RatanSec Ethical Hacking Academy — Updates, Labs &amp; Curricula</title>
+    <link>https://ratan-patel.github.io/academy.html</link>
+    <description>Independent private cybersecurity academy by Ratan Kumar Patel (CEH v12, ECC92840): 4 tracks (Diploma, Degree-Track, Master's-Level RS-MS 600, Research Fellowship RS-RES 700/800), 6 live browser labs, Authorized Dark-Web CTI lab, Theory Library &amp; open-source toolkits.</description>
+    <language>en</language>
+    <lastBuildDate>Wed, 23 Dec 2026 08:30:00 +0000</lastBuildDate>
+    <atom:link href="https://ratan-patel.github.io/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Advanced Ethical Hacking Theory &amp; Standards Library (OWASP 2025, NIST SP 800-61 Rev. 3, RFC 9700, Tor v3)</title>
+      <link>https://ratan-patel.github.io/theory.html</link>
+      <guid>https://ratan-patel.github.io/theory.html</guid>
+      <pubDate>Wed, 23 Dec 2026 08:28:00 +0000</pubDate>
+      <description>8 graduate-level technical theory units synthesized from official OWASP, NIST, MITRE, FIRST CVSS v4.0, IETF RFC, Tor rend-spec-v3, IT Act 2000/2008 &amp; CERT-In 2022 standards, paired with live practical labs.</description>
+    </item>
+    <item>
+      <title>RatanSec Academy 3D Portal — 4 Tracks, Authorized Dark-Web CTI &amp; 3-Hop Onion Visualizer</title>
+      <link>https://ratan-patel.github.io/academy.html</link>
+      <guid>https://ratan-patel.github.io/academy.html</guid>
+      <pubDate>Wed, 23 Dec 2026 08:22:00 +0000</pubDate>
+      <description>Explore Diploma, Applied Degree-Track, Master's-Level &amp; Research Fellowship programs with 3D cyber-globe graphics, 6 live browser labs, 32 sec tools, 3 mini CTFs, OPSEC checklist &amp; worldwide EN/HI admissions.</description>
+    </item>
+    <item>
+      <title>Master's-Level Cybersecurity Curriculum (RS-MS 600, 36 Credits, 4 Terms)</title>
+      <link>https://ratan-patel.github.io/masters-curriculum.html</link>
+      <guid>https://ratan-patel.github.io/masters-curriculum.html</guid>
+      <pubDate>Wed, 23 Dec 2026 08:14:00 +0000</pubDate>
+      <description>Original 36-credit graduate-level curriculum (17 modules, 3 tracks: Offensive Systems, AI/LLM Red Teaming, CTI/DFIR) with interactive study-plan builder and JSON/Markdown export.</description>
+    </item>
+    <item>
+      <title>Research Fellowship &amp; Doctoral-Prep Curriculum (RS-RES 700/800, 4 Phases)</title>
+      <link>https://ratan-patel.github.io/research-curriculum.html</link>
+      <guid>https://ratan-patel.github.io/research-curriculum.html</guid>
+      <pubDate>Wed, 23 Dec 2026 08:14:00 +0000</pubDate>
+      <description>12-month applied cybersecurity research track with 8 ready-to-launch capstone topics, 12-slot reading seminar tracker &amp; interactive IMRaD proposal builder.</description>
+    </item>
+    <item>
+      <title>Worldwide Live Cybersecurity Training &amp; Mentorship (English &amp; Hindi)</title>
+      <link>https://ratan-patel.github.io/training.html</link>
+      <guid>https://ratan-patel.github.io/training.html</guid>
+      <pubDate>Tue, 22 Dec 2026 08:00:00 +0000</pubDate>
+      <description>Live online 1-on-1 &amp; small-batch ethical hacking, VAPT, Dark-Web OSINT &amp; AI red teaming classes across IST, GST, GMT &amp; EST timezones.</description>
+    </item>
+    <item>
+      <title>Unified Open-Source Downloads Hub — APKs, Ratan OS Debian ISOs &amp; AI Security Agents</title>
+      <link>https://ratan-patel.github.io/downloads.html</link>
+      <guid>https://ratan-patel.github.io/downloads.html</guid>
+      <pubDate>Tue, 22 Dec 2026 08:00:00 +0000</pubDate>
+      <description>Direct GitHub release downloads for Operation Vajra v2.8.0, Super Agent v2.4.0, RATAN CLI v2.5.0, Ratan OS Live 7.3 &amp; Toolkit v1.4.1 ISOs, vmctl v2.3.0 &amp; Security Lab v2.0.0.</description>
+    </item>
+  </channel>
+</rss>
