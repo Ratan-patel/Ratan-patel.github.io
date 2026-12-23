@@ -13,6 +13,18 @@
     <priority>0.98</priority>
   </url>
   <url>
+    <loc>https://ratan-patel.github.io/masters-curriculum.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.96</priority>
+  </url>
+  <url>
+    <loc>https://ratan-patel.github.io/research-curriculum.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.96</priority>
+  </url>
+  <url>
     <loc>https://ratan-patel.github.io/training.html</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>

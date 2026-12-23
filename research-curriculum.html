@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Research Fellowship &amp; Doctoral-Prep Curriculum (RS-RES 700/800) — RatanSec Academy</title>
+  <meta name="description" content="Original 12-month cybersecurity research fellowship curriculum (RS-RES 700/800) by RatanSec Academy — literature seminars, experimental AI/systems labs, artifact evaluation, IMRaD research proposal builder & responsible disclosure ethics.">
+  <meta name="author" content="Ratan Kumar Patel">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <link rel="canonical" href="https://ratan-patel.github.io/research-curriculum.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="RatanSec Research Fellowship & Doctoral-Prep Curriculum">
+  <meta property="og:description" content="4-phase applied cybersecurity research track with 8 original capstone research topics, 12-paper reading tracker & interactive IMRaD proposal builder.">
+  <meta property="og:url" content="https://ratan-patel.github.io/research-curriculum.html">
+  <meta property="og:image" content="https://ratan-patel.github.io/assets/og-cover.png">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Course",
+    "name": "RatanSec Cybersecurity & AI Security Research Fellowship (RS-RES 700/800 Series)",
+    "description": "Original independent private academy 12-month non-degree research fellowship covering security literature seminars, reproducible benchmarking, artifact evaluation, open-source security tool engineering, IMRaD manuscript writing, and coordinated disclosure ethics.",
+    "provider": {
+      "@type": "EducationalOrganization",
+      "name": "RatanSec Academy",
+      "url": "https://ratan-patel.github.io/academy.html",
+      "telephone": "+91-8700914564",
+      "email": "mailto:patelratan460@gmail.com"
+    },
+    "educationalCredentialAwarded": "Independent Private Academy Research Fellowship Record (Non-Degree)",
+    "inLanguage": ["en", "hi"],
+    "hasCourseInstance": { "@type": "CourseInstance", "courseMode": "online" },
+    "offers": { "@type": "Offer", "price": "14999", "priceCurrency": "INR", "url": "https://ratan-patel.github.io/academy.html#admissions" }
+  }
+  </script>
+
+  <style>
+    :root{
+      --navy:#071320; --navy2:#0c1f33; --slate:#132a42; --line:#213d59;
+      --card:#0d1e30; --txt:#f1f5f9; --muted:#9cb2c9;
+      --gold:#d9b25f; --mint:#34d399; --cyan:#38bdf8; --violet:#a78bfa;
+      --serif:Georgia,"Times New Roman",serif;
+      --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+      --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:var(--navy);color:var(--txt);font:15px/1.62 var(--sans)}
+    a{color:inherit}
+    code{background:#05111e;padding:1px 5px;border-radius:4px;font:12px var(--mono);color:#c4b5fd;border:1px solid #2b2956}
+    .wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+    section.band{padding:52px 0;border-bottom:1px solid #162b42;scroll-margin-top:86px}
+    section.band.alt{background:#091827}
+
+    .utility{background:#040b14;border-bottom:1px solid rgba(167,139,250,.32);font:600 12px var(--sans);color:#c7d7e8}
+    .utility .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 20px;flex-wrap:wrap}
+    .utility a{text-decoration:none;color:#b8cbe0}
+    .utility a:hover{color:var(--gold)}
+
+    header.site-hd{position:sticky;top:0;z-index:40;background:rgba(7,19,32,.96);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+    .hd-in{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 0;flex-wrap:wrap}
+    .brand strong{display:block;font:700 18px/1.05 var(--serif);color:#fff}
+    .brand span{display:block;font:600 10px/1.3 var(--mono);letter-spacing:.12em;color:var(--violet);text-transform:uppercase}
+    nav.main-nav{display:flex;gap:16px;align-items:center;flex-wrap:wrap;font-size:13px;font-weight:600;color:#d6e3f0}
+    nav.main-nav a{text-decoration:none}
+    nav.main-nav a:hover{color:var(--gold)}
+
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 16px;border-radius:6px;border:1px solid var(--line);font:700 13px var(--sans);text-decoration:none;cursor:pointer;background:var(--slate);color:#fff;transition:.16s}
+    .btn:hover{border-color:var(--gold);transform:translateY(-1px)}
+    .btn.gold{background:var(--gold);border-color:var(--gold);color:#09131f}
+    .btn.mint{background:var(--mint);border-color:var(--mint);color:#052116}
+    .btn.outline{background:transparent;border-color:rgba(167,139,250,.55);color:#ddd6fe}
+    .btn.sm{padding:6px 11px;font-size:12px}
+
+    .hero{background:radial-gradient(circle at 80% 18%,rgba(167,139,250,.16),transparent 42%),radial-gradient(circle at 12% 85%,rgba(217,178,95,.1),transparent 40%),linear-gradient(180deg,#081726 0%,#071320 100%);border-bottom:1px solid var(--line);padding:48px 0 44px}
+    .eyebrow{display:inline-block;font:700 11px var(--mono);letter-spacing:.14em;color:#c4b5fd;text-transform:uppercase;border-left:3px solid var(--violet);padding-left:10px;margin-bottom:12px}
+    h1{font:700 clamp(30px,4.5vw,50px)/1.08 var(--serif);margin:0 0 14px;color:#fff}
+    h1 em{font-style:normal;color:var(--violet)}
+    .hero-lead{color:#c2d4e6;font-size:16.5px;max-width:780px;margin:0 0 20px}
+    .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:22px 0 24px}
+    .stat-box{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--violet);border-radius:8px;padding:14px 16px}
+    .stat-box b{display:block;font:700 26px/1.1 var(--serif);color:#ddd6fe}
+    .stat-box span{font-size:12px;color:var(--muted)}
+    .disclaimer{margin-top:18px;border:1px solid rgba(217,178,95,.34);background:rgba(217,178,95,.07);border-radius:8px;padding:12px 16px;font-size:13px;color:#f3dfb0}
+
+    .sec-kicker{font:700 11px var(--mono);letter-spacing:.14em;color:var(--violet);text-transform:uppercase;margin-bottom:6px}
+    .sec-head{max-width:780px;margin-bottom:24px}
+    .sec-head h2{font:700 clamp(24px,3.4vw,36px)/1.14 var(--serif);margin:0 0 8px}
+    .sec-head p{margin:0;color:var(--muted)}
+
+    .phase-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+    .pbox{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--violet);border-radius:9px;padding:22px;display:flex;flex-direction:column;gap:8px}
+    .pbox.p2{border-top-color:var(--cyan)}
+    .pbox.p3{border-top-color:var(--mint)}
+    .pbox.p4{border-top-color:var(--gold)}
+    .pbox .plbl{font:700 11px var(--mono);color:#c4b5fd;letter-spacing:.1em;text-transform:uppercase}
+    .pbox h3{margin:0;font:700 21px var(--serif)}
+    .pbox p{margin:0;font-size:13.5px;color:var(--muted)}
+    .pbox ul{margin:0;padding-left:18px;font-size:13px;color:#d6e4f2}
+    .pbox li{margin:4px 0}
+
+    .topic-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+    .tcard{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px;display:flex;flex-direction:column;gap:8px}
+    .tcard h3{margin:0;font:700 18px var(--serif)}
+    .tcard p{margin:0;font-size:13px;color:var(--muted)}
+    .tmeta{display:flex;gap:6px;flex-wrap:wrap}
+    .tag{background:#12253e;border:1px solid #28466d;color:#c4b5fd;padding:2px 7px;border-radius:4px;font:600 11px var(--mono)}
+
+    .sem-bar{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+    .sem-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .sem-item{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:7px;padding:12px 14px;cursor:pointer;font-size:13px}
+    .sem-item b{display:block;color:#fff;margin-bottom:2px}
+    .sem-item span{color:var(--muted);font-size:12px}
+
+    .builder{display:grid;grid-template-columns:1fr 1fr;gap:20px;background:var(--card);border:1px solid rgba(167,139,250,.38);border-radius:10px;padding:22px}
+    label.fld{display:block;font:600 12px var(--sans);color:var(--muted);margin:8px 0 3px}
+    input[type=text],select,textarea{width:100%;padding:9px 11px;border-radius:6px;border:1px solid var(--line);background:#06111d;color:#fff;font:13px var(--mono)}
+    .preview{background:#040c15;border:1px solid #1b3854;border-radius:8px;padding:14px;font:12px/1.55 var(--mono);color:#a5f3fc;white-space:pre-wrap;word-break:break-word;max-height:420px;overflow:auto}
+
+    .cta-row{display:flex;gap:10px;flex-wrap:wrap}
+    footer{background:#040b14;border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-size:13px}
+    .ft-grid{display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px}
+
+    @media(max-width:900px){
+      .stats-row,.phase-grid,.topic-grid,.sem-grid,.builder{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+
+<div class="utility">
+  <div class="wrap">
+    <span><strong>RatanSec Academy</strong> · Research Fellowship Specification (<code>RS-RES 700/800</code> Series)</span>
+    <div style="display:flex;gap:14px;flex-wrap:wrap">
+      <a href="academy.html">← Academy Portal</a>
+      <a href="masters-curriculum.html">← Master’s RS-MS 600</a>
+      <a href="downloads.html">Open-Source Suite ⤓</a>
+    </div>
+  </div>
+</div>
+
+<header class="site-hd">
+  <div class="wrap hd-in">
+    <div class="brand">
+      <strong>RatanSec Research Fellowship</strong>
+      <span>RS-RES 700/800 · Applied Security Science</span>
+    </div>
+    <nav class="main-nav">
+      <a href="#phases">4 Phases</a>
+      <a href="#topics">8 Research Topics</a>
+      <a href="#seminar">Reading Seminar</a>
+      <a href="#proposal">Proposal Builder</a>
+      <a href="academy.html#admissions" class="btn gold sm">Apply (₹14,999)</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <span class="eyebrow">Doctoral-Style Applied Research Track · Independent Private Fellowship</span>
+    <h1>Turn Offensive Practice Into <em>Published Security Research</em>.</h1>
+    <p class="hero-lead">Designed around the methodological rigor of top systems &amp; AI-security research labs (paper seminars, controlled benchmarks, artifact evaluation badges, IMRaD writing &amp; coordinated disclosure) — upgraded with direct engineering inside our live open-source security ecosystem.</p>
+    <div class="stats-row">
+      <div class="stat-box"><b>4 Phases</b><span>12-Month Research Lifecycle</span></div>
+      <div class="stat-box"><b>8 Topics</b><span>Ready-to-Launch Capstones</span></div>
+      <div class="stat-box"><b>3 Badges</b><span>Functional · Reusable · Available</span></div>
+      <div class="stat-box"><b>₹14,999</b><span>Fellowship Mentorship (INR)</span></div>
+    </div>
+    <div class="cta-row">
+      <a href="#proposal" class="btn gold">Launch IMRaD Proposal Builder</a>
+      <a href="#topics" class="btn outline">Browse 8 Research Capstones</a>
+      <a href="masters-curriculum.html" class="btn">← Master’s RS-MS 600 Track</a>
+    </div>
+    <div class="disclaimer">
+      <strong>Academic &amp; Legal Ethics Notice:</strong> This is an <strong>independent private research fellowship curriculum</strong> — <em>not</em> a UGC/AICTE-accredited Ph.D. or M.Tech degree. All vulnerability research must target owned, synthetic, or explicitly written-authorized systems following CERT-In / ISO 29147 coordinated vulnerability disclosure and IT Act 2000/2008.
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="phases">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-kicker">Fellowship Lifecycle · RS-RES 700 / 800 Series</div>
+      <h2>4-Phase Original Research Methodology</h2>
+      <p>From structured literature critique to a reproducible open-source tool, verified evidence bundle, and viva defense.</p>
+    </div>
+    <div class="phase-grid">
+      <article class="pbox">
+        <span class="plbl">Phase 1 · Months 1–3 · RS-701 / RS-702</span>
+        <h3>Literature Seminar, Threat Model &amp; Ethics Board</h3>
+        <p>Learn how top security venues (IEEE S&amp;P, ACM CCS, USENIX Security, NDSS, NeurIPS) formulate falsifiable research questions.</p>
+        <ul>
+          <li>Critique 12 seminal papers across Systems, Web, Crypto, AI Safety &amp; CTI</li>
+          <li>Define adversarial capabilities, trust boundaries &amp; non-goals</li>
+          <li>Pass ethical RoE &amp; synthetic-data safety review before coding</li>
+          <li><strong>Deliverable:</strong> Literature Survey Matrix + 2-page Research Proposal</li>
+        </ul>
+      </article>
+      <article class="pbox p2">
+        <span class="plbl">Phase 2 · Months 4–6 · RS-703 / RS-704</span>
+        <h3>Controlled Experiments, Fuzzing &amp; Benchmarking</h3>
+        <p>Move beyond anecdotes with repeatable hypotheses, ablations, baselines, confidence intervals &amp; clean negative controls.</p>
+        <ul>
+          <li>Build isolated QEMU/Docker lab harnesses (<code>vmctl v2.3.0</code> + <code>Ratan OS</code>)</li>
+          <li>Measure Attack Success Rate (ASR), recall/precision &amp; runtime overhead</li>
+          <li>Authorized passive CTI &amp; Tor v3 metadata ethics (zero illicit collection)</li>
+          <li><strong>Deliverable:</strong> Versioned benchmark dataset + raw experiment logs</li>
+        </ul>
+      </article>
+      <article class="pbox p3">
+        <span class="plbl">Phase 3 · Months 7–9 · RS-705 / RS-706</span>
+        <h3>Open-Source Tool Engineering &amp; Artifact Evaluation</h3>
+        <p>Package research into a CI-tested open-source tool targeting reproducible artifact evaluation badges (modeled on community norms).</p>
+        <ul>
+          <li>Ship Python / Kotlin / TypeScript repo with automated tests &amp; docs</li>
+          <li>Emit standard <code>SARIF 2.1.0</code>, JSON, CSV &amp; SHA-256 evidence bundles</li>
+          <li>Target <strong>Available</strong>, <strong>Functional</strong> &amp; <strong>Reusable</strong> artifact checklist</li>
+          <li><strong>Deliverable:</strong> Tagged GitHub Release + reproducible runbook / ISO</li>
+        </ul>
+      </article>
+      <article class="pbox p4">
+        <span class="plbl">Phase 4 · Months 10–12 · RS-899</span>
+        <h3>IMRaD Manuscript, Disclosure &amp; Thesis Defense</h3>
+        <p>Synthesize results into an executive + peer-review-ready technical paper, complete ethical disclosure drill &amp; defend live.</p>
+        <ul>
+          <li>IMRaD structure: Abstract, Threat Model, Method, Eval, Limitations, Ethics</li>
+          <li>Responsible / coordinated vulnerability disclosure simulation (CERT-In style)</li>
+          <li>Open threats-to-validity section (honest limits &amp; reproducibility gaps)</li>
+          <li><strong>Deliverable:</strong> Technical Paper PDF/MD + 30-min Oral Viva Defense</li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="topics">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-kicker">Curated Original Topics · 2026–2027 Agenda</div>
+      <h2>8 Ready-to-Launch Research Capstone Tracks</h2>
+      <p>Select any topic to auto-load it into the IMRaD Proposal Builder below, or invent your own.</p>
+    </div>
+    <div class="topic-grid" id="topicGrid"></div>
+  </div>
+</section>
+
+<section class="band alt" id="seminar">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-kicker">Graduate Reading Group · Local Progress Saved</div>
+      <h2>12-Slot Security Research Reading Seminar</h2>
+      <p>Core research domains every fellow reviews (2-page structured critique per theme: Problem → Threat Model → Key Idea → Weaknesses → Follow-up).</p>
+    </div>
+    <div class="sem-bar">
+      <div><strong id="semCount">0 / 12</strong> seminar themes reviewed</div>
+      <button type="button" class="btn sm" id="semReset">Reset Progress</button>
+    </div>
+    <div class="sem-grid" id="semGrid"></div>
+  </div>
+</section>
+
+<section class="band" id="proposal">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-kicker">Interactive Research Tool</div>
+      <h2>IMRaD Research Proposal &amp; Defense Generator</h2>
+      <p>Draft a structured research fellowship proposal right in your browser, download it as Markdown, and send it for faculty review.</p>
+    </div>
+    <div class="builder">
+      <div>
+        <label class="fld" for="pName">Researcher / Fellow Name</label>
+        <input id="pName" type="text" placeholder="e.g. Aarav Sharma">
+        <label class="fld" for="pTitle">Proposed Research Title</label>
+        <input id="pTitle" type="text" value="Evaluating Indirect Prompt-Injection Defenses in Tool-Calling Security Agents">
+        <label class="fld" for="pDomain">Primary Research Domain</label>
+        <select id="pDomain">
+          <option>AI Security &amp; Agentic LLM Safety</option>
+          <option>Web, API &amp; Authorization Verification</option>
+          <option>Operating Systems, Sandboxing &amp; Fuzzing</option>
+          <option>Authorized Dark-Web CTI &amp; Threat Intelligence</option>
+          <option>Supply-Chain, SBOM &amp; DevSecOps Automation</option>
+        </select>
+        <label class="fld" for="pThreat">Threat Model &amp; Trust Boundary</label>
+        <input id="pThreat" type="text" value="Untrusted retrieved web/tool output reaching a local LLM agent with scoped read-only tools">
+        <label class="fld" for="pHyp">Testable Hypothesis</label>
+        <input id="pHyp" type="text" value="Strict XML/role delimiting plus human approval gates reduces tool-misuse ASR below 5% with <150ms latency">
+        <label class="fld" for="pTool">Baseline Open-Source Tool / Range</label>
+        <input id="pTool" type="text" value="Operation Vajra v2.8.0 + garak + promptfoo">
+        <label class="fld" for="pMetrics">Evaluation Metrics</label>
+        <input id="pMetrics" type="text" value="Attack Success Rate (ASR), False-Positive Refusal Rate, Median Latency, SARIF Coverage">
+        <div class="cta-row" style="margin-top:14px">
+          <button type="button" class="btn gold" id="btnDlProp">⤓ Download Proposal (.md)</button>
+          <button type="button" class="btn mint" id="btnWaProp">💬 Send Summary to Faculty</button>
+        </div>
+      </div>
+      <div>
+        <div style="font:700 11px var(--mono);color:var(--gold);margin-bottom:6px;letter-spacing:.08em">LIVE IMRaD MARKDOWN PREVIEW</div>
+        <div class="preview" id="propPreview"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap ft-grid">
+    <div><strong style="font-family:var(--serif);color:#fff">RatanSec Academy</strong> · Research Fellowship Curriculum (Non-Degree) · Contact: +91-8700914564 · patelratan460@gmail.com</div>
+    <div style="display:flex;gap:14px;flex-wrap:wrap">
+      <a href="academy.html">Academy Portal</a>
+      <a href="masters-curriculum.html">Master’s RS-MS 600</a>
+      <a href="red-team-adversary-simulation.html">8-Wk Red Team Track</a>
+      <a href="acceptable-use.html">Acceptable Use</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  const TOPICS = [
+    {id:"R1", domain:"AI Security & Agentic LLM Safety", title:"Multi-Turn Indirect Prompt-Injection Benchmarks for Tool-Calling Agents", hyp:"Structured tool-output quarantine reduces cross-turn hijacking ASR across synthetic recon tasks.", tool:"Operation Vajra v2.8.0 + promptfoo", metrics:"ASR, False Refusals, Token Overhead"},
+    {id:"R2", domain:"Supply-Chain, SBOM & DevSecOps Automation", title:"Automated SARIF 2.1.0 Correlation & False-Positive Deduplication Engine", hyp:"AST + CVSS context correlation cuts duplicate alerts from multi-scanner CI pipelines by ≥40%.", tool:"Super Agent v2.4.0 + trivy + semgrep", metrics:"Precision, Recall, Triage Time"},
+    {id:"R3", domain:"Operating Systems, Sandboxing & Fuzzing", title:"Configuration Drift & Hardening Regression Detection for Live Debian ISOs", hyp:"Automated sysctl/SSH baseline diffing catches unsafe image regressions before release publication.", tool:"Ratan OS v1.4.1 + vmctl v2.3.0", metrics:"Rule Coverage, Build Time, Drift Rate"},
+    {id:"R4", domain:"Authorized Dark-Web CTI & Threat Intelligence", title:"Passive Lookalike & Brand-Exposure Detection Across Authorized Public CT Logs", hyp:"Lightweight lexical + cert-timeline features prioritize real phishing infrastructure over benign mirrors.", tool:"VAJRA v2.8.0 + crt.sh + deepdarkcti", metrics:"ROC-AUC, Precision@20, Alert Noise"},
+    {id:"R5", domain:"AI Security & Agentic LLM Safety", title:"Guardrail Latency-vs-Recall Tradeoffs on Offline Mobile / Edge LLMs", hyp:"Tiered deterministic regex + compact classifier filtering beats single-pass LLM judges on Termux hardware.", tool:"RATAN CLI v2.5.0 + Security Lab v2.0", metrics:"F1 Score, p95 Latency, RAM Usage"},
+    {id:"R6", domain:"Web, API & Authorization Verification", title:"Synthetic BOLA/IDOR Multi-Tenant Test-Case Generation from OpenAPI Specs", hyp:"Differential cross-role replay using declared OpenAPI auth matrices flags authz gaps with low noise.", tool:"Super Agent v2.4.0 + OWASP ZAP", metrics:"True Positives, False Alarms, Endpoint Coverage"},
+    {id:"R7", domain:"Operating Systems, Sandboxing & Fuzzing", title:"Tamper-Evident Hash-Chained Audit Ledgers for Autonomous Security Agents", hyp:"Append-only SHA-256 chain verification detects single-record deletion or reordering in <5ms overhead.", tool:"Operation Vajra v2.8.0 + Agent Starter v2.3.0", metrics:"Verification Latency, Storage Cost, Tamper Recall"},
+    {id:"R8", domain:"Supply-Chain, SBOM & DevSecOps Automation", title:"Empirical Study of Secret-Masking Rules & High-Entropy False Positives", hyp:"Rule + entropy + variable-context scoring outperforms regex-only scanners on sample .env corpora.", tool:"RATAN CLI v2.5.0 (/audit-secrets)", metrics:"Precision, Recall, Masked-Key Accuracy"}
+  ];
+
+  const SEMINARS = [
+    ["01 · OS Isolation", "Capabilities, seccomp-bpf, namespaces & privilege separation design"],
+    ["02 · Memory Safety", "Control-flow integrity, ASan/UBSan & coverage-guided fuzzing limits"],
+    ["03 · Web & Browser", "Same-Origin Policy, CSP bypass classes & modern Chromium isolation"],
+    ["04 · API & AuthZ", "Formalizing multi-tenant OAuth/OIDC & JWT algorithm confusion flaws"],
+    ["05 · Applied Crypto", "Protocol downgrade lessons, TLS 1.3 design & nonce-reuse failures"],
+    ["06 · LLM Prompt Injection", "Direct/indirect instruction hijacking in RAG & autonomous agents"],
+    ["07 · Adversarial ML", "Evasion, poisoning, memorization & realistic threat-model assumptions"],
+    ["08 · Agent Tool Safety", "Sandboxing MCP/tool calls, SSRF blocks & human-in-the-loop approvals"],
+    ["09 · Supply Chain", "Reproducible builds, SBOM integrity & CI secret-leak economics"],
+    ["10 · CTI & Measurement", "Internet-scale passive measurement ethics & CT-log bias handling"],
+    ["11 · Artifact Evaluation", "Designing repeatable benchmarks, baselines, ablations & open datasets"],
+    ["12 · Responsible Disclosure", "Coordinated disclosure timelines, severity calibration & legal ethics"]
+  ];
+
+  function esc(s){ return String(s).replace(/[&<>"]/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch])); }
+
+  document.getElementById("topicGrid").innerHTML = TOPICS.map(t => `
+    <article class="tcard">
+      <div class="tmeta"><span class="tag">${esc(t.id)}</span><span class="tag">${esc(t.domain)}</span></div>
+      <h3>${esc(t.title)}</h3>
+      <p><strong>Hypothesis:</strong> ${esc(t.hyp)}</p>
+      <p><strong>Baseline:</strong> <code>${esc(t.tool)}</code> · <strong>Metrics:</strong> ${esc(t.metrics)}</p>
+      <div style="margin-top:auto;padding-top:6px"><button type="button" class="btn outline sm" data-topic="${esc(t.id)}">Load Into Proposal Builder →</button></div>
+    </article>
+  `).join("");
+
+  document.querySelectorAll("[data-topic]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const t = TOPICS.find(x => x.id === btn.dataset.topic);
+      if (!t) return;
+      document.getElementById("pTitle").value = t.title;
+      document.getElementById("pDomain").value = t.domain;
+      document.getElementById("pHyp").value = t.hyp;
+      document.getElementById("pTool").value = t.tool;
+      document.getElementById("pMetrics").value = t.metrics;
+      buildPreview();
+      document.getElementById("proposal").scrollIntoView({behavior:"smooth"});
+    });
+  });
+
+  // Reading seminar tracker
+  const SEM_KEY = "ratansec_res_sem_v1";
+  let done = new Set();
+  try {
+    const r = JSON.parse(localStorage.getItem(SEM_KEY) || "[]");
+    if (Array.isArray(r)) r.forEach(x => done.add(x));
+  } catch(e){}
+  function saveSem(){ try { localStorage.setItem(SEM_KEY, JSON.stringify([...done])); } catch(e){} }
+  function renderSem(){
+    document.getElementById("semGrid").innerHTML = SEMINARS.map((s, i) => `
+      <label class="sem-item"><input type="checkbox" data-sem="${i}" ${done.has(i) ? "checked" : ""}><div><b>${esc(s[0])}</b><span>${esc(s[1])}</span></div></label>
+    `).join("");
+    document.getElementById("semCount").textContent = `${done.size} / ${SEMINARS.length}`;
+    document.querySelectorAll("[data-sem]").forEach(cb => {
+      cb.addEventListener("change", () => {
+        const idx = Number(cb.dataset.sem);
+        if (cb.checked) done.add(idx); else done.delete(idx);
+        saveSem();
+        document.getElementById("semCount").textContent = `${done.size} / ${SEMINARS.length}`;
+      });
+    });
+  }
+  document.getElementById("semReset").addEventListener("click", () => { done = new Set(); saveSem(); renderSem(); });
+
+  // Proposal builder
+  function getMd(){
+    const name = (document.getElementById("pName").value || "Prospective Fellow").trim();
+    const title = document.getElementById("pTitle").value.trim();
+    const dom = document.getElementById("pDomain").value;
+    const thr = document.getElementById("pThreat").value.trim();
+    const hyp = document.getElementById("pHyp").value.trim();
+    const tool = document.getElementById("pTool").value.trim();
+    const met = document.getElementById("pMetrics").value.trim();
+    return [
+      `# ${title}`,
+      "",
+      `- **Fellow:** ${name}`,
+      `- **Track:** RatanSec Research Fellowship (RS-RES 700/800, Non-Degree)`,
+      `- **Domain:** ${dom}`,
+      `- **Date:** ${new Date().toISOString().slice(0,10)}`,
+      "",
+      "## 1. Introduction & Motivation",
+      "Briefly summarize the real-world gap, why existing defenses fall short, and what open-source artifact this work delivers.",
+      "",
+      "## 2. Threat Model & Ethical Scope",
+      `- **Adversary / Boundary:** ${thr}`,
+      "- **Authorization:** Synthetic local lab / owned systems / explicit written RoE only (IT Act 2000/2008 & CERT-In disclosure ethics).",
+      "",
+      "## 3. Research Question & Hypothesis",
+      `- ${hyp}`,
+      "",
+      "## 4. Methodology & Baseline Tooling",
+      `- **Baseline / Lab Range:** ${tool}`,
+      "- **Experimental Controls:** Fixed seeds, negative controls, baseline comparison, reproducible runbook.",
+      "",
+      "## 5. Evaluation Metrics",
+      `- ${met}`,
+      "",
+      "## 6. Expected Artifacts (Reproducibility Checklist)",
+      "- [ ] Available: Public GitHub release + SHA-256 checksum",
+      "- [ ] Functional: Automated tests + SARIF 2.1.0 / JSON outputs",
+      "- [ ] Reusable: Clear README + synthetic benchmark script",
+      "- [ ] Written IMRaD manuscript + 30-min oral viva defense",
+      "",
+      "## 7. Threats to Validity & Limitations",
+      "Document dataset limits, model drift, hardware constraints, and scope exclusions."
+    ].join("\n");
+  }
+  function buildPreview(){ document.getElementById("propPreview").textContent = getMd(); }
+  ["pName","pTitle","pDomain","pThreat","pHyp","pTool","pMetrics"].forEach(id => {
+    document.getElementById(id).addEventListener("input", buildPreview);
+    document.getElementById(id).addEventListener("change", buildPreview);
+  });
+  document.getElementById("btnDlProp").addEventListener("click", () => {
+    const blob = new Blob([getMd()], {type:"text/markdown"});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "RatanSec-Research-Proposal-IMRaD.md";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+  document.getElementById("btnWaProp").addEventListener("click", () => {
+    const msg = `Hi RatanSec Academy, I drafted a Research Fellowship Proposal:\nTitle: ${document.getElementById("pTitle").value}\nDomain: ${document.getElementById("pDomain").value}\nBaseline: ${document.getElementById("pTool").value}\nPlease share review slot details.`;
+    window.open("https://wa.me/918700914564?text=" + encodeURIComponent(msg), "_blank", "noopener");
+  });
+
+  renderSem();
+  buildPreview();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Master’s-Level Cybersecurity Curriculum (RS-MS 600) — RatanSec Academy</title>
+  <meta name="description" content="Original 36-credit, 4-term Master's-level cybersecurity & AI red-teaming curriculum (RS-MS 600 series) by RatanSec Academy — synthesized from global graduate engineering best practices and upgraded with hands-on Agentic AI, SARIF 2.1.0, DevSecOps & open-source GitHub labs.">
+  <meta name="author" content="Ratan Kumar Patel">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <link rel="canonical" href="https://ratan-patel.github.io/masters-curriculum.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="RatanSec Master’s-Level Cybersecurity Curriculum (36 Credits)">
+  <meta property="og:description" content="Interactive 4-term graduate-level curriculum covering Systems, Network/Crypto, VAPT, AI/LLM Red Teaming & 6-credit Practicum powered by @Ratan-patel GitHub tools.">
+  <meta property="og:url" content="https://ratan-patel.github.io/masters-curriculum.html">
+  <meta property="og:image" content="https://ratan-patel.github.io/assets/og-cover.png">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Course",
+    "name": "RatanSec Master's-Level Cybersecurity & AI Security Curriculum (RS-MS 600 Series)",
+    "description": "Original independent private academy 36-credit, 4-term non-degree graduate-level curriculum covering systems security, network & cryptographic engineering, offensive VAPT, AI/LLM red teaming, DevSecOps, risk governance, and a 6-credit SARIF-backed capstone practicum.",
+    "provider": {
+      "@type": "EducationalOrganization",
+      "name": "RatanSec Academy",
+      "url": "https://ratan-patel.github.io/academy.html",
+      "telephone": "+91-8700914564",
+      "email": "mailto:patelratan460@gmail.com"
+    },
+    "educationalCredentialAwarded": "Independent Private Academy Certificate of Completion (Non-Degree)",
+    "inLanguage": ["en", "hi"],
+    "hasCourseInstance": { "@type": "CourseInstance", "courseMode": "online" },
+    "offers": { "@type": "Offer", "price": "9999", "priceCurrency": "INR", "url": "https://ratan-patel.github.io/academy.html#admissions" }
+  }
+  </script>
+
+  <style>
+    :root{
+      --navy:#071320; --navy2:#0c1f33; --slate:#132a42; --line:#213d59;
+      --card:#0d1e30; --txt:#f1f5f9; --muted:#9cb2c9;
+      --gold:#d9b25f; --mint:#34d399; --cyan:#38bdf8; --violet:#a78bfa; --crimson:#e11d48;
+      --serif:Georgia,"Times New Roman",serif;
+      --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+      --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:var(--navy);color:var(--txt);font:15px/1.62 var(--sans)}
+    a{color:inherit}
+    code{background:#05111e;padding:1px 5px;border-radius:4px;font:12px var(--mono);color:#93c5fd;border:1px solid #1b3652}
+    .wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+    section.band{padding:52px 0;border-bottom:1px solid #162b42;scroll-margin-top:86px}
+    section.band.alt{background:#091827}
+
+    .utility{background:#040b14;border-bottom:1px solid rgba(217,178,95,.28);font:600 12px var(--sans);color:#c7d7e8}
+    .utility .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 20px;flex-wrap:wrap}
+    .utility a{text-decoration:none;color:#b8cbe0}
+    .utility a:hover{color:var(--gold)}
+
+    header.site-hd{position:sticky;top:0;z-index:40;background:rgba(7,19,32,.96);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+    .hd-in{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 0;flex-wrap:wrap}
+    .brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+    .brand strong{display:block;font:700 18px/1.05 var(--serif);color:#fff}
+    .brand span{display:block;font:600 10px/1.3 var(--mono);letter-spacing:.12em;color:var(--gold);text-transform:uppercase}
+    nav.main-nav{display:flex;gap:16px;align-items:center;flex-wrap:wrap;font-size:13px;font-weight:600;color:#d6e3f0}
+    nav.main-nav a{text-decoration:none}
+    nav.main-nav a:hover{color:var(--gold)}
+
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 16px;border-radius:6px;border:1px solid var(--line);font:700 13px var(--sans);text-decoration:none;cursor:pointer;background:var(--slate);color:#fff;transition:.16s}
+    .btn:hover{border-color:var(--gold);transform:translateY(-1px)}
+    .btn.gold{background:var(--gold);border-color:var(--gold);color:#09131f}
+    .btn.mint{background:var(--mint);border-color:var(--mint);color:#052116}
+    .btn.outline{background:transparent;border-color:rgba(217,178,95,.55);color:var(--gold)}
+    .btn.sm{padding:6px 11px;font-size:12px}
+
+    .hero{background:radial-gradient(circle at 80% 18%,rgba(52,211,153,.13),transparent 42%),radial-gradient(circle at 12% 85%,rgba(217,178,95,.12),transparent 40%),linear-gradient(180deg,#081726 0%,#071320 100%);border-bottom:1px solid var(--line);padding:48px 0 44px}
+    .eyebrow{display:inline-block;font:700 11px var(--mono);letter-spacing:.14em;color:var(--gold);text-transform:uppercase;border-left:3px solid var(--gold);padding-left:10px;margin-bottom:12px}
+    h1{font:700 clamp(30px,4.5vw,50px)/1.08 var(--serif);margin:0 0 14px;color:#fff}
+    h1 em{font-style:normal;color:var(--gold)}
+    .hero-lead{color:#c2d4e6;font-size:16.5px;max-width:780px;margin:0 0 20px}
+    .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:22px 0 24px}
+    .stat-box{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:8px;padding:14px 16px}
+    .stat-box b{display:block;font:700 26px/1.1 var(--serif);color:var(--gold)}
+    .stat-box span{font-size:12px;color:var(--muted)}
+    .disclaimer{margin-top:18px;border:1px solid rgba(217,178,95,.34);background:rgba(217,178,95,.07);border-radius:8px;padding:12px 16px;font-size:13px;color:#f3dfb0}
+
+    .sec-kicker{font:700 11px var(--mono);letter-spacing:.14em;color:var(--gold);text-transform:uppercase;margin-bottom:6px}
+    .sec-head{max-width:780px;margin-bottom:24px}
+    .sec-head h2{font:700 clamp(24px,3.4vw,36px)/1.14 var(--serif);margin:0 0 8px}
+    .sec-head p{margin:0;color:var(--muted)}
+
+    .tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:9px;background:var(--card)}
+    table{width:100%;border-collapse:collapse;font-size:13.2px}
+    th,td{padding:11px 13px;border-bottom:1px solid #18314b;text-align:left;vertical-align:top}
+    th{background:#071523;color:var(--gold);font:700 11px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+    tr:last-child td{border-bottom:0}
+
+    /* Interactive Planner */
+    .planner-bar{background:var(--card);border:1px solid rgba(52,211,153,.4);border-radius:10px;padding:18px 20px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+    .meter-wrap{flex:1 1 280px}
+    .meter-lbl{display:flex;justify-content:space-between;font:700 12.5px var(--mono);color:#dce8f5;margin-bottom:6px}
+    .meter{height:10px;background:#05111d;border:1px solid #1c3a57;border-radius:99px;overflow:hidden}
+    .meter i{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--gold),var(--mint));transition:.25s}
+    .chips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:16px}
+    .chip{padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:#c7d8e8;font:700 12px var(--sans);cursor:pointer}
+    .chip.active{background:var(--gold);color:#08131f;border-color:var(--gold)}
+
+    .course-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+    .ccard{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:8px;padding:18px;display:flex;flex-direction:column;gap:9px}
+    .ccard.trk-a{border-left-color:var(--cyan)}
+    .ccard.trk-b{border-left-color:var(--mint)}
+    .ccard.trk-c{border-left-color:var(--violet)}
+    .ccard.cap{border-left-color:#f59e0b}
+    .ctop{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+    .ccode{font:700 11px var(--mono);color:var(--gold);letter-spacing:.08em}
+    .cmeta{display:flex;gap:6px;flex-wrap:wrap;font:600 11px var(--mono);color:#b7cde2}
+    .tag{background:#10253b;border:1px solid #224466;color:#93c5fd;padding:2px 7px;border-radius:4px;font:600 11px var(--mono)}
+    .ccard h3{margin:0;font:700 19px/1.22 var(--serif);color:#fff}
+    .ccard p{margin:0;font-size:13.2px;color:var(--muted)}
+    .ccard ul{margin:0;padding-left:18px;font-size:12.8px;color:#d6e4f2}
+    .ccard li{margin:3px 0}
+    .cfoot{margin-top:auto;padding-top:8px;border-top:1px solid #18314b;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px}
+    .pick-lbl{display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-weight:700;color:var(--mint)}
+
+    .rubric-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+    .rbox{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px}
+    .rbox b{display:block;font:700 30px var(--serif);color:var(--mint)}
+    .rbox h4{margin:4px 0 6px;font-size:15px}
+    .rbox p{margin:0;font-size:13px;color:var(--muted)}
+
+    .cta-row{display:flex;gap:10px;flex-wrap:wrap}
+    footer{background:#040b14;border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-size:13px}
+    .ft-grid{display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px}
+
+    @media(max-width:900px){
+      .stats-row,.rubric-grid{grid-template-columns:repeat(2,1fr)}
+      .course-grid{grid-template-columns:1fr}
+    }
+    @media(max-width:520px){
+      .stats-row,.rubric-grid{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+
+<div class="utility">
+  <div class="wrap">
+    <span><strong>RatanSec Academy</strong> · Graduate-Level Curriculum Specification (<code>RS-MS 600</code> Series)</span>
+    <div style="display:flex;gap:14px;flex-wrap:wrap">
+      <a href="academy.html">← Academy Portal</a>
+      <a href="research-curriculum.html">Research Fellowship Track →</a>
+      <a href="downloads.html">Toolkits &amp; ISOs ⤓</a>
+    </div>
+  </div>
+</div>
+
+<header class="site-hd">
+  <div class="wrap hd-in">
+    <a href="academy.html" class="brand">
+      <div>
+        <strong>RatanSec Graduate Curriculum</strong>
+        <span>RS-MS 600 · Original Synthesis &amp; Upgrade</span>
+      </div>
+    </a>
+    <nav class="main-nav">
+      <a href="#benchmark">Global Benchmark</a>
+      <a href="#planner">36-Credit Planner</a>
+      <a href="#tracks">4-Term Map</a>
+      <a href="#rubric">Evaluation Rubric</a>
+      <a href="#toolkits">GitHub Labs</a>
+      <a href="academy.html#admissions" class="btn gold sm">Enroll / Apply</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <span class="eyebrow">Original Graduate-Level Specification · Independent Private Academy</span>
+    <h1>Master’s-Level <em>Cybersecurity &amp; AI Security</em> Curriculum.</h1>
+    <p class="hero-lead">Synthesized from the structural strengths of premier global graduate engineering programs — and upgraded from the ground up with <strong>Agentic AI / LLM Red Teaming</strong>, <strong>DevSecOps SARIF 2.1.0 automation</strong>, <strong>modern Web/API exploitation</strong>, and hands-on lab execution inside our open-source <code>@Ratan-patel</code> toolkits.</p>
+    <div class="stats-row">
+      <div class="stat-box"><b>36 Credits</b><span>4 Terms · 11 Modules / Student</span></div>
+      <div class="stat-box"><b>540+ Hrs</b><span>Build-and-Break Lab Practice</span></div>
+      <div class="stat-box"><b>3 Tracks</b><span>Offensive · AI/LLM · CTI/DFIR</span></div>
+      <div class="stat-box"><b>₹9,999</b><span>Full Track Tuition (INR)</span></div>
+    </div>
+    <div class="cta-row">
+      <a href="#planner" class="btn gold">Build Your 36-Credit Study Plan</a>
+      <button type="button" class="btn outline" id="btnExportJson">⤓ Download Full Syllabus JSON</button>
+      <a href="research-curriculum.html" class="btn mint">View Research Fellowship Track →</a>
+    </div>
+    <div class="disclaimer">
+      <strong>Transparency &amp; Attribution Notice:</strong> This is an <strong>original, independently authored non-degree curriculum</strong> created for RatanSec Academy — <em>not</em> a UGC/AICTE-accredited university M.Tech/M.Sc. degree, and <em>not</em> copied from or affiliated with any university listed in the comparative benchmark table below.
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="benchmark">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-kicker">Design Philosophy · Why This Upgrade Beats Legacy Syllabi</div>
+      <h2>Global Graduate Patterns → RatanSec Upgraded Architecture</h2>
+      <p>We studied publicly documented degree structures across leading technical institutions worldwide and invented an integrated blueprint that closes the gap between theory and real offensive/AI security engineering.</p>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Global Pattern Studied (Public Structure)</th>
+            <th>Strongest Element Adopted</th>
+            <th>RatanSec Academy Upgrade (What We Invented Beyond It)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Systems / Networking / Security / Risk Core</strong><br><span style="color:var(--muted)">(e.g., CMU INI MSIS interdisciplinary unit structure)</span></td>
+            <td>Strict core balance across OS, networking, security engineering &amp; cyber risk modeling.</td>
+            <td>Every core module requires a working repo artifact + machine-readable <code>SARIF 2.1.0</code> / CSV / Markdown report instead of slides-only exams.</td>
+          </tr>
+          <tr>
+            <td><strong>Flexible Online Tracks + 5-Credit Practicum</strong><br><span style="color:var(--muted)">(e.g., Georgia Tech OMS Cybersecurity model)</span></td>
+            <td>Interdisciplinary core + track specialization + mandatory applied capstone practicum.</td>
+            <td>Adds a dedicated <strong>AI Security &amp; Agentic LLM Red Teaming</strong> specialization track built around OWASP LLM01–LLM10 &amp; MITRE ATLAS.</td>
+          </tr>
+          <tr>
+            <td><strong>Applied Security Labs &amp; CS Minor</strong><br><span style="color:var(--muted)">(e.g., ETH Zurich MSc lab &amp; theory rigor)</span></td>
+            <td>Deep cryptographic/protocol foundations paired with intensive systems lab courses.</td>
+            <td>Ships free, downloadable Debian Live ISOs (<code>Ratan OS</code>) + QEMU manager (<code>vmctl v2.3.0</code>) + offline Android WebCrypto Lab APK for zero-cloud practice.</td>
+          </tr>
+          <tr>
+            <td><strong>Modular Intensive Blocks for Working Pros</strong><br><span style="color:var(--muted)">(e.g., Oxford part-time systems security format)</span></td>
+            <td>Focused sprint blocks with post-module applied written engineering submissions.</td>
+            <td>Timezone-flexible global cohorts (IST / GST / GMT / EST) in English &amp; Hindi/Hinglish with live mentor reviews.</td>
+          </tr>
+          <tr>
+            <td><strong>Build-and-Break Labs &amp; Paper Seminars</strong><br><span style="color:var(--muted)">(e.g., MIT 6.566/6.858 &amp; Stanford CS 155 pedagogy)</span></td>
+            <td>Dissecting real research papers + building/breaking sandboxes, auth, TLS &amp; browsers.</td>
+            <td>Integrates modern agent-safety labs: SSRF hard-blocks, tool-approval gates, hash-chained audit ledgers &amp; <code>.env</code> secret masking (<code>RATAN CLI v2.5.0</code>).</td>
+          </tr>
+          <tr>
+            <td><strong>AI Security &amp; Cyber-Physical Focus</strong><br><span style="color:var(--muted)">(e.g., IIT Kanpur / C3iHub research seminar themes)</span></td>
+            <td>Adversarial ML, RAG injection, guardrails &amp; critical-infrastructure threat modeling.</td>
+            <td>Directly executable via <strong>Operation Vajra v2.8.0</strong> (48 tools incl. <code>garak</code>, <code>PyRIT</code>, <code>promptfoo</code>, <code>trivy</code>, <code>deepdarkcti</code>) &amp; <strong>Super Agent v2.4.0</strong> (139 tools).</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="planner">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-kicker">Interactive Course Catalog · RS-MS 600 Series</div>
+      <h2>Build Your 36-Credit Graduate Study Plan</h2>
+      <p>Pick your core modules (18 cr), one specialization track (9 cr), and capstone labs (9 cr). Selections save automatically in your browser (<code>localStorage</code>) and export to Markdown or JSON.</p>
+    </div>
+
+    <div class="planner-bar">
+      <div class="meter-wrap">
+        <div class="meter-lbl">
+          <span>Selected Credits: <strong id="crTotal">0</strong> / 36 CR</span>
+          <span id="crStatus" style="color:var(--gold)">Build your plan</span>
+        </div>
+        <div class="meter"><i id="crFill"></i></div>
+        <div id="crBreakdown" style="font-size:12px;color:var(--muted);margin-top:6px">Core: 0/18 · Specialization: 0/9 · Capstone/Lab: 0/9</div>
+      </div>
+      <div class="cta-row">
+        <button type="button" class="btn outline sm" id="btnSelectTrackB">Auto-Select AI Security Plan</button>
+        <button type="button" class="btn mint sm" id="btnExportPlan">⤓ Export Study Plan (.md)</button>
+        <button type="button" class="btn sm" id="btnResetPlan">Reset</button>
+      </div>
+    </div>
+
+    <div class="chips" id="filterChips">
+      <button type="button" class="chip active" data-f="all">All 17 Modules</button>
+      <button type="button" class="chip" data-f="core">Core Pillar (6 × 3 cr)</button>
+      <button type="button" class="chip" data-f="trk-a">Track A: Offensive Systems</button>
+      <button type="button" class="chip" data-f="trk-b">Track B: AI &amp; LLM Red Team</button>
+      <button type="button" class="chip" data-f="trk-c">Track C: CTI, DFIR &amp; Purple</button>
+      <button type="button" class="chip" data-f="cap">Mandatory Labs &amp; Capstone</button>
+    </div>
+
+    <div class="course-grid" id="courseGrid"></div>
+  </div>
+</section>
+
+<section class="band alt" id="tracks">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-kicker">Recommended Pacing · 12 to 18 Months (or Accelerated 24-Week Cohort)</div>
+      <h2>4-Term Sample Progression Roadmap</h2>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Term</th><th>Modules Taken</th><th>Credits</th><th>Major Milestone Deliverable</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Term 1</strong><br><span style="color:var(--muted)">Foundations</span></td><td><code>RS-601</code> Operating Systems &amp; Isolation · <code>RS-602</code> Network &amp; TLS Engineering · <code>RS-603</code> Offensive Security Foundations</td><td>9 CR</td><td>Hardened Debian VM baseline + <code>ratan-audit</code> HTML/SARIF report + passive recon dossier</td></tr>
+          <tr><td><strong>Term 2</strong><br><span style="color:var(--muted)">Core Depth</span></td><td><code>RS-604</code> Applied Cryptography &amp; AuthN · <code>RS-605</code> AI Security &amp; LLM Red Teaming · <code>RS-606</code> Cyber Risk, Law &amp; Governance</td><td>9 CR</td><td>JWT/TLS threat audit + OWASP LLM01–LLM10 test harness + RoE &amp; IT Act compliance pack</td></tr>
+          <tr><td><strong>Term 3</strong><br><span style="color:var(--muted)">Specialization</span></td><td>3 Courses from Track A, Track B, <em>or</em> Track C (e.g., <code>RS-631</code>, <code>RS-632</code>, <code>RS-633</code> for AI/LLM Security)</td><td>9 CR</td><td>Specialized security engineering repo + automated CI security pipeline + 2 seminar paper reviews</td></tr>
+          <tr><td><strong>Term 4</strong><br><span style="color:var(--muted)">Practicum</span></td><td><code>RS-690</code> Intensive Build-and-Break Lab (3 cr) · <code>RS-699</code> Master’s Capstone Practicum &amp; Defense (6 cr)</td><td>9 CR</td><td>End-to-end authorized assessment or defensive tool + <code>SARIF 2.1.0</code> + SHA-256 bundle + live viva</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="rubric">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-kicker">Assessment Standard</div>
+      <h2>Evaluation &amp; Completion Rubric</h2>
+      <p>Modelled on graduate engineering standards — zero rote-memorization certificates. Every learner passes through reproducible technical artifacts.</p>
+    </div>
+    <div class="rubric-grid">
+      <div class="rbox"><b>40%</b><h4>Build-and-Break Labs</h4><p>Code, VM hardening, exploitation proof-of-concepts in authorized ranges, and patched defenses.</p></div>
+      <div class="rbox"><b>20%</b><h4>Research Paper Reviews</h4><p>Structured critiques of seminal systems, web, crypto &amp; AI-safety papers (threat model, flaws, extensions).</p></div>
+      <div class="rbox"><b>15%</b><h4>Live Practical Exam</h4><p>Timed scenario triage: CIDR/OSINT, header/JWT/API flaws, secret leakage &amp; CVSS v3.1 scoring.</p></div>
+      <div class="rbox"><b>25%</b><h4>Capstone &amp; Oral Defense</h4><p>6-credit practicum report, <code>SARIF 2.1.0</code> artifact, SHA-256 evidence bundle &amp; 20-min defense.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="toolkits">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-kicker">Included Open-Source Lab Infrastructure</div>
+      <h2>Ready to Start the RS-MS 600 Track?</h2>
+      <p>All lab OS images, Android APKs, CLI agents &amp; documentation are included free from <code>@Ratan-patel</code> GitHub releases.</p>
+    </div>
+    <div class="cta-row">
+      <a href="academy.html#admissions" class="btn gold">Apply for Master’s Track (₹9,999)</a>
+      <a href="academy.html#live-labs" class="btn outline">Try 6 Live Browser Labs</a>
+      <a href="downloads.html" class="btn">Download APKs &amp; ISOs ⤓</a>
+      <a href="research-curriculum.html" class="btn mint">Continue to Research Fellowship →</a>
+      <a href="https://wa.me/918700914564?text=Hi%20RatanSec%20Academy%2C%20I%20reviewed%20the%20RS-MS%20600%20Master%27s-Level%20Curriculum%20and%20want%20counselling." target="_blank" rel="noopener" class="btn outline">💬 WhatsApp +91-8700914564</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap ft-grid">
+    <div><strong style="font-family:var(--serif);color:#fff">RatanSec Academy</strong> · Independent Private Cybersecurity Institute · Non-Degree Graduate-Level Curriculum</div>
+    <div style="display:flex;gap:14px;flex-wrap:wrap">
+      <a href="academy.html">Academy</a>
+      <a href="research-curriculum.html">Research Curriculum</a>
+      <a href="ai-security-llm-red-teaming.html">4-Wk AI Track</a>
+      <a href="acceptable-use.html">Acceptable Use</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  const COURSES = [
+    // CORE (6 x 3 = 18 CR)
+    {code:"RS-601", cat:"core", term:"Term 1", cr:3, prereq:"Linux CLI", title:"Secure Operating Systems, Sandboxing & Isolation", desc:"Privilege separation, Linux namespaces/cgroups, seccomp, SSH/sysctl hardening & capabilities-based defense.", topics:["Process isolation, LSMs (AppArmor/SELinux) & kernel threat models","Hardening Debian/Ubuntu servers & live ISO pipelines","Lab: Audit & remediate baseline using ratan-audit v1.4.1"], tool:"Ratan OS v1.4.1 + vmctl v2.3.0"},
+    {code:"RS-602", cat:"core", term:"Term 1", cr:3, prereq:"TCP/IP", title:"Network Security, Protocol Audits & TLS Engineering", desc:"Packet analysis, DNSSEC/DoH, TLS 1.2/1.3 cipher posture, CIDR zoning, firewalls & zero-trust segmentation.", topics:["BGP/DNS/HTTP/TLS attack surfaces & passive CT recon","Automated header/CORS/CSP & sslscan policy grading","Lab: Multi-subnet lab firewall + TLS compliance report"], tool:"Operation Vajra v2.8.0 + Wireshark"},
+    {code:"RS-603", cat:"core", term:"Term 1", cr:3, prereq:"Core IT", title:"Offensive Security Engineering & VAPT Methodology", desc:"Structured end-to-end penetration testing from RoE scoping to reproducible CVSS v3.1 & SARIF 2.1.0 delivery.", topics:["OWASP Top 10 / WSTG, authorization testing & safe exploitation","Controlled recon, service fingerprinting & evidence hashing","Lab: Authorized web/host VAPT with SARIF + MD output"], tool:"Super Agent v2.4.0 (139 tools)"},
+    {code:"RS-604", cat:"core", term:"Term 2", cr:3, prereq:"RS-602", title:"Applied Cryptography, Identity & AuthN/AuthZ Protocols", desc:"Symmetric/AEAD, Ed25519, WebAuthn, OAuth 2.1/OIDC, JWT pitfalls (alg=none, key confusion) & PKI lifecycles.", topics:["Cryptographic misuse case studies & WebCrypto APIs","OAuth/OIDC PKCE, multi-tenant isolation & secret rotation","Lab: Break & fix weak JWT/session tokens offline"], tool:"Security Lab v2.0.0 APK"},
+    {code:"RS-605", cat:"core", term:"Term 2", cr:3, prereq:"Python", title:"AI Security Foundations & LLM Threat Modeling", desc:"Mandatory core upgrade: attack surfaces of transformers, RAG pipelines, autonomous agents & tool-calling APIs.", topics:["OWASP LLM01–LLM10, MITRE ATLAS & trust-boundary mapping","Direct/indirect prompt injection, canary secrets & output safety","Lab: Build a reproducible synthetic LLM evaluation suite"], tool:"Operation Vajra v2.8.0 (garak/PyRIT)"},
+    {code:"RS-606", cat:"core", term:"Term 2", cr:3, prereq:"None", title:"Cyber Risk Modeling, Law, Ethics & Governance", desc:"Quantitative risk scoring, IT Act 2000/2008, CERT-In incident reporting, ISO 27001/NIST CSF & RoE contracts.", topics:["Authorization ledgers, legal boundaries & coordinated disclosure","NIST SP 800-61 incident response & executive briefings","Lab: Draft complete Engagement Charter & Risk Register"], tool:"RatanSec RoE Templates + Docs"},
+
+    // TRACK A: OFFENSIVE SYSTEMS & WEB/API (3 x 3 = 9 CR)
+    {code:"RS-611", cat:"trk-a", term:"Term 3", cr:3, prereq:"RS-603", title:"Advanced Web, GraphQL & API Exploitation Lab", desc:"IDOR/BOLA, mass assignment, SSRF chains, OAuth race conditions, GraphQL depth abuse & WAF bypass research.", topics:["OWASP API Top 10 & microservice trust boundaries","Burp Suite Repeater/Intruder, ZAP & ffuf automation","Lab: Full API security assessment + fix verification"], tool:"Burp Suite · OWASP ZAP · Nuclei"},
+    {code:"RS-612", cat:"trk-a", term:"Term 3", cr:3, prereq:"RS-601", title:"Binary Security, Fuzzing & Memory-Safety Foundations", desc:"Control-flow hijacking principles, ASLR/NX/PIE/CFI, coverage-guided fuzzing (AFL++/libFuzzer) & safe patching.", topics:["Stack/heap bug classes, sanitizers (ASan/UBSan) & crash triage","Differential fuzzing of parsers & network daemons","Lab: Build fuzz harness & root-cause patch report"], tool:"Ratan OS QEMU Lab + GDB/ASan"},
+    {code:"RS-613", cat:"trk-a", term:"Term 3", cr:3, prereq:"RS-601", title:"Cloud, Container & Kubernetes Attack-Defense", desc:"IAM privilege paths, SSRF metadata blocking, container escapes, eBPF visibility & supply-chain hardening.", topics:["Pod Security Standards, SBOM verification & image signing","Hard-blocking cloud metadata IMDS in agentic scanners","Lab: Trivy + K8s RBAC hardening audit with SARIF export"], tool:"trivy · Super Agent v2.4.0"},
+
+    // TRACK B: AI SECURITY, LLM RED TEAMING & DEVSECOPS (3 x 3 = 9 CR)
+    {code:"RS-631", cat:"trk-b", term:"Term 3", cr:3, prereq:"RS-605", title:"Automated LLM Red Teaming & Adversarial ML", desc:"Scaling multi-turn jailbreaks, adversarial perturbations (FGSM/PGD concepts) & regression harnesses.", topics:["garak probes, Microsoft PyRIT & promptfoo red-team pipelines","Measuring attack success rate (ASR), false positives & drift","Lab: Automated CI guardrail test matrix & scorecard"], tool:"VAJRA v2.8.0 · garak · promptfoo"},
+    {code:"RS-632", cat:"trk-b", term:"Term 3", cr:3, prereq:"RS-605", title:"Agentic AI Safety, MCP Security & Human-in-the-Loop", desc:"Securing tool-calling AI agents: capability scopes, SSRF allowlists, approval queues & hash-chained audit logs.", topics:["Tool poisoning, confused-deputy attacks & RAG taint tracking","Zero-trust MCP servers & Cloudflare Workers AI sandboxing","Lab: Audit & harden an autonomous security agent"], tool:"Agent Starter v2.3.0 (31 tools)"},
+    {code:"RS-633", cat:"trk-b", term:"Term 3", cr:3, prereq:"RS-603", title:"DevSecOps, Secret Auditing & Supply-Chain Security", desc:"SAST/DAST/SCA integration, secret detection, SBOMs, signed releases & automated GitHub Code Scanning.", topics:["semgrep custom rules, pre-commit secret blocking & .env masking","Reproducible builds, SHA-256 verification & SARIF CI gates","Lab: Ship end-to-end hardened CI pipeline"], tool:"RATAN CLI v2.5.0 (/audit-secrets)"},
+
+    // TRACK C: CTI, DFIR & PURPLE TEAM (3 x 3 = 9 CR)
+    {code:"RS-651", cat:"trk-c", term:"Term 3", cr:3, prereq:"RS-602", title:"Threat Intelligence & Authorized Dark-Web CTI", desc:"STIX/TAXII pipelines, Tor v3 brand-exposure monitoring ethics, breach intelligence triage & attribution limits.", topics:["Passive OSINT, crt.sh, deepdarkcti & TorCrawl.py safety rules","Operationalizing IOCs without violating law or privacy","Lab: Produce executive CTI threat brief with confidence ratings"], tool:"Operation Vajra v2.8.0 (CTI)"},
+    {code:"RS-652", cat:"trk-c", term:"Term 3", cr:3, prereq:"RS-601", title:"Digital Forensics, Memory Triage & Incident Response", desc:"Chain-of-custody evidence bundles, log correlation, timeline reconstruction & NIST SP 800-61 playbooks.", topics:["Hash-chained audit ledgers & tamper-evident ZIP bundles","PCAP/syslog triage, containment & post-incident reviews","Lab: End-to-end IR tabletop & signed forensic package"], tool:"Super Agent Evidence Bundles"},
+    {code:"RS-653", cat:"trk-c", term:"Term 3", cr:3, prereq:"RS-603", title:"MITRE ATT&CK Adversary Emulation & Purple Team", desc:"Hypothesis-driven emulation, Sigma/YARA detection engineering, Attack Flow mapping & defender feedback loops.", topics:["White-cell governance, emergency stops & synthetic identities","Measuring mean-time-to-detect (MTTD) & coverage gaps","Lab: Purple-team campaign + tuned detection rules"], tool:"Ratan OS + ATT&CK Navigator"},
+
+    // CAPSTONE & LABS (3 + 6 = 9 CR)
+    {code:"RS-690", cat:"cap", term:"Term 4", cr:3, prereq:"Term 1–2", title:"Intensive Build-and-Break Security Laboratory", desc:"Cross-domain live-range sprint combining network triage, web/API fixes, LLM guardrails & Linux hardening.", topics:["Timed multi-stage scenario inside isolated QEMU range","Peer code-review & remediation re-testing","Deliverable: Verified patch set + live technical walk-through"], tool:"All-In-One 21 MB Suite ISO"},
+    {code:"RS-699", cat:"cap", term:"Term 4", cr:6, prereq:"27+ CR", title:"Master’s Capstone Practicum & Oral Defense", desc:"Real-world engineering project solving an enterprise, open-source, or AI-security problem with reproducible proof.", topics:["Scoped project charter, baseline evaluation & original solution","Executive report + technical paper + SARIF 2.1.0 + SHA-256 bundle","20-minute live defense before instructor/mentor panel"], tool:"Full @Ratan-patel Source Suite"}
+  ];
+
+  const STORE_KEY = "ratansec_ms_plan_v1";
+  let selected = new Set();
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORE_KEY) || "[]");
+    if (Array.isArray(raw)) raw.forEach(c => selected.add(c));
+  } catch(e){}
+  if (!selected.size) {
+    ["RS-601","RS-602","RS-603","RS-604","RS-605","RS-606","RS-631","RS-632","RS-633","RS-690","RS-699"].forEach(c => selected.add(c));
+  }
+  let filter = "all";
+
+  function save(){ try { localStorage.setItem(STORE_KEY, JSON.stringify([...selected])); } catch(e){} }
+  function esc(s){ return String(s).replace(/[&<>"]/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch])); }
+
+  function updateMeter(){
+    let core=0, spec=0, cap=0;
+    COURSES.forEach(c => {
+      if (!selected.has(c.code)) return;
+      if (c.cat === "core") core += c.cr;
+      else if (c.cat === "cap") cap += c.cr;
+      else spec += c.cr;
+    });
+    const total = core + spec + cap;
+    document.getElementById("crTotal").textContent = total;
+    document.getElementById("crFill").style.width = Math.min(100, Math.round(total * 100 / 36)) + "%";
+    document.getElementById("crBreakdown").textContent = `Core: ${core}/18 · Specialization: ${spec}/9 · Capstone/Lab: ${cap}/9`;
+    const st = document.getElementById("crStatus");
+    if (total === 36 && core === 18 && spec === 9 && cap === 9) {
+      st.textContent = "✓ Complete Balanced 36-Credit Plan"; st.style.color = "#34d399";
+    } else if (total >= 36) {
+      st.textContent = "36+ Credits Selected (Review balance)"; st.style.color = "#38bdf8";
+    } else {
+      st.textContent = `${36 - total} credits remaining`; st.style.color = "#d9b25f";
+    }
+  }
+
+  function render(){
+    const list = filter === "all" ? COURSES : COURSES.filter(c => c.cat === filter);
+    document.getElementById("courseGrid").innerHTML = list.map(c => `
+      <article class="ccard ${c.cat}">
+        <div class="ctop">
+          <span class="ccode">${esc(c.code)} · ${esc(c.term)}</span>
+          <div class="cmeta"><span class="tag">${c.cr} CR</span><span class="tag">Prereq: ${esc(c.prereq)}</span></div>
+        </div>
+        <h3>${esc(c.title)}</h3>
+        <p>${esc(c.desc)}</p>
+        <ul>${c.topics.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
+        <div class="cfoot">
+          <span style="color:#93c5fd;font-family:var(--mono)">🛠 ${esc(c.tool)}</span>
+          <label class="pick-lbl"><input type="checkbox" data-code="${esc(c.code)}" ${selected.has(c.code) ? "checked" : ""}> Add to Plan</label>
+        </div>
+      </article>
+    `).join("");
+    document.querySelectorAll('input[data-code]').forEach(cb => {
+      cb.addEventListener("change", () => {
+        if (cb.checked) selected.add(cb.dataset.code);
+        else selected.delete(cb.dataset.code);
+        save(); updateMeter();
+      });
+    });
+    updateMeter();
+  }
+
+  document.querySelectorAll("#filterChips .chip").forEach(btn => {
+    btn.addEventListener("click", () => {
+      filter = btn.dataset.f;
+      document.querySelectorAll("#filterChips .chip").forEach(x => x.classList.remove("active"));
+      btn.classList.add("active");
+      render();
+    });
+  });
+
+  document.getElementById("btnSelectTrackB").addEventListener("click", () => {
+    selected = new Set(["RS-601","RS-602","RS-603","RS-604","RS-605","RS-606","RS-631","RS-632","RS-633","RS-690","RS-699"]);
+    save(); render();
+  });
+  document.getElementById("btnResetPlan").addEventListener("click", () => {
+    selected = new Set(); save(); render();
+  });
+
+  function downloadFile(name, content, type){
+    const blob = new Blob([content], {type});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  document.getElementById("btnExportPlan").addEventListener("click", () => {
+    const picked = COURSES.filter(c => selected.has(c.code));
+    const total = picked.reduce((a, b) => a + b.cr, 0);
+    const md = [
+      "# RatanSec Academy — Custom RS-MS 600 Study Plan",
+      "",
+      `- **Total Selected Credits:** ${total} / 36 CR`,
+      `- **Portal:** https://ratan-patel.github.io/masters-curriculum.html`,
+      `- **Notice:** Independent private non-degree graduate-level curriculum.`,
+      "",
+      "## Selected Modules",
+      ...picked.map(c => `- **${c.code} (${c.term}, ${c.cr} CR):** ${c.title} — _Lab Toolkit: ${c.tool}_`),
+      "",
+      "## Contact Admissions",
+      "- WhatsApp: https://wa.me/918700914564 | Email: patelratan460@gmail.com"
+    ].join("\n");
+    downloadFile("RatanSec-RS-MS-600-Study-Plan.md", md, "text/markdown");
+  });
+
+  document.getElementById("btnExportJson").addEventListener("click", () => {
+    const payload = {
+      program: "RatanSec Academy RS-MS 600 Master's-Level Cybersecurity Curriculum",
+      type: "Independent Private Academy Non-Degree Specification",
+      total_credits_required: 36,
+      tuition_inr: 9999,
+      url: "https://ratan-patel.github.io/masters-curriculum.html",
+      courses: COURSES
+    };
+    downloadFile("RatanSec-RS-MS-600-Syllabus.json", JSON.stringify(payload, null, 2), "application/json");
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
