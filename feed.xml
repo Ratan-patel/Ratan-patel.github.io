@@ -5,8 +5,15 @@
     <link>https://ratan-patel.github.io/academy.html</link>
     <description>Independent private cybersecurity academy by Ratan Kumar Patel (CEH v12, ECC92840): 4 tracks (Diploma, Degree-Track, Master's-Level RS-MS 600, Research Fellowship RS-RES 700/800), 6 live browser labs, Authorized Dark-Web CTI lab, Theory Library &amp; open-source toolkits.</description>
     <language>en</language>
-    <lastBuildDate>Wed, 23 Dec 2026 08:30:00 +0000</lastBuildDate>
+    <lastBuildDate>Wed, 23 Dec 2026 09:30:00 +0000</lastBuildDate>
     <atom:link href="https://ratan-patel.github.io/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>RatanSec Academy Admissions Portal — 5-Stage Registration, Fee Plans &amp; Status Verification</title>
+      <link>https://ratan-patel.github.io/admissions.html</link>
+      <guid>https://ratan-patel.github.io/admissions.html</guid>
+      <pubDate>Wed, 23 Dec 2026 09:30:00 +0000</pubDate>
+      <description>Apply online for Diploma, Degree-Track, Master's RS-MS 600, or Research Fellowship RS-RES 700/800 with installment/scholarship options, tamper-evident receipts, UPI/wire verification &amp; approval code checker.</description>
+    </item>
     <item>
       <title>Advanced Ethical Hacking Theory &amp; Standards Library (OWASP 2025, NIST SP 800-61 Rev. 3, RFC 9700, Tor v3)</title>
       <link>https://ratan-patel.github.io/theory.html</link>

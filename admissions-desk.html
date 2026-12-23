@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Admissions Review &amp; Approval Desk (Local Admin Tool) — RatanSec Academy</title>
+  <meta name="description" content="Browser-local admissions review desk for RatanSec Academy faculty to review student dossiers, verify tuition/UTR status, issue tamper-evident enrollment codes and SVG offer letters, and export CSV records.">
+  <meta name="robots" content="noindex, nofollow">
+  <style>
+    :root{
+      --navy:#071320; --slate:#132a42; --line:#213d59; --card:#0d1e30;
+      --txt:#f1f5f9; --muted:#9cb2c9; --gold:#d9b25f; --mint:#34d399; --cyan:#38bdf8;
+      --serif:Georgia,"Times New Roman",serif; --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+      --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--navy);color:var(--txt);font:14.5px/1.6 var(--sans)}
+    a{color:inherit}
+    code{background:#05111e;padding:1px 5px;border-radius:4px;font:12px var(--mono);color:#93c5fd}
+    .wrap{max-width:1180px;margin:0 auto;padding:24px 20px 60px}
+    .top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:20px}
+    h1{margin:0;font:700 28px var(--serif);color:#fff}
+    .sub{font:600 11px var(--mono);color:var(--gold);letter-spacing:.1em;text-transform:uppercase}
+    .notice{border:1px solid rgba(56,189,248,.38);background:rgba(56,189,248,.08);border-radius:8px;padding:12px 15px;font-size:13px;color:#dbeafe;margin-bottom:18px}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px}
+    .card h2{margin:0 0 10px;font:700 19px var(--serif);color:var(--gold)}
+    label.fld{display:block;font:600 12px var(--sans);color:var(--muted);margin:8px 0 3px}
+    input[type=text],input[type=number],input[type=date],select,textarea{width:100%;padding:9px 11px;border-radius:6px;border:1px solid var(--line);background:#05101c;color:#fff;font:13px var(--mono)}
+    .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 14px;border-radius:6px;border:1px solid var(--line);font:700 12.5px var(--sans);text-decoration:none;cursor:pointer;background:var(--slate);color:#fff}
+    .btn:hover{border-color:var(--gold)}
+    .btn.gold{background:var(--gold);border-color:var(--gold);color:#09131f}
+    .btn.mint{background:var(--mint);border-color:var(--mint);color:#052116}
+    .btn.outline{background:transparent;border-color:rgba(217,178,95,.55);color:var(--gold)}
+    .btn.sm{padding:6px 10px;font-size:11.5px}
+    .cta-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+    .out{background:#040c15;border:1px solid #1b3854;border-radius:6px;padding:11px;font:11.5px/1.5 var(--mono);color:#86efac;white-space:pre-wrap;word-break:break-word;margin-top:10px}
+    .tbl-wrap{overflow-x:auto;margin-top:14px;border:1px solid var(--line);border-radius:8px}
+    table{width:100%;border-collapse:collapse;font-size:12.5px}
+    th,td{padding:9px 11px;border-bottom:1px solid #18314b;text-align:left;vertical-align:top}
+    th{background:#071523;color:var(--gold);font:700 10.5px var(--mono);text-transform:uppercase}
+    @media(max-width:900px){.grid,.row{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <div class="sub">RatanSec Academy · Faculty Local Tool (noindex)</div>
+      <h1>Admissions Review &amp; Approval Desk</h1>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a href="admissions.html" class="btn outline sm">← Student Admissions Portal</a>
+      <a href="academy.html" class="btn sm">Academy Home</a>
+    </div>
+  </div>
+
+  <div class="notice">
+    <strong>Privacy-First Architecture:</strong> This desk runs <strong>100% locally in your browser</strong>. Zero student details are uploaded to GitHub. Paste any WhatsApp/Email dossier received from a student, approve/verify their fee, issue their <code>RSA1...</code> code &amp; SVG Offer Letter, and keep your register in browser <code>localStorage</code> (exportable to CSV).
+  </div>
+
+  <div class="grid">
+    <!-- LEFT: PASTE & REVIEW -->
+    <section class="card">
+      <h2>1. Import Student Application Dossier</h2>
+      <label class="fld" for="rawDossier">Paste WhatsApp Message or JSON Payload from Student</label>
+      <textarea id="rawDossier" rows="6" placeholder='Paste full message containing {"appId":"RSA-2027-..."}'></textarea>
+      <div class="cta-row">
+        <button type="button" class="btn gold" id="btnParse">Extract Application Fields</button>
+        <button type="button" class="btn outline" id="btnSample">Load Sample Application</button>
+      </div>
+      <div id="parseMsg" style="font-size:12px;color:var(--cyan);margin-top:6px"></div>
+
+      <h2 style="margin-top:20px">2. Review &amp; Approval Decision</h2>
+      <div class="row">
+        <div><label class="fld" for="dAppId">Application ID</label><input id="dAppId" type="text" placeholder="RSA-2027-XXXXXX"></div>
+        <div><label class="fld" for="dName">Student Name</label><input id="dName" type="text" placeholder="Full Name"></div>
+      </div>
+      <div class="row">
+        <div><label class="fld" for="dEmail">Email</label><input id="dEmail" type="text" placeholder="student@example.com"></div>
+        <div><label class="fld" for="dPhone">WhatsApp / Phone</label><input id="dPhone" type="text" placeholder="+91..."></div>
+      </div>
+      <div class="row">
+        <div><label class="fld" for="dProgCode">Program Code</label><input id="dProgCode" type="text" value="RS-MS 600"></div>
+        <div><label class="fld" for="dProgName">Program Title</label><input id="dProgName" type="text" value="Master’s-Level AI Security & LLM Red Teaming"></div>
+      </div>
+      <div class="row">
+        <div>
+          <label class="fld" for="dDecision">Admissions Decision</label>
+          <select id="dDecision">
+            <option>APPROVED &amp; ENROLLED</option>
+            <option>OFFER ISSUED — AWAITING FEE</option>
+            <option>UNDER FACULTY REVIEW</option>
+            <option>WAITLISTED</option>
+          </select>
+        </div>
+        <div>
+          <label class="fld" for="dFeeStatus">Fee Verification Status</label>
+          <select id="dFeeStatus">
+            <option>UTR Verified (Full Fee)</option>
+            <option>Installment 1 Paid (50%)</option>
+            <option>Seat Deposit Verified</option>
+            <option>Merit Scholarship Approved</option>
+            <option>Pending Payment</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <div><label class="fld" for="dPaid">Amount Verified (INR)</label><input id="dPaid" type="number" value="9999"></div>
+        <div><label class="fld" for="dBatch">Cohort Start Date</label><input id="dBatch" type="date"></div>
+      </div>
+      <label class="fld" for="dUtr">Student UTR / Reference Note</label>
+      <input id="dUtr" type="text" placeholder="e.g. UPI UTR 4356XXXXXXXX">
+
+      <div class="cta-row">
+        <button type="button" class="btn gold" id="btnIssue">Generate Code &amp; Save to Register</button>
+        <button type="button" class="btn mint" id="btnLetter">⤓ Download Offer Letter (SVG)</button>
+      </div>
+    </section>
+
+    <!-- RIGHT: GENERATED OUTPUT & REPLY -->
+    <section class="card">
+      <h2>3. Approval Code &amp; Student Reply</h2>
+      <p style="font-size:13px;color:var(--muted);margin:0">Send the generated <code>RSA1...</code> code to the student. They can verify it anytime on <a href="admissions.html" style="color:var(--cyan)">admissions.html → Verify Approval Code</a>.</p>
+      <div class="out" id="codeOut">No code generated yet. Click "Generate Code &amp; Save to Register".</div>
+      <div class="cta-row">
+        <button type="button" class="btn mint sm" id="btnReplyWa">💬 Send Reply on Student WhatsApp</button>
+        <button type="button" class="btn gold sm" id="btnReplyMail">✉ Send Reply via Email</button>
+        <button type="button" class="btn outline sm" id="btnCopyReply">Copy Message</button>
+      </div>
+
+      <h2 style="margin-top:24px">4. Local Admissions Register</h2>
+      <div class="cta-row" style="margin-top:0">
+        <button type="button" class="btn outline sm" id="btnExportCsv">⤓ Export Register (.csv)</button>
+        <button type="button" class="btn sm" id="btnClearReg">Clear Local Register</button>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>App ID</th><th>Student</th><th>Track</th><th>Decision</th><th>Paid ₹</th></tr></thead>
+          <tbody id="regBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script src="admissions.js"></script>
+<script>
+(function(){
+  var A = window.RatanAdmissions;
+  var STORE = "ratansec_admissions_register_v1";
+  var reg = [];
+  try { reg = JSON.parse(localStorage.getItem(STORE) || "[]") || []; } catch(e){ reg = []; }
+  document.getElementById("dBatch").value = "2027-01-15";
+
+  function esc(s){ return String(s || "").replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+  function saveReg(){ try { localStorage.setItem(STORE, JSON.stringify(reg)); } catch(e){} }
+  function renderReg(){
+    document.getElementById("regBody").innerHTML = reg.length
+      ? reg.map(function(r){
+          return "<tr><td><code>" + esc(r.appId) + "</code></td><td>" + esc(r.name) + "<br><span style='color:#9cb2c9;font-size:11px'>" + esc(r.phone) + "</span></td><td>" + esc(r.programCode) + "</td><td>" + esc(r.decision) + "<br><span style='color:#34d399;font-size:11px'>" + esc(r.feeStatus) + "</span></td><td>₹" + Number(r.amountPaid||0).toLocaleString("en-IN") + "</td></tr>";
+        }).join("")
+      : "<tr><td colspan='5' style='color:#9cb2c9'>No records saved in this browser yet.</td></tr>";
+  }
+
+  document.getElementById("btnSample").addEventListener("click", function(){
+    document.getElementById("rawDossier").value = JSON.stringify({
+      appId:"RSA-2027-8F3A1C", name:"Aarav Sharma", email:"aarav@example.com", phone:"+919800000000",
+      programCode:"RS-MS 600", programName:"Master’s-Level AI Security & LLM Red Teaming (36 Credits)",
+      dueNow:9999, utr:"UPI435612345678",
+    }, null, 2);
+    document.getElementById("btnParse").click();
+  });
+
+  document.getElementById("btnParse").addEventListener("click", function(){
+    var raw = document.getElementById("rawDossier").value.trim();
+    var m = raw.match(/\{[\s\S]*\}/);
+    var msg = document.getElementById("parseMsg");
+    if (!m) { msg.textContent = "No JSON block found in pasted dossier."; return; }
+    try {
+      var o = JSON.parse(m[0]);
+      if (o.appId) document.getElementById("dAppId").value = o.appId;
+      if (o.name) document.getElementById("dName").value = o.name;
+      if (o.email) document.getElementById("dEmail").value = o.email;
+      if (o.phone) document.getElementById("dPhone").value = o.phone;
+      if (o.programCode) document.getElementById("dProgCode").value = o.programCode;
+      if (o.programName) document.getElementById("dProgName").value = o.programName;
+      if (typeof o.dueNow === "number") document.getElementById("dPaid").value = o.dueNow;
+      if (o.utr) document.getElementById("dUtr").value = o.utr;
+      msg.textContent = "✓ Loaded application " + (o.appId || "") + " for review.";
+    } catch(e){
+      msg.textContent = "Invalid JSON: " + e.message;
+    }
+  });
+
+  var lastReply = "";
+  var lastRecord = null;
+  function readRec(){
+    return {
+      appId: document.getElementById("dAppId").value.trim() || "RSA-2027-MANUAL",
+      name: document.getElementById("dName").value.trim() || "Student",
+      email: document.getElementById("dEmail").value.trim(),
+      phone: document.getElementById("dPhone").value.trim(),
+      programCode: document.getElementById("dProgCode").value.trim(),
+      programName: document.getElementById("dProgName").value.trim(),
+      decision: document.getElementById("dDecision").value,
+      feeStatus: document.getElementById("dFeeStatus").value,
+      amountPaid: Number(document.getElementById("dPaid").value || 0),
+      batchDate: document.getElementById("dBatch").value || "TBA",
+      utr: document.getElementById("dUtr").value.trim(),
+      issuedAt: new Date().toISOString().slice(0, 10),
+    };
+  }
+
+  document.getElementById("btnIssue").addEventListener("click", function(){
+    var r = readRec();
+    var code = A.buildApprovalCode(r);
+    r.approvalCode = code;
+    lastRecord = r;
+    lastReply = [
+      "Dear " + r.name + ",",
+      "Update from RatanSec Ethical Hacking Academy (" + r.appId + "):",
+      "Program: " + r.programCode + " — " + r.programName,
+      "Decision: " + r.decision,
+      "Fee Status: " + r.feeStatus + " (INR " + r.amountPaid + ")",
+      "Cohort Start Date: " + r.batchDate,
+      "",
+      "Verify your status online at:",
+      "https://ratan-patel.github.io/admissions.html (Tab 2: Verify Approval Code)",
+      "",
+      "Your Verification Code:",
+      code,
+      "",
+      "— Ratan Kumar Patel, CEH v12 (ECC92840)",
+    ].join("\n");
+    document.getElementById("codeOut").textContent = lastReply;
+    reg = reg.filter(function(x){ return x.appId !== r.appId; });
+    reg.unshift(r);
+    saveReg();
+    renderReg();
+  });
+
+  document.getElementById("btnLetter").addEventListener("click", function(){
+    var r = lastRecord || readRec();
+    var code = r.approvalCode || A.buildApprovalCode(r);
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="960" height="680" viewBox="0 0 960 680">'
+      + '<rect width="960" height="680" fill="#071320"/>'
+      + '<rect x="24" y="24" width="912" height="632" rx="14" fill="#0c1d30" stroke="#d9b25f" stroke-width="3"/>'
+      + '<rect x="40" y="40" width="880" height="600" rx="10" fill="none" stroke="#34d399" stroke-opacity="0.4" stroke-width="1.5"/>'
+      + '<text x="480" y="96" text-anchor="middle" fill="#d9b25f" font-family="Georgia,serif" font-size="22" font-weight="700" letter-spacing="3">RATANSEC ETHICAL HACKING ACADEMY</text>'
+      + '<text x="480" y="136" text-anchor="middle" fill="#9cb2c9" font-family="monospace" font-size="13">OFFICIAL ADMISSION &amp; FEE STATUS LETTER (NON-DEGREE ACADEMY)</text>'
+      + '<text x="80" y="196" fill="#34d399" font-family="monospace" font-size="14">APPLICATION ID: ' + esc(r.appId) + '   |   ISSUED: ' + esc(r.issuedAt) + '</text>'
+      + '<text x="80" y="248" fill="#ffffff" font-family="Georgia,serif" font-size="30" font-weight="700">Dear ' + esc(r.name) + ',</text>'
+      + '<text x="80" y="294" fill="#d6e4f2" font-family="sans-serif" font-size="16">Status: ' + esc(r.decision) + '</text>'
+      + '<text x="80" y="330" fill="#d6e4f2" font-family="sans-serif" font-size="16">Program: ' + esc(r.programCode + ' — ' + r.programName) + '</text>'
+      + '<text x="80" y="366" fill="#d6e4f2" font-family="sans-serif" font-size="16">Fee Status: ' + esc(r.feeStatus) + ' (INR ' + r.amountPaid + ')   |   Batch Start: ' + esc(r.batchDate) + '</text>'
+      + '<line x1="80" y1="408" x2="880" y2="408" stroke="#213d59" stroke-width="1.5"/>'
+      + '<text x="80" y="446" fill="#d9b25f" font-family="monospace" font-size="12">VERIFICATION CODE (verify at ratan-patel.github.io/admissions.html):</text>'
+      + '<text x="80" y="476" fill="#7dd3fc" font-family="monospace" font-size="11">' + esc(code.slice(0, 92)) + '</text>'
+      + '<text x="80" y="496" fill="#7dd3fc" font-family="monospace" font-size="11">' + esc(code.slice(92, 184)) + '</text>'
+      + '<text x="80" y="516" fill="#7dd3fc" font-family="monospace" font-size="11">' + esc(code.slice(184)) + '</text>'
+      + '<text x="80" y="580" fill="#ffffff" font-family="Georgia,serif" font-size="20" font-weight="700">Ratan Kumar Patel</text>'
+      + '<text x="80" y="606" fill="#34d399" font-family="monospace" font-size="12">Founder &amp; Lead Instructor · CEH v12 (ECC92840) · +91-8700914564</text>'
+      + '<text x="880" y="622" text-anchor="end" fill="#9cb2c9" font-family="sans-serif" font-size="11">Independent private academy — not a UGC/AICTE degree.</text>'
+      + '</svg>';
+    var blob = new Blob([svg], {type:"image/svg+xml"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = r.appId + "-Offer-Letter.svg";
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+  });
+
+  document.getElementById("btnReplyWa").addEventListener("click", function(){
+    if (!lastReply) return;
+    var digits = (document.getElementById("dPhone").value || "").replace(/\D/g, "");
+    var url = "https://wa.me/" + (digits || A.CONFIG.whatsapp) + "?text=" + encodeURIComponent(lastReply);
+    window.open(url, "_blank", "noopener");
+  });
+  document.getElementById("btnReplyMail").addEventListener("click", function(){
+    if (!lastReply) return;
+    var em = (document.getElementById("dEmail").value || A.CONFIG.email).trim();
+    location.href = "mailto:" + em + "?subject=" + encodeURIComponent("[" + (lastRecord ? lastRecord.appId : "RatanSec") + "] Admissions Decision") + "&body=" + encodeURIComponent(lastReply);
+  });
+  document.getElementById("btnCopyReply").addEventListener("click", function(){
+    var b = this;
+    if (navigator.clipboard && lastReply) navigator.clipboard.writeText(lastReply).catch(function(){});
+    b.textContent = "Copied ✓";
+    setTimeout(function(){ b.textContent = "Copy Message"; }, 1200);
+  });
+  document.getElementById("btnExportCsv").addEventListener("click", function(){
+    var hdr = ["appId","issuedAt","name","email","phone","programCode","decision","feeStatus","amountPaid","batchDate","utr"];
+    var rows = [hdr.join(",")].concat(reg.map(function(r){
+      return hdr.map(function(k){ return '"' + String(r[k] == null ? "" : r[k]).replace(/"/g, '""') + '"'; }).join(",");
+    }));
+    var blob = new Blob([rows.join("\n")], {type:"text/csv"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "RatanSec-Admissions-Register.csv";
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+  });
+  document.getElementById("btnClearReg").addEventListener("click", function(){
+    reg = []; saveReg(); renderReg();
+  });
+
+  renderReg();
+})();
+</script>
+</body>
+</html>

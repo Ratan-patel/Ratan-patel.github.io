@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Admissions &amp; Student Registration — RatanSec Academy</title>
+  <meta name="description" content="Official online registration & international 5-stage admissions portal for RatanSec Ethical Hacking Academy — choose your track, review tuition & installment/scholarship options, submit your application dossier for faculty approval, pay via UPI/international wire, and verify enrollment status.">
+  <meta name="author" content="Ratan Kumar Patel">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <link rel="canonical" href="https://ratan-patel.github.io/admissions.html">
+  <link rel="alternate" hreflang="en" href="https://ratan-patel.github.io/admissions.html">
+  <link rel="alternate" hreflang="x-default" href="https://ratan-patel.github.io/admissions.html">
+  <link rel="alternate" type="application/rss+xml" title="RatanSec Academy RSS Feed" href="https://ratan-patel.github.io/feed.xml">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Apply Online — RatanSec Ethical Hacking Academy Admissions">
+  <meta property="og:description" content="International 5-stage enrollment workflow: Program selection, application review, tuition/scholarship options, UPI/wire verification & enrollment confirmation.">
+  <meta property="og:url" content="https://ratan-patel.github.io/admissions.html">
+  <meta property="og:image" content="https://ratan-patel.github.io/assets/academy-og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://ratan-patel.github.io/assets/academy-og.png">
+
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
+    {"@type":"ListItem","position":1,"name":"Home","item":"https://ratan-patel.github.io/"},
+    {"@type":"ListItem","position":2,"name":"Academy","item":"https://ratan-patel.github.io/academy.html"},
+    {"@type":"ListItem","position":3,"name":"Admissions","item":"https://ratan-patel.github.io/admissions.html"}
+  ]}
+  </script>
+
+  <style>
+    :root{
+      --navy:#071320; --slate:#132a42; --line:#213d59; --card:#0d1e30;
+      --txt:#f1f5f9; --muted:#9cb2c9;
+      --gold:#d9b25f; --mint:#34d399; --cyan:#38bdf8; --violet:#a78bfa; --rose:#fb7185;
+      --serif:Georgia,"Times New Roman",serif;
+      --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+      --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:var(--navy);color:var(--txt);font:15px/1.62 var(--sans)}
+    a{color:inherit}
+    code{background:#05111e;padding:1px 6px;border-radius:4px;font:12px var(--mono);color:#93c5fd;border:1px solid #1b3652}
+    .wrap{max-width:1160px;margin:0 auto;padding:0 20px}
+    .utility{background:#040b14;border-bottom:1px solid rgba(217,178,95,.28);font:600 12px var(--sans);color:#c7d7e8}
+    .utility .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 20px;flex-wrap:wrap}
+    .utility a{text-decoration:none;color:#b8cbe0}
+    .utility a:hover{color:var(--gold)}
+
+    header.site-hd{position:sticky;top:0;z-index:40;background:rgba(7,19,32,.96);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+    .hd-in{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 0;flex-wrap:wrap}
+    .brand strong{display:block;font:700 18px/1.05 var(--serif);color:#fff}
+    .brand span{display:block;font:600 10px/1.3 var(--mono);letter-spacing:.12em;color:var(--gold);text-transform:uppercase}
+    nav.main-nav{display:flex;gap:15px;align-items:center;flex-wrap:wrap;font-size:13px;font-weight:600;color:#d6e3f0}
+    nav.main-nav a{text-decoration:none}
+    nav.main-nav a:hover{color:var(--gold)}
+
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 16px;border-radius:6px;border:1px solid var(--line);font:700 13px var(--sans);text-decoration:none;cursor:pointer;background:var(--slate);color:#fff;transition:.16s}
+    .btn:hover{border-color:var(--gold);transform:translateY(-1px)}
+    .btn.gold{background:var(--gold);border-color:var(--gold);color:#09131f}
+    .btn.mint{background:var(--mint);border-color:var(--mint);color:#052116}
+    .btn.outline{background:transparent;border-color:rgba(217,178,95,.55);color:var(--gold)}
+    .btn.sm{padding:6px 12px;font-size:12px}
+
+    .hero{position:relative;overflow:hidden;background:radial-gradient(circle at 80% 18%,rgba(52,211,153,.13),transparent 42%),radial-gradient(circle at 12% 85%,rgba(217,178,95,.12),transparent 40%),linear-gradient(180deg,#081726 0%,#06101c 100%);border-bottom:1px solid var(--line);padding:44px 0 38px}
+    .hero>.wrap{position:relative;z-index:2}
+    .acad-3d-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;opacity:.82}
+    .eyebrow{display:inline-block;font:700 11px var(--mono);letter-spacing:.14em;color:var(--gold);text-transform:uppercase;border-left:3px solid var(--gold);padding-left:10px;margin-bottom:10px}
+    h1{font:700 clamp(28px,4.2vw,46px)/1.08 var(--serif);margin:0 0 12px;color:#fff}
+    h1 em{font-style:normal;color:var(--gold)}
+    .hero p{margin:0;color:#c2d4e6;max-width:740px}
+
+    /* Pipeline bar */
+    .pipeline{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:26px 0 10px}
+    .pstep{background:rgba(13,30,48,.88);border:1px solid var(--line);border-top:3px solid #2c4a6b;border-radius:8px;padding:10px 12px;font-size:12px}
+    .pstep.active{border-top-color:var(--gold);background:rgba(217,178,95,.12)}
+    .pstep.done{border-top-color:var(--mint)}
+    .pstep b{display:block;font:700 11px var(--mono);color:var(--gold);letter-spacing:.06em;margin-bottom:2px}
+    .pstep span{color:#dce8f5}
+
+    /* Tabs */
+    .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:26px 0 18px}
+    .tab{padding:10px 16px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:#c7d8e8;font:700 13px var(--sans);cursor:pointer}
+    .tab.active{background:var(--gold);border-color:var(--gold);color:#08131f}
+    .pane{display:none}
+    .pane.active{display:block}
+
+    .adm-layout{display:grid;grid-template-columns:1.25fr .75fr;gap:20px;align-items:start}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:22px}
+    .card h2,.card h3{margin:0 0 10px;font-family:var(--serif);color:#fff}
+    .step-sec{border:1px solid #18324b;background:#081625;border-radius:8px;padding:16px;margin-bottom:14px}
+    .step-sec h3{font-size:17px;color:var(--gold);margin:0 0 8px}
+    .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    label.fld{display:block;font:600 12px var(--sans);color:var(--muted);margin:8px 0 3px}
+    input[type=text],input[type=email],input[type=tel],select,textarea{width:100%;padding:9px 11px;border-radius:6px;border:1px solid var(--line);background:#05101c;color:#fff;font:13.5px var(--sans)}
+    textarea{font-family:var(--mono);font-size:12.5px}
+    .chk{display:flex;gap:9px;align-items:flex-start;font-size:13px;color:#d6e4f2;margin:8px 0;cursor:pointer}
+
+    .summary-card{position:sticky;top:86px;border-color:rgba(217,178,95,.38)}
+    .kv{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #18314b;font-size:13px;gap:10px}
+    .kv:last-of-type{border-bottom:0}
+    .kv b{color:#fff;text-align:right}
+    .amt-big{font:700 28px var(--serif);color:var(--mint);margin:10px 0 4px}
+    .notice{border:1px solid rgba(217,178,95,.34);background:rgba(217,178,95,.07);border-radius:8px;padding:11px 14px;font-size:12.5px;color:#f3dfb0;margin-top:12px}
+
+    .receipt{display:none;margin-top:20px;background:#081625;border:2px solid var(--mint);border-radius:10px;padding:22px}
+    .receipt.show{display:block}
+    .rcp-pre{background:#040c15;border:1px solid #1b3854;border-radius:6px;padding:12px;font:11.5px/1.5 var(--mono);color:#86efac;white-space:pre-wrap;word-break:break-word;max-height:240px;overflow:auto;margin:12px 0}
+    .cta-row{display:flex;gap:9px;flex-wrap:wrap}
+
+    .verify-res{margin-top:14px;padding:16px;border-radius:8px;border:1px solid var(--line);background:#071524;display:none}
+    .verify-res.show{display:block}
+    .badge{display:inline-block;padding:4px 10px;border-radius:999px;font:700 11.5px var(--mono);letter-spacing:.06em;text-transform:uppercase}
+    .badge.ok{background:rgba(52,211,153,.16);border:1px solid var(--mint);color:var(--mint)}
+    .badge.warn{background:rgba(217,178,95,.16);border:1px solid var(--gold);color:var(--gold)}
+    .badge.bad{background:rgba(251,113,133,.16);border:1px solid var(--rose);color:var(--rose)}
+
+    footer{background:#040b14;border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-size:13px;margin-top:46px}
+    .ft-grid{display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px}
+    @media(max-width:900px){
+      .pipeline{grid-template-columns:repeat(2,1fr)}
+      .adm-layout,.row{grid-template-columns:1fr}
+      .summary-card{position:static}
+    }
+    @media print{
+      header.site-hd,.utility,.tabs,.hero,.no-print,footer{display:none!important}
+      body{background:#fff;color:#000}
+      .receipt{display:block!important;border-color:#000;background:#fff;color:#000}
+    }
+  </style>
+</head>
+<body>
+
+<div class="utility">
+  <div class="wrap">
+    <span><strong>RatanSec Academy</strong> · International 5-Stage Admissions &amp; Enrollment Portal</span>
+    <div style="display:flex;gap:14px;flex-wrap:wrap">
+      <a href="academy.html">← Academy Portal</a>
+      <a href="masters-curriculum.html">Master’s RS-MS 600</a>
+      <a href="research-curriculum.html">Research RS-RES 700</a>
+      <a href="admissions-desk.html">Admin Review Desk</a>
+    </div>
+  </div>
+</div>
+
+<header class="site-hd">
+  <div class="wrap hd-in">
+    <div class="brand">
+      <strong>RatanSec Admissions Office</strong>
+      <span>Application · Review · Tuition · Enrollment</span>
+    </div>
+    <nav class="main-nav">
+      <a href="academy.html#programs">Programs</a>
+      <a href="theory.html">Theory</a>
+      <a href="academy.html#live-labs">Live Labs</a>
+      <a href="downloads.html">Toolkits</a>
+      <a href="https://wa.me/918700914564" target="_blank" rel="noopener" class="btn mint sm">💬 +91-8700914564</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <canvas class="acad-3d-canvas" data-theme="gold" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <span class="eyebrow">2027 Cohorts Open · Worldwide Remote (EN / HI)</span>
+    <h1>Structured <em>International-Style</em> Admissions Process.</h1>
+    <p>Apply just like a global cybersecurity institute: register your profile, select tuition/installment or scholarship review, receive an official <code>RSA-2027-XXXXXX</code> Application ID with SHA-256 checksum, send your dossier for faculty approval, and verify your enrollment status code online.</p>
+    <div class="pipeline" id="pipelineBar">
+      <div class="pstep active" data-ps="1"><b>STAGE 01</b><span>Submit Application</span></div>
+      <div class="pstep" data-ps="2"><b>STAGE 02</b><span>Faculty Review</span></div>
+      <div class="pstep" data-ps="3"><b>STAGE 03</b><span>Offer &amp; Fee Choice</span></div>
+      <div class="pstep" data-ps="4"><b>STAGE 04</b><span>UTR / Payment Verify</span></div>
+      <div class="pstep" data-ps="5"><b>STAGE 05</b><span>Enrollment &amp; Lab Kit</span></div>
+    </div>
+  </div>
+</section>
+
+<main class="wrap">
+  <div class="tabs">
+    <button type="button" class="tab active" data-tab="apply">📝 1. New Student Registration</button>
+    <button type="button" class="tab" data-tab="verify">✅ 2. Verify Approval / Status Code</button>
+    <button type="button" class="tab" data-tab="fees">💳 3. Tuition, Installments &amp; Refund Policy</button>
+  </div>
+
+  <!-- TAB 1: APPLICATION FORM -->
+  <section class="pane active" id="pane-apply">
+    <div class="adm-layout">
+      <form id="appForm" class="card">
+        <h2>Student Registration &amp; Application Dossier</h2>
+        <p style="color:var(--muted);font-size:13.5px;margin:0 0 14px">Complete all required fields. On submit, your browser generates a tamper-evident receipt and delivers your structured dossier directly to our Admissions Desk via WhatsApp / Email (zero silent data harvesting).</p>
+
+        <div class="step-sec">
+          <h3>Step A · Program &amp; Tuition Plan</h3>
+          <label class="fld" for="fProgram">Select Academic Program *</label>
+          <select id="fProgram" required></select>
+          <div class="row">
+            <div>
+              <label class="fld" for="fPlan">Payment / Review Option *</label>
+              <select id="fPlan">
+                <option value="full">Full Tuition (100% — Priority Seat)</option>
+                <option value="installment">2-Step Installment (50% Now + 50% Mid-Term)</option>
+                <option value="seat_review">Seat Review Deposit Only (Balance After Approval)</option>
+                <option value="scholarship">Apply First / Merit Scholarship Review (₹0 Due Today)</option>
+              </select>
+            </div>
+            <div>
+              <label class="fld" for="fCoupon">Scholarship / Early-Bird Code (Optional)</label>
+              <input id="fCoupon" type="text" placeholder="e.g. EARLY10 or STUDENT15">
+            </div>
+          </div>
+        </div>
+
+        <div class="step-sec">
+          <h3>Step B · Applicant Profile</h3>
+          <div class="row">
+            <div><label class="fld" for="fName">Full Legal Name *</label><input id="fName" type="text" required placeholder="e.g. Aarav Sharma"></div>
+            <div><label class="fld" for="fEmail">Email Address *</label><input id="fEmail" type="email" required placeholder="you@example.com"></div>
+          </div>
+          <div class="row">
+            <div><label class="fld" for="fPhone">WhatsApp / Mobile (with Country Code) *</label><input id="fPhone" type="tel" required placeholder="+91 98XXXXXXXX"></div>
+            <div><label class="fld" for="fCountry">Country &amp; City *</label><input id="fCountry" type="text" required placeholder="India — Noida / UAE — Dubai / UK — London"></div>
+          </div>
+          <div class="row">
+            <div>
+              <label class="fld" for="fTz">Preferred Timezone *</label>
+              <select id="fTz">
+                <option>IST (India, UTC+5:30)</option>
+                <option>GST (UAE/GCC, UTC+4)</option>
+                <option>GMT / BST (UK, UTC+0/+1)</option>
+                <option>CET (Europe, UTC+1/+2)</option>
+                <option>EST / EDT (US East, UTC-5/-4)</option>
+                <option>PST / PDT (US West, UTC-8/-7)</option>
+                <option>SGT (Singapore, UTC+8)</option>
+              </select>
+            </div>
+            <div>
+              <label class="fld" for="fLang">Instruction Language *</label>
+              <select id="fLang">
+                <option>Bilingual (English + Hindi / Hinglish)</option>
+                <option>English</option>
+                <option>Hindi / Hinglish</option>
+              </select>
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label class="fld" for="fBg">Current Background *</label>
+              <select id="fBg">
+                <option>College Student / Fresher</option>
+                <option>IT / Software Developer</option>
+                <option>SOC / Security Analyst</option>
+                <option>System / Network Admin</option>
+                <option>Non-Tech Career Switcher</option>
+                <option>Corporate / University Group</option>
+              </select>
+            </div>
+            <div>
+              <label class="fld" for="fBatch">Batch Preference *</label>
+              <select id="fBatch">
+                <option>Weekend Live Cohort</option>
+                <option>Weekday Evening Cohort</option>
+                <option>1-on-1 Fast-Track Mentorship</option>
+                <option>Self-Paced + Weekly Doubt Calls</option>
+              </select>
+            </div>
+          </div>
+          <label class="fld" for="fSkills">Current Technical Skills (Optional)</label>
+          <input id="fSkills" type="text" placeholder="e.g. Basic Linux, Python, networking, none yet">
+          <label class="fld" for="fGoal">Learning Goal / Why This Track? *</label>
+          <textarea id="fGoal" rows="3" required placeholder="Briefly share what you want to achieve (VAPT job readiness, AI red teaming, research tool, etc.)"></textarea>
+        </div>
+
+        <div class="step-sec">
+          <h3>Step C · Optional Payment Proof (If Paying Now)</h3>
+          <p style="font-size:12.5px;color:var(--muted);margin:0 0 8px">You may submit <strong>without paying first</strong> (choose <em>Apply First</em> above) or pay via UPI <code>9650053559@ybl</code> and enter your 12-digit UTR / reference below for faster approval.</p>
+          <label class="fld" for="fUtr">UPI UTR / Bank / USDT Transaction Reference (Optional)</label>
+          <input id="fUtr" type="text" placeholder="Leave blank if waiting for Offer &amp; Approval first">
+        </div>
+
+        <div class="step-sec">
+          <h3>Step D · Ethics &amp; Institutional Declarations</h3>
+          <label class="chk"><input type="checkbox" id="cEthics" required> I pledge to use all skills, tools &amp; lab kits strictly on owned, synthetic, or explicitly written-authorized targets (IT Act 2000/2008 &amp; <a href="acceptable-use.html" style="color:var(--cyan)">Acceptable-Use Policy</a>).</label>
+          <label class="chk"><input type="checkbox" id="cNonDeg" required> I understand RatanSec Academy is an <strong>independent private academy</strong> offering non-degree training &amp; fellowships (not UGC/AICTE-accredited university degrees).</label>
+        </div>
+
+        <div class="cta-row">
+          <button type="submit" class="btn gold">Generate Application ID &amp; Submit Dossier →</button>
+          <button type="reset" class="btn">Clear Form</button>
+        </div>
+      </form>
+
+      <!-- LIVE TUITION SUMMARY -->
+      <aside class="card summary-card">
+        <h3>Fee &amp; Enrollment Summary</h3>
+        <div id="sumProgram" style="font-weight:700;color:var(--gold);font-size:14px;margin-bottom:8px"></div>
+        <div class="kv"><span>Duration</span><b id="sumDur"></b></div>
+        <div class="kv"><span>Base Tuition</span><b id="sumBase"></b></div>
+        <div class="kv"><span>Discount Preview</span><b id="sumDisc">₹0</b></div>
+        <div class="kv"><span>Net Program Fee</span><b id="sumNet"></b></div>
+        <div class="kv"><span>Plan</span><b id="sumPlan" style="max-width:190px"></b></div>
+        <div class="amt-big" id="sumDueNow">₹0</div>
+        <div style="font-size:12px;color:var(--muted)" id="sumDueNote">Due at submission (after review/approval if ₹0)</div>
+        <div id="sumCouponNote" style="font-size:12px;color:var(--cyan);margin-top:6px"></div>
+
+        <div style="margin-top:14px;padding-top:12px;border-top:1px solid #18314b">
+          <div style="font:700 11px var(--mono);color:var(--gold);letter-spacing:.08em;margin-bottom:6px">OFFICIAL PAYMENT CHANNELS</div>
+          <p style="font-size:12.5px;color:var(--muted);margin:0 0 8px"><strong>India UPI:</strong> <code>9650053559@ybl</code><br><strong>International:</strong> Request bank wire / USDT invoice after offer approval.</p>
+          <a id="upiPayBtn" href="upi://pay?pa=9650053559%40ybl&amp;pn=Ratan%20Patel&amp;cu=INR" class="btn outline sm" style="width:100%">Pay Exact Amount via UPI</a>
+        </div>
+
+        <div class="notice">
+          <strong>Transparent Static-Site Notice:</strong> Applications on GitHub Pages are <em>not</em> stored on a public server. After generating your receipt below, click <strong>Send via WhatsApp</strong> or <strong>Email</strong> (or optional webhook if enabled) so our Admissions Desk receives and approves your seat.
+        </div>
+      </aside>
+    </div>
+
+    <!-- GENERATED RECEIPT -->
+    <div class="receipt" id="receiptBox">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+        <div>
+          <span class="badge warn">SUBMITTED · AWAITING ADMIN APPROVAL</span>
+          <h2 style="margin:8px 0 2px;font-family:var(--serif)">Application Receipt: <span id="rcpId" style="color:var(--mint)"></span></h2>
+          <div style="font-size:12.5px;color:var(--muted)">SHA-256 Integrity Digest: <code id="rcpHash"></code></div>
+        </div>
+        <button type="button" class="btn sm no-print" onclick="window.print()">🖨 Print / Save PDF</button>
+      </div>
+      <div class="rcp-pre" id="rcpText"></div>
+      <div class="cta-row no-print">
+        <button type="button" class="btn mint" id="btnSendWa">💬 Send Dossier to Admin on WhatsApp</button>
+        <button type="button" class="btn gold" id="btnSendMail">✉ Send Dossier via Email</button>
+        <button type="button" class="btn outline" id="btnDlJson">⤓ Download Application (.json)</button>
+        <button type="button" class="btn" id="btnCopyDossier">Copy Dossier</button>
+      </div>
+      <div id="webhookStatus" style="margin-top:10px;font-size:12.5px;color:var(--cyan)"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: VERIFY APPROVAL CODE -->
+  <section class="pane" id="pane-verify">
+    <div class="card" style="max-width:780px">
+      <h2>Verify Your Enrollment / Approval Code</h2>
+      <p style="color:var(--muted);font-size:13.8px">Once RatanSec Admissions Desk reviews your application &amp; fee status, you receive an approval code starting with <code>RSA1.</code>. Paste it below to verify its integrity checksum and view your official decision, cohort start date &amp; lab links.</p>
+      <label class="fld" for="verifyInput">Paste Approval Code (<code>RSA1.xxxxx.xxxxx</code>)</label>
+      <textarea id="verifyInput" rows="3" placeholder="RSA1...."></textarea>
+      <div class="cta-row" style="margin-top:10px">
+        <button type="button" class="btn gold" id="btnVerify">Verify Approval Code</button>
+        <button type="button" class="btn outline" id="btnDemoCode">Load Sample Demo Code</button>
+      </div>
+      <div class="verify-res" id="verifyOut"></div>
+      <div class="notice">
+        <strong>Security Transparency:</strong> This client-side checksum confirms the code has not been casually altered; final seat verification is always cross-checked against the Admissions Desk register (<code>+91-8700914564</code> / <code>patelratan460@gmail.com</code>).
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: FEES & POLICY -->
+  <section class="pane" id="pane-fees">
+    <div class="card">
+      <h2>Transparent Tuition, Installments &amp; Admissions Policy</h2>
+      <div style="overflow-x:auto">
+        <table style="width:100%;border-collapse:collapse;font-size:13.5px;margin-top:10px">
+          <thead>
+            <tr style="background:#071523;color:var(--gold);text-align:left">
+              <th style="padding:11px;border-bottom:1px solid #18314b">Program</th>
+              <th style="padding:11px;border-bottom:1px solid #18314b">Full Fee (INR)</th>
+              <th style="padding:11px;border-bottom:1px solid #18314b">50% Installment</th>
+              <th style="padding:11px;border-bottom:1px solid #18314b">Review Deposit</th>
+            </tr>
+          </thead>
+          <tbody id="feeTableBody"></tbody>
+        </table>
+      </div>
+      <div style="margin-top:18px;font-size:13.5px;color:#c9d9e9">
+        <p><strong>Merit Scholarships:</strong> Eligible students (<code>STUDENT15</code> — 15% review discount) or early-bird enrollees (<code>EARLY10</code> — 10% review discount) must note the code during registration. Approval is manual by faculty review.</p>
+        <p><strong>Approval SLA:</strong> Applications sent via WhatsApp or Email are typically reviewed within <strong>24 hours</strong> (IST). You receive either a provisional offer letter + payment instructions or a confirmed Enrollment Approval Code (<code>RSA1...</code>).</p>
+        <p><strong>Cancellation &amp; Acceptable Use:</strong> Review the full <a href="acceptable-use.html" style="color:var(--cyan)">Terms, Refunds &amp; Acceptable-Use Policy</a> before making payment.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap ft-grid">
+    <div><strong style="font-family:var(--serif);color:#fff">RatanSec Academy Admissions</strong> · New Delhi &amp; Worldwide Online · +91-8700914564 · patelratan460@gmail.com</div>
+    <div style="display:flex;gap:14px;flex-wrap:wrap">
+      <a href="academy.html">Academy</a>
+      <a href="admissions-desk.html">Admin Review Desk</a>
+      <a href="acceptable-use.html">Policies</a>
+    </div>
+  </div>
+</footer>
+
+<script src="academy-3d.js"></script>
+<script src="admissions.js"></script>
+<script>
+(function(){
+  var A = window.RatanAdmissions;
+
+  // Populate program dropdown + fee table
+  var sel = document.getElementById("fProgram");
+  sel.innerHTML = A.PROGRAMS.map(function(p){
+    return '<option value="' + p.id + '">' + p.code + " — " + p.name + " (₹" + p.fee.toLocaleString("en-IN") + ")</option>";
+  }).join("");
+  document.getElementById("feeTableBody").innerHTML = A.PROGRAMS.map(function(p){
+    return '<tr><td style="padding:10px;border-bottom:1px solid #18314b"><strong>' + p.code + '</strong> — ' + p.name + '</td>' +
+      '<td style="padding:10px;border-bottom:1px solid #18314b">₹' + p.fee.toLocaleString("en-IN") + '</td>' +
+      '<td style="padding:10px;border-bottom:1px solid #18314b">₹' + Math.ceil(p.fee/2).toLocaleString("en-IN") + '</td>' +
+      '<td style="padding:10px;border-bottom:1px solid #18314b">' + (p.regFee ? '₹' + p.regFee.toLocaleString("en-IN") : 'Custom Quote') + '</td></tr>';
+  }).join("");
+
+  // Preselect from URL query ?program=master
+  var qp = new URLSearchParams(location.search).get("program");
+  if (qp && A.PROGRAMS.some(function(p){ return p.id === qp; })) sel.value = qp;
+
+  function refreshFee(){
+    var f = A.computeFeeBreakdown(sel.value, document.getElementById("fPlan").value, document.getElementById("fCoupon").value);
+    document.getElementById("sumProgram").textContent = f.program.code + " · " + f.program.name;
+    document.getElementById("sumDur").textContent = f.program.duration;
+    document.getElementById("sumBase").textContent = "₹" + f.base.toLocaleString("en-IN");
+    document.getElementById("sumDisc").textContent = f.discount ? "-₹" + f.discount.toLocaleString("en-IN") : "₹0";
+    document.getElementById("sumNet").textContent = "₹" + f.netTotal.toLocaleString("en-IN");
+    document.getElementById("sumPlan").textContent = f.planLabel;
+    document.getElementById("sumDueNow").textContent = "₹" + f.dueNow.toLocaleString("en-IN");
+    document.getElementById("sumDueNote").textContent = f.dueNow === 0
+      ? "₹0 due today — submit for review & scholarship decision first"
+      : (f.balanceLater > 0 ? "Balance later: ₹" + f.balanceLater.toLocaleString("en-IN") : "Single full payment");
+    document.getElementById("sumCouponNote").textContent = f.couponNote;
+    document.getElementById("upiPayBtn").href = A.buildUpiLink(f.dueNow, "RatanSec " + f.program.code);
+  }
+  ["fProgram","fPlan","fCoupon"].forEach(function(id){
+    document.getElementById(id).addEventListener("input", refreshFee);
+    document.getElementById(id).addEventListener("change", refreshFee);
+  });
+  refreshFee();
+
+  // Tabs
+  document.querySelectorAll(".tab").forEach(function(t){
+    t.addEventListener("click", function(){
+      document.querySelectorAll(".tab").forEach(function(x){ x.classList.remove("active"); });
+      document.querySelectorAll(".pane").forEach(function(x){ x.classList.remove("active"); });
+      t.classList.add("active");
+      document.getElementById("pane-" + t.dataset.tab).classList.add("active");
+    });
+  });
+
+  // Submit application
+  var lastDossier = "";
+  var lastApp = null;
+  document.getElementById("appForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var pId = sel.value;
+    var planType = document.getElementById("fPlan").value;
+    var fee = A.computeFeeBreakdown(pId, planType, document.getElementById("fCoupon").value);
+    var name = document.getElementById("fName").value.trim();
+    var email = document.getElementById("fEmail").value.trim();
+    var app = {
+      appId: A.generateAppId(name, email, pId),
+      submittedAt: new Date().toISOString().replace("T", " ").slice(0, 19) + " UTC",
+      name: name,
+      email: email,
+      phone: document.getElementById("fPhone").value.trim(),
+      country: document.getElementById("fCountry").value.trim(),
+      timezone: document.getElementById("fTz").value,
+      language: document.getElementById("fLang").value,
+      background: document.getElementById("fBg").value,
+      batchPref: document.getElementById("fBatch").value,
+      skills: document.getElementById("fSkills").value.trim(),
+      goal: document.getElementById("fGoal").value.trim(),
+      utr: document.getElementById("fUtr").value.trim(),
+      programId: pId,
+      programCode: fee.program.code,
+      programName: fee.program.name,
+      planType: planType,
+      fee: fee,
+    };
+
+    A.sha256HexAsync(JSON.stringify(app)).then(function(digest){
+      app.digest = digest;
+      lastApp = app;
+      lastDossier = A.buildDossierText(app);
+      document.getElementById("rcpId").textContent = app.appId;
+      document.getElementById("rcpHash").textContent = digest.slice(0, 24) + "...";
+      document.getElementById("rcpText").textContent = lastDossier;
+      var box = document.getElementById("receiptBox");
+      box.classList.add("show");
+      document.querySelectorAll(".pstep").forEach(function(ps){
+        var n = Number(ps.dataset.ps);
+        ps.classList.toggle("done", n === 1);
+        ps.classList.toggle("active", n === 2);
+      });
+      box.scrollIntoView({behavior:"smooth"});
+
+      // Optional webhook if Ratan configures one in admissions.js
+      var wh = document.getElementById("webhookStatus");
+      if (A.CONFIG.webhookUrl) {
+        wh.textContent = "Sending copy to Admissions webhook...";
+        fetch(A.CONFIG.webhookUrl, {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify(app),
+        }).then(function(r){
+          wh.textContent = r.ok ? "✓ Copy logged to Admissions webhook. Please also confirm on WhatsApp for fastest review." : "Webhook returned " + r.status + " — please send via WhatsApp or Email below.";
+        }).catch(function(){
+          wh.textContent = "Webhook unavailable — please send your dossier using WhatsApp or Email below.";
+        });
+      } else {
+        wh.textContent = "Next step: Click WhatsApp or Email below to send this dossier to RatanSec Admissions Desk for approval.";
+      }
+    });
+  });
+
+  document.getElementById("btnSendWa").addEventListener("click", function(){
+    if (!lastDossier) return;
+    window.open("https://wa.me/" + A.CONFIG.whatsapp + "?text=" + encodeURIComponent(lastDossier), "_blank", "noopener");
+  });
+  document.getElementById("btnSendMail").addEventListener("click", function(){
+    if (!lastApp) return;
+    location.href = "mailto:" + A.CONFIG.email + "?subject=" +
+      encodeURIComponent("[" + lastApp.appId + "] Academy Application — " + lastApp.programCode) +
+      "&body=" + encodeURIComponent(lastDossier);
+  });
+  document.getElementById("btnDlJson").addEventListener("click", function(){
+    if (!lastApp) return;
+    var blob = new Blob([JSON.stringify(lastApp, null, 2)], {type:"application/json"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = lastApp.appId + "-application.json";
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+  });
+  document.getElementById("btnCopyDossier").addEventListener("click", function(){
+    var btn = this;
+    if (navigator.clipboard && lastDossier) navigator.clipboard.writeText(lastDossier).catch(function(){});
+    btn.textContent = "Copied ✓";
+    setTimeout(function(){ btn.textContent = "Copy Dossier"; }, 1200);
+  });
+
+  // Verify Approval Code tab
+  function esc(s){ return String(s || "").replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+  document.getElementById("btnDemoCode").addEventListener("click", function(){
+    var demo = A.buildApprovalCode({
+      appId: "RSA-2027-DEMO01", name: "Sample Learner", programCode: "RS-MS 600",
+      programName: "Master’s-Level AI Security & LLM Red Teaming", decision: "APPROVED & ENROLLED",
+      feeStatus: "DEMO — UTR Verified", amountPaid: 9999, batchDate: "2027-01-15", issuedAt: "2026-12-23",
+    });
+    document.getElementById("verifyInput").value = demo;
+    document.getElementById("btnVerify").click();
+  });
+  document.getElementById("btnVerify").addEventListener("click", function(){
+    var res = A.parseApprovalCode(document.getElementById("verifyInput").value);
+    var out = document.getElementById("verifyOut");
+    out.classList.add("show");
+    if (!res.valid) {
+      out.innerHTML = '<span class="badge bad">INVALID CODE</span><p style="margin:8px 0 0;color:#fecdd3">' + esc(res.error) + '</p>';
+      return;
+    }
+    var d = res.data;
+    var ok = String(d.decision).toUpperCase().indexOf("APPROVED") !== -1;
+    out.innerHTML = '<span class="badge ' + (ok ? "ok" : "warn") + '">' + esc(d.decision) + '</span>' +
+      '<h3 style="margin:10px 0 6px;font-family:var(--serif)">' + esc(d.name) + ' · ' + esc(d.appId) + '</h3>' +
+      '<p style="margin:0 0 6px;font-size:13.5px;color:#dce8f5"><strong>Program:</strong> ' + esc(d.programCode) + ' — ' + esc(d.programName) + '</p>' +
+      '<p style="margin:0 0 6px;font-size:13px;color:var(--muted)"><strong>Fee Status:</strong> ' + esc(d.feeStatus) + ' (₹' + Number(d.amountPaid||0).toLocaleString("en-IN") + ') · <strong>Batch Start:</strong> ' + esc(d.batchDate) + ' · <strong>Issued:</strong> ' + esc(d.issuedAt) + '</p>' +
+      (ok ? '<div class="cta-row" style="margin-top:10px"><a href="downloads.html" class="btn mint sm">Download Lab APKs &amp; ISOs ⤓</a><a href="theory.html" class="btn outline sm">Open Theory Library</a><a href="academy.html#live-labs" class="btn sm">Launch 6 Live Labs</a></div>' : '');
+  });
+})();
+</script>
+</body>
+</html>
