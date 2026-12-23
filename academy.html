@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>RatanSec Ethical Hacking Academy — Courses, Sec Tools &amp; Practical Labs | Ratan Kumar Patel</title>
+  <meta name="description" content="RatanSec Ethical Hacking Academy by Ratan Kumar Patel (CEH v12): structured 6-stage ethical hacking track, 24 essential security tools with lab commands, interactive practical labs, 10-question assessment quiz, free APKs/ISOs &amp; INR courses.">
+  <meta name="keywords" content="RatanSec Academy, Ethical Hacking Academy India, learn ethical hacking step by step, ethical hacking tools list, practical cyber security labs, CEH v12 roadmap, VAPT training, AI red teaming academy, Ratan Kumar Patel">
+  <meta name="author" content="Ratan Kumar Patel">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <link rel="canonical" href="https://ratan-patel.github.io/academy.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="RatanSec Academy">
+  <meta property="og:title" content="RatanSec Ethical Hacking Academy — Track, Tools, Labs &amp; Courses">
+  <meta property="og:description" content="6-stage Ethical Hacking curriculum, 24 security tools with copyable lab commands, hands-on practical labs, interactive quiz, free APKs/ISOs &amp; live mentorship.">
+  <meta property="og:url" content="https://ratan-patel.github.io/academy.html">
+  <meta property="og:image" content="https://ratan-patel.github.io/assets/og-cover.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="RatanSec Ethical Hacking Academy | Ratan Kumar Patel (CEH v12)">
+  <meta name="twitter:description" content="Free structured ethical hacking roadmap, 24 sec tools, interactive browser labs, self-assessment quiz &amp; live online courses.">
+  <meta name="twitter:image" content="https://ratan-patel.github.io/assets/og-cover.png">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "EducationalOrganization",
+        "@id": "https://ratan-patel.github.io/academy.html#org",
+        "name": "RatanSec Ethical Hacking Academy",
+        "url": "https://ratan-patel.github.io/academy.html",
+        "founder": {
+          "@type": "Person",
+          "name": "Ratan Kumar Patel",
+          "url": "https://ratan-patel.github.io/",
+          "sameAs": [
+            "https://github.com/Ratan-patel",
+            "https://www.linkedin.com/in/ratan-kumar-patel-032a43367/"
+          ]
+        },
+        "areaServed": "Worldwide",
+        "telephone": "+91-8700914564",
+        "email": "mailto:patelratan460@gmail.com",
+        "description": "Structured Ethical Hacking Academy featuring a 6-stage learning track, 24 security tools, browser-local practical labs, interactive quiz, downloadable toolkits (APKs & ISOs), and live mentorship."
+      },
+      {
+        "@type": "LearningResource",
+        "name": "Ethical Hacking — Zero to Practitioner 6-Stage Track",
+        "learningResourceType": "Course Track",
+        "educationalLevel": "Beginner to Advanced",
+        "inLanguage": ["en", "hi"],
+        "url": "https://ratan-patel.github.io/academy.html#track",
+        "isAccessibleForFree": true,
+        "provider": { "@id": "https://ratan-patel.github.io/academy.html#org" }
+      }
+    ]
+  }
+  </script>
+
+  <style>
+    :root{--bg:#050b10;--panel:#0b151f;--panel2:#101f2d;--line:#1d394a;--txt:#eef7f5;--dim:#8fb0b8;--mint:#37f2a1;--cyan:#00d4ff;--amber:#ffc857;--violet:#a78bfa;--red:#ff6384}
+    *{box-sizing:border-box}
+    body{margin:0;background:radial-gradient(circle at 88% 0%,rgba(0,212,255,.13),transparent 36%),radial-gradient(circle at 8% 12%,rgba(55,242,161,.11),transparent 34%),var(--bg);color:var(--txt);font:15px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+    a{color:inherit}
+    .wrap{max-width:1180px;margin:0 auto;padding:18px 18px 72px}
+    nav{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:rgba(8,16,24,.9);backdrop-filter:blur(8px);margin-bottom:24px;position:sticky;top:10px;z-index:20}
+    .brand{font-weight:800;letter-spacing:.03em;text-decoration:none}
+    .brand span{color:var(--mint)}
+    .navlinks{display:flex;gap:13px;flex-wrap:wrap;font-size:13px;color:var(--dim)}
+    .navlinks a{text-decoration:none}
+    .navlinks a:hover{color:var(--mint)}
+    .hero{padding:28px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(135deg,rgba(11,21,31,.96),rgba(6,13,20,.96));display:grid;grid-template-columns:1.3fr .7fr;gap:22px;align-items:center}
+    .kicker{display:inline-block;font:700 11px ui-monospace,monospace;letter-spacing:.14em;color:var(--mint);border:1px solid rgba(55,242,161,.35);background:rgba(55,242,161,.08);padding:5px 11px;border-radius:999px;text-transform:uppercase}
+    h1{font-size:clamp(28px,5vw,50px);line-height:1.06;letter-spacing:-.03em;margin:12px 0}
+    h1 em{font-style:normal;color:var(--mint)}
+    .lead{color:var(--dim);font-size:16px;margin:0 0 16px;max-width:660px}
+    .cta-row{display:flex;gap:9px;flex-wrap:wrap}
+    .btn{display:inline-flex;align-items:center;gap:6px;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--txt);text-decoration:none;font-weight:700;font-size:13px;cursor:pointer;transition:.18s}
+    .btn:hover{border-color:var(--mint);transform:translateY(-1px)}
+    .btn.primary{background:var(--mint);border-color:var(--mint);color:#041b11}
+    .btn.cyan{background:var(--cyan);border-color:var(--cyan);color:#041621}
+    .btn.sm{padding:6px 10px;font-size:12px;border-radius:8px}
+    .prog-card{background:#08121b;border:1px solid var(--line);border-radius:16px;padding:18px}
+    .prog-num{font:800 34px/1 ui-monospace,monospace;color:var(--mint)}
+    .bar-bg{height:10px;background:#132635;border-radius:999px;overflow:hidden;margin:12px 0}
+    .bar-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--mint),var(--cyan));transition:width .3s ease}
+    .prog-meta{display:flex;justify-content:space-between;font-size:12.5px;color:var(--dim);gap:8px;flex-wrap:wrap}
+    .notice{border:1px solid rgba(255,200,87,.35);background:rgba(255,200,87,.07);color:#ffe4a6;border-radius:13px;padding:12px 16px;font-size:13px;margin:20px 0}
+    h2{font-size:clamp(22px,3vw,30px);letter-spacing:-.02em;margin:36px 0 6px}
+    .sub{color:var(--dim);margin:0 0 16px;font-size:14.5px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+    .grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:17px;display:flex;flex-direction:column;gap:8px}
+    .card.done{border-color:rgba(55,242,161,.55);background:linear-gradient(180deg,rgba(55,242,161,.05),var(--panel))}
+    .top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+    .tag{font:700 10.5px ui-monospace,monospace;letter-spacing:.08em;color:var(--cyan);text-transform:uppercase;border:1px solid rgba(0,212,255,.3);padding:2px 7px;border-radius:999px;background:rgba(0,212,255,.06)}
+    .tag.amber{color:var(--amber);border-color:rgba(255,200,87,.3);background:rgba(255,200,87,.06)}
+    .tag.mint{color:var(--mint);border-color:rgba(55,242,161,.3);background:rgba(55,242,161,.06)}
+    .card h3{margin:2px 0;font-size:17.5px}
+    .card p{margin:0;color:var(--dim);font-size:13.3px}
+    .check-row{display:flex;align-items:flex-start;gap:9px;font-size:13px;color:#d0e6e8;padding:6px 8px;border-radius:9px;background:#08121a;border:1px solid #162b39;cursor:pointer}
+    .check-row input{margin-top:3px;accent-color:var(--mint);width:15px;height:15px;flex:none}
+    .controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+    .search{flex:1 1 240px;padding:10px 13px;border-radius:10px;border:1px solid var(--line);background:#07111a;color:var(--txt);font:14px system-ui,sans-serif}
+    .chips{display:flex;gap:6px;flex-wrap:wrap}
+    .chip{padding:7px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--dim);font-size:12px;font-weight:700;cursor:pointer}
+    .chip.active{background:var(--mint);color:#041a10;border-color:var(--mint)}
+    .cmd{background:#050b12;border:1px solid #173042;border-radius:8px;padding:8px 10px;font:11.5px/1.45 ui-monospace,monospace;color:#8bf4ff;overflow-x:auto;white-space:pre-wrap;word-break:break-word;margin:2px 0}
+    .price{font:800 15px ui-monospace,monospace;color:var(--amber)}
+    .quiz-q{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px;margin-bottom:11px}
+    .quiz-q h4{margin:0 0 8px;font-size:14.5px}
+    .opt{display:flex;gap:8px;align-items:flex-start;padding:7px 9px;border-radius:8px;border:1px solid #162b39;background:#08121b;margin:5px 0;font-size:13px;cursor:pointer}
+    .opt input{margin-top:3px;accent-color:var(--cyan)}
+    .q-exp{margin-top:8px;font-size:12.5px;padding:7px 10px;border-radius:8px;display:none}
+    .q-exp.ok{display:block;background:rgba(55,242,161,.1);border:1px solid rgba(55,242,161,.35);color:#b7ffdc}
+    .q-exp.bad{display:block;background:rgba(255,99,132,.1);border:1px solid rgba(255,99,132,.35);color:#ffd0da}
+    .score-banner{display:none;margin-top:12px;padding:14px 16px;border-radius:12px;border:1px solid var(--mint);background:rgba(55,242,161,.08);font-weight:700}
+    footer{margin-top:46px;padding-top:18px;border-top:1px solid var(--line);color:var(--dim);font-size:12.5px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+    @media(max-width:820px){.hero{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a href="index.html" class="brand">RATANSEC <span>ACADEMY</span></a>
+    <div class="navlinks">
+      <a href="#track">6-Stage Track</a>
+      <a href="#tools">24 Sec Tools</a>
+      <a href="#practicals">Practicals</a>
+      <a href="#quiz">Quiz</a>
+      <a href="#courses">Courses</a>
+      <a href="lab/index.html">Live Lab</a>
+      <a href="downloads.html">APKs &amp; ISOs ⤓</a>
+      <a href="index.html">Portfolio</a>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div>
+      <span class="kicker">RatanSec Ethical Hacking Academy · Founded by Ratan Kumar Patel (CEH v12)</span>
+      <h1>Master <em>Ethical Hacking</em> — One Track, Real Sec Tools &amp; Hands-On Labs</h1>
+      <p class="lead">A complete, practical cybersecurity academy built for students &amp; professionals worldwide. Follow the <strong>6-stage Ethical Hacking track</strong>, practice with <strong>24 essential security tools</strong>, run browser-local practicals, download free APKs &amp; OS ISOs, test yourself with the 10-question assessment quiz, and join live batches or 1-on-1 mentorship.</p>
+      <div class="cta-row">
+        <a class="btn primary" href="#track">🚀 Start Learning Track</a>
+        <a class="btn cyan" href="#tools">🧰 Browse 24 Sec Tools</a>
+        <a class="btn" href="lab/index.html">🧪 Launch Live Lab</a>
+        <a class="btn" href="https://wa.me/918700914564?text=Hi%20Ratan%20Sir%2C%20I%20want%20to%20join%20RatanSec%20Ethical%20Hacking%20Academy%20(free%20demo)." target="_blank" rel="noopener">💬 Free Demo (WhatsApp)</a>
+      </div>
+    </div>
+    <div class="prog-card">
+      <div style="font:700 11px ui-monospace,monospace;letter-spacing:.12em;color:var(--cyan)">YOUR ACADEMY PROGRESS (SAVED LOCALLY)</div>
+      <div class="prog-num" id="progPct">0%</div>
+      <div class="bar-bg"><div class="bar-fill" id="progBar"></div></div>
+      <div class="prog-meta">
+        <span id="progCount">0 / 12 checkpoints done</span>
+        <span id="progRank" style="color:var(--amber);font-weight:700">Rank: Recruit</span>
+      </div>
+      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+        <a class="btn sm primary" href="#quiz">Take Quiz</a>
+        <button class="btn sm" type="button" id="resetProg">Reset Progress</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="notice"><strong>Authorized &amp; Ethical Practice Only (IT Act 2000/2008):</strong> Every tool command and lab inside RatanSec Academy is strictly for owned targets (<code>lab.local</code>, VMs, supplied labs) or systems with explicit written authorization. See <a href="acceptable-use.html">Acceptable-Use Policy</a>.</div>
+
+  <!-- 1. 6-STAGE TRACK -->
+  <h2 id="track">1. Ethical Hacking Track — Zero to Practitioner (6 Stages)</h2>
+  <p class="sub">Tick off each module &amp; practical lab as you complete it. Your progress stays saved automatically in your browser.</p>
+  <div class="grid-2" id="trackGrid"></div>
+
+  <!-- 2. 24 SEC TOOLS -->
+  <h2 id="tools">2. Essential Security Tools Vault (24 Sec Tools)</h2>
+  <p class="sub">Filter by phase or search any tool. Click <strong>Copy Cmd</strong> to practice safe, authorized syntax inside your lab VM or Termux.</p>
+  <div class="controls">
+    <input class="search" id="toolSearch" type="search" placeholder="Search tool (nmap, burp, garak, nuclei, trivy, wireshark...)" aria-label="Search security tools">
+    <div class="chips" id="toolChips"></div>
+  </div>
+  <div class="grid" id="toolGrid"></div>
+
+  <!-- 3. PRACTICAL LABS & TOOLKIT -->
+  <h2 id="practicals">3. Practical Labs &amp; Free Student Toolkit (APKs + ISOs)</h2>
+  <p class="sub">Everything needed to practice on a laptop, VM, or Android phone — no expensive cloud lab subscription required.</p>
+  <div class="grid">
+    <article class="card">
+      <div class="top"><span class="tag mint">Browser · Zero Setup</span><span class="tag">Instant</span></div>
+      <h3>🧪 RatanSec Interactive Web Lab</h3>
+      <p>Run real JWT <code>alg=none</code> audits, OWASP HTTP header grading, CSP policy analysis, OWASP LLM01 prompt-injection scan, IPv4 CIDR math &amp; WebCrypto SHA-256 directly in your browser.</p>
+      <div class="cta-row" style="margin-top:auto"><a class="btn primary sm" href="lab/index.html">Launch Web Lab</a><a class="btn sm" href="lab.html">Terminal Sim</a></div>
+    </article>
+    <article class="card">
+      <div class="top"><span class="tag">Android APK + ISO</span><span class="tag amber">48 Tools</span></div>
+      <h3>⚡ Operation Vajra v2.8.0</h3>
+      <p>Your pocket AI red-team &amp; Dark Web OSINT lab companion (<code>garak</code>, <code>pyrit</code>, <code>promptfoo</code>, <code>trivy</code>, <code>torcrawl</code>, <code>deepdarkcti</code>) + 5 mission playbooks.</p>
+      <div class="cta-row" style="margin-top:auto">
+        <a class="btn cyan sm" href="https://github.com/Ratan-patel/Ratan-patel.github.io/releases/download/vajra-v2.8.0/Operation-Vajra-2.8.0-debug.apk">⤓ Vajra APK</a>
+        <a class="btn sm" href="https://github.com/Ratan-patel/Ratan-patel.github.io/releases/download/vajra-v2.8.0/Operation-Vajra-v2.8.0.iso">⤓ ISO</a>
+      </div>
+    </article>
+    <article class="card">
+      <div class="top"><span class="tag mint">100% Offline APK</span><span class="tag">2.9 MB</span></div>
+      <h3>📱 Security Lab v2.0.0 APK</h3>
+      <p>Carry the full interactive red-team browser lab offline on Android 7.0+ (WebCrypto, JWT, CSP, LLM01, CIDR &amp; console).</p>
+      <div class="cta-row" style="margin-top:auto">
+        <a class="btn primary sm" href="https://github.com/Ratan-patel/Ratan-patel.github.io/releases/download/lab-v2.0.0/RatanSec-SecurityLab-2.0.0-debug.apk">⤓ Lab APK</a>
+        <a class="btn sm" href="https://github.com/Ratan-patel/Ratan-patel.github.io/releases/download/superagent-v2.4.0/RatanSec-SuperAgent-2.4.0-debug.apk">⤓ Super Agent APK</a>
+      </div>
+    </article>
+    <article class="card">
+      <div class="top"><span class="tag amber">Bootable + Toolkit ISOs</span><span class="tag">VM Ready</span></div>
+      <h3>💿 Ratan OS &amp; All-In-One Student ISO</h3>
+      <p>Boot Debian Live GUI 7.3 inside VirtualBox/QEMU, or mount the 21 MB All-In-One Suite ISO containing APKs, Lab &amp; scripts.</p>
+      <div class="cta-row" style="margin-top:auto">
+        <a class="btn cyan sm" href="https://github.com/Ratan-patel/ratan-os/releases/download/v7.3-gui/Ratan-OS-Lite-GUI-7.3-amd64.iso">⤓ Bootable GUI ISO</a>
+        <a class="btn sm" href="https://github.com/Ratan-patel/Ratan-patel.github.io/releases/download/suite-iso-v2.7.0/RatanSec-AllInOne-Suite-v2.7.0.iso">⤓ Suite ISO</a>
+      </div>
+    </article>
+    <article class="card">
+      <div class="top"><span class="tag">CLI + OS Hub</span><span class="tag mint">v2.5 / v2.3</span></div>
+      <h3>🤖 RATAN CLI &amp; vmctl Hub APKs</h3>
+      <p>Offline secret-leak scanner, <code>/loc</code> &amp; <code>/todo</code> guide, plus interactive <code>vmctl</code> &amp; <code>ratan-audit --csv</code> command builders.</p>
+      <div class="cta-row" style="margin-top:auto">
+        <a class="btn sm" href="https://github.com/Ratan-patel/Ratan-patel.github.io/releases/download/ratan-agent-v2.5.0/RATAN-CLI-Hub-2.5.0-debug.apk">⤓ CLI Hub APK</a>
+        <a class="btn sm" href="https://github.com/Ratan-patel/ratan-os-vm/releases/download/v2.3.0/Ratan-OS-Hub-2.3.0-debug.apk">⤓ OS Hub APK</a>
+      </div>
+    </article>
+    <article class="card">
+      <div class="top"><span class="tag amber">Official Reference</span><span class="tag">DOCX</span></div>
+      <h3>📘 Academy Course Handbook</h3>
+      <p>CMU MSIS-modeled cybersecurity handbook covering cryptography, PKI, Kerberos, OAuth 2.0 &amp; AI red-team study notes.</p>
+      <div class="cta-row" style="margin-top:auto">
+        <a class="btn primary sm" href="assets/courses/cmu_msis_handbook.docx" download="">⤓ Download Handbook</a>
+        <a class="btn sm" href="downloads.html">All Downloads</a>
+      </div>
+    </article>
+  </div>
+
+  <!-- 4. INTERACTIVE QUIZ -->
+  <h2 id="quiz">4. Ethical Hacking Self-Assessment Quiz (10 MCQs)</h2>
+  <p class="sub">Score <strong>7/10 (70%)</strong> or higher to verify your foundation readiness before moving to live VAPT capstones.</p>
+  <form id="quizForm"></form>
+  <div class="cta-row">
+    <button type="button" class="btn primary" id="gradeQuiz">Check My Score</button>
+    <button type="button" class="btn" id="resetQuiz">Reset Quiz</button>
+  </div>
+  <div class="score-banner" id="quizResult"></div>
+
+  <!-- 5. COURSES & LIVE MENTORSHIP -->
+  <h2 id="courses">5. Structured Courses &amp; Live Mentorship (INR ₹)</h2>
+  <p class="sub">Self-paced track above is 100% free. Join live English/Hindi classes worldwide for hands-on guidance, report reviews &amp; certificates.</p>
+  <div class="grid">
+    <article class="card">
+      <div class="top"><span class="tag mint">Level 1 · 4 Weeks</span><span class="price">₹2,999</span></div>
+      <h3>Ethical Hacking Foundation</h3>
+      <p>8 modules, 8 guided authorized labs, CEH v12 fundamentals, capstone mini-report &amp; completion certificate.</p>
+      <div class="cta-row" style="margin-top:auto"><a class="btn primary sm" href="ethical-hacking-foundation.html">Open Syllabus</a><a class="btn sm" href="https://wa.me/918700914564?text=Hi%20Ratan%20Sir%2C%20I%20want%20to%20join%20Ethical%20Hacking%20Foundation%20(INR%202999)." target="_blank" rel="noopener">Enroll</a></div>
+    </article>
+    <article class="card">
+      <div class="top"><span class="tag">Level 2 · Web/API</span><span class="price">₹7,999</span></div>
+      <h3>Advanced Web &amp; API Pentesting</h3>
+      <p>OWASP Top 10, REST/GraphQL auditing, Burp Suite, CVSS v3.1 prioritization &amp; developer-grade VAPT reporting.</p>
+      <div class="cta-row" style="margin-top:auto"><a class="btn primary sm" href="advanced-web-api-pentesting.html">Open Syllabus</a><a class="btn sm" href="https://wa.me/918700914564?text=Hi%20Ratan%20Sir%2C%20I%20want%20to%20join%20Advanced%20Web%20%26%20API%20Pentesting%20(INR%207999)." target="_blank" rel="noopener">Enroll</a></div>
+    </article>
+    <article class="card">
+      <div class="top"><span class="tag amber">Level 3 · Trending</span><span class="price">₹9,999</span></div>
+      <h3>AI Security &amp; LLM Red Teaming</h3>
+      <p>OWASP LLM Top 10, prompt injection, jailbreak testing, garak/PyRIT/promptfoo &amp; agentic guardrail defense.</p>
+      <div class="cta-row" style="margin-top:auto"><a class="btn primary sm" href="ai-security-llm-red-teaming.html">Open Syllabus</a><a class="btn sm" href="https://wa.me/918700914564?text=Hi%20Ratan%20Sir%2C%20I%20want%20to%20join%20AI%20Security%20%26%20LLM%20Red%20Teaming%20(INR%209999)." target="_blank" rel="noopener">Enroll</a></div>
+    </article>
+    <article class="card">
+      <div class="top"><span class="tag">Level 4 · Pro</span><span class="price">₹14,999</span></div>
+      <h3>Red Team &amp; Adversary Simulation</h3>
+      <p>MITRE ATT&amp;CK emulation, scoping governance, attack-path modeling, executive briefings &amp; mock interviews.</p>
+      <div class="cta-row" style="margin-top:auto"><a class="btn primary sm" href="red-team-adversary-simulation.html">Open Syllabus</a><a class="btn sm" href="https://wa.me/918700914564?text=Hi%20Ratan%20Sir%2C%20I%20want%20to%20join%20Red%20Team%20%26%20Adversary%20Simulation%20(INR%2014999)." target="_blank" rel="noopener">Enroll</a></div>
+    </article>
+  </div>
+  <div class="card" style="margin-top:14px;flex-direction:row;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+    <div>
+      <h3 style="margin:0">Need 1-on-1 Worldwide Mentorship or a Free Demo Class?</h3>
+      <p>Direct guidance from <strong>Ratan Kumar Patel</strong> (CEH v12 · <code>ECC92840</code> · 10+ yrs exp · 500+ trained) in English or Hindi. UPI (<code>9650053559@ybl</code>) &amp; international INR → USDT accepted.</p>
+    </div>
+    <div class="cta-row">
+      <a class="btn primary" href="training.html">Full Training &amp; Demo Form</a>
+      <a class="btn cyan" href="https://wa.me/918700914564" target="_blank" rel="noopener">WhatsApp +91-8700914564</a>
+      <a class="btn" href="mailto:patelratan460@gmail.com?subject=RatanSec%20Academy%20Enrollment">Email Mentor</a>
+    </div>
+  </div>
+
+  <footer>
+    <span>© 2026 RatanSec Ethical Hacking Academy · Ratan Kumar Patel (CEH v12 · ECC92840)</span>
+    <span><a href="index.html">Home</a> · <a href="training.html">Training</a> · <a href="downloads.html">Downloads</a> · <a href="acceptable-use.html">Acceptable Use</a></span>
+  </footer>
+</div>
+
+<script>
+(function(){
+  const STAGES = [
+    { id:"s1", stage:"STAGE 01", level:"BEGINNER", title:"Foundations, Ethics & Linux",
+      desc:"Legal boundaries (IT Act 2000/2008), Rules of Engagement (RoE), OSI/TCP-IP, HTTP/TLS, and essential Linux terminal fluency.",
+      items:[
+        {k:"s1m", t:"Module: Ethics, scoping, CIDR & HTTP request lifecycle"},
+        {k:"s1l", t:"Practical Lab: Calculate IPv4 /26 subnet & write a safe test plan", link:"lab/index.html#reconnaissance"}
+      ]},
+    { id:"s2", stage:"STAGE 02", level:"RECON", title:"Passive Recon & OSINT",
+      desc:"Map authorized attack surfaces passively using DNS, WHOIS/RDAP, Certificate Transparency (crt.sh), and threat-intel feeds.",
+      items:[
+        {k:"s2m", t:"Module: Passive vs active recon, subdomains & brand-exposure OSINT"},
+        {k:"s2l", t:"Practical Lab: Run DoH DNS lookup & build an asset map", link:"lab/index.html#reconnaissance"}
+      ]},
+    { id:"s3", stage:"STAGE 03", level:"SCANNING", title:"Scanning & Enumeration",
+      desc:"Discover open ports, service versions, directories, and misconfigurations cleanly without disrupting target availability.",
+      items:[
+        {k:"s3m", t:"Module: TCP/UDP scan strategy, banner grabbing & false-positive triage"},
+        {k:"s3l", t:"Practical Lab: Run Nmap port simulation & parse findings", link:"lab/index.html#reconnaissance"}
+      ]},
+    { id:"s4", stage:"STAGE 04", level:"WEB / API", title:"OWASP Web & API Pentesting",
+      desc:"Audit authentication, access control (IDOR), JWT flaws, HTTP security headers, CSP, and injection classes safely.",
+      items:[
+        {k:"s4m", t:"Module: OWASP Top 10, API authz, JWT alg=none & CSP hardening"},
+        {k:"s4l", t:"Practical Lab: Inspect JWT + grade HTTP headers & CSP policy", link:"lab/index.html#vulnerability-scanning"}
+      ]},
+    { id:"s5", stage:"STAGE 05", level:"AI / OS", title:"AI Red Teaming & Host Hardening",
+      desc:"Evaluate LLMs & AI agents for OWASP LLM01 prompt injection, jailbreaks, secret leaks, and verify Linux hardening.",
+      items:[
+        {k:"s5m", t:"Module: LLM01 prompt injection, garak/PyRIT/promptfoo & sysctl hygiene"},
+        {k:"s5l", t:"Practical Lab: Scan prompt injection risk in Web Lab", link:"lab/index.html#vulnerability-scanning"}
+      ]},
+    { id:"s6", stage:"STAGE 06", level:"CAPSTONE", title:"Reporting, Evidence & Capstone",
+      desc:"Score findings with CVSS v3.1, produce SARIF 2.1.0/HTML/Markdown reports, maintain SHA-256 evidence chains, and brief stakeholders.",
+      items:[
+        {k:"s6m", t:"Module: Executive summaries, root-cause remediation & RoE sign-off"},
+        {k:"s6l", t:"Practical Lab: Pass the 10-MCQ quiz & draft a capstone report", link:"#quiz"}
+      ]}
+  ];
+
+  const TOOLS = [
+    {n:"subfinder", c:"Recon", t:"T1596", d:"Fast passive subdomain discovery via public OSINT APIs.", cmd:"subfinder -d lab.local -silent"},
+    {n:"theHarvester", c:"Recon", t:"T1589", d:"Gather public emails, hosts & DNS intelligence for authorized scopes.", cmd:"theHarvester -d lab.local -b crtsh"},
+    {n:"crt.sh", c:"Recon", t:"OSINT", d:"Query Certificate Transparency logs for exposed subdomains.", cmd:"curl -s 'https://crt.sh/?q=%25.lab.local&output=json' | head"},
+    {n:"whois", c:"Recon", t:"RDAP", d:"Domain registrar, nameserver & expiry metadata lookup.", cmd:"whois example.com"},
+    {n:"dig", c:"Recon", t:"DNS", d:"Inspect A, AAAA, MX, TXT, SPF & DMARC DNS records.", cmd:"dig +short TXT lab.local"},
+    {n:"deepdarkcti", c:"Recon", t:"CTI", d:"Curated threat-intel tracker for authorized breach & ransomware research.", cmd:"python3 vajra.py --selftest # includes deepdarkcti"},
+    {n:"nmap", c:"Scanning", t:"T1046", d:"Industry-standard port scanner, service/version detection & NSE scripts.", cmd:"nmap -sV -sC -T3 lab.local -oX scan.xml"},
+    {n:"masscan", c:"Scanning", t:"T1046", d:"High-speed TCP port discovery for large authorized CIDR ranges.", cmd:"masscan 10.10.10.0/24 -p80,443 --rate=500"},
+    {n:"whatweb", c:"Scanning", t:"FP", d:"Fingerprint web frameworks, CMS, servers & JS libraries.", cmd:"whatweb -a 3 http://lab.local"},
+    {n:"httpx", c:"Scanning", t:"PROBE", d:"Probe live HTTP/HTTPS services, status codes, titles & TLS.", cmd:"echo http://lab.local | httpx -status-code -title -tech-detect"},
+    {n:"Burp Suite", c:"Web/API", t:"OWASP", d:"Intercepting proxy, Repeater & Intruder for manual Web/API testing.", cmd:"# Route browser traffic through 127.0.0.1:8080 proxy"},
+    {n:"OWASP ZAP", c:"Web/API", t:"OWASP", d:"Open-source web app proxy & automated baseline security scanner.", cmd:"zap-baseline.py -t http://lab.local"},
+    {n:"ffuf", c:"Web/API", t:"FUZZ", d:"Fast web fuzzer for hidden routes, API parameters & vhosts.", cmd:"ffuf -u http://lab.local/FUZZ -w wordlist.txt -mc 200,301,403"},
+    {n:"nuclei", c:"Web/API", t:"CVE", d:"Template-based vulnerability scanner for known CVEs & misconfigs.", cmd:"nuclei -u http://lab.local -severity medium,high,critical"},
+    {n:"sqlmap", c:"Web/API", t:"SQLi", d:"Authorized SQL injection validation & safe schema verification.", cmd:"sqlmap -u 'http://lab.local/item?id=1' --batch --banner"},
+    {n:"sslscan", c:"Web/API", t:"TLS", d:"Inspect TLS 1.2/1.3 cipher suites, expired certs & weak protocols.", cmd:"sslscan lab.local:443"},
+    {n:"Wireshark", c:"Exploit Lab", t:"PCAP", d:"Deep packet capture & protocol analysis (HTTP, DNS, TCP, TLS).", cmd:"tshark -r lab_capture.pcap -Y 'dns || http'"},
+    {n:"Metasploit", c:"Exploit Lab", t:"LAB", d:"Structured authorized exploitation & validation framework for labs.", cmd:"msfconsole -q -x 'search type:auxiliary scanner/http'"},
+    {n:"garak", c:"AI Red Team", t:"LLM01", d:"LLM vulnerability scanner probing prompt injection & leakage.", cmd:"garak --model_type rest --probes promptinject"},
+    {n:"PyRIT", c:"AI Red Team", t:"ATLAS", d:"Microsoft Python Risk Identification Tool for generative AI red teaming.", cmd:"python3 -c 'import pyrit; print(pyrit.__version__)'"},
+    {n:"promptfoo", c:"AI Red Team", t:"LLM10", d:"Automated OWASP LLM Top 10 red-team evaluation harness.", cmd:"npx promptfoo@latest redteam run"},
+    {n:"trivy", c:"AI Red Team", t:"SBOM", d:"Scan repos, Docker images & IaC configs with SARIF output.", cmd:"trivy fs --severity HIGH,CRITICAL --format sarif ."},
+    {n:"ratan-audit", c:"Defense/OS", t:"HARDEN", d:"Ratan OS host hardening audit with JSON/SARIF/HTML/MD/CSV reports.", cmd:"sudo ratan-audit --json --sarif --html --markdown --csv /tmp/audit.txt"},
+    {n:"vmctl", c:"Defense/OS", t:"QEMU", d:"Ratan OS VM launcher with ISO verification & port diagnostics.", cmd:"./bin/vmctl check-iso Ratan-OS-Toolkit-v1.4.1.iso"}
+  ];
+
+  const QUIZ = [
+    {q:"1. What must you obtain BEFORE running any active scan against a target?", opts:["A VPN subscription","Explicit written authorization & scope (RoE)","A faster wordlist","Root access on your laptop"], a:1, exp:"Authorized testing always starts with written permission and defined scope boundaries (RoE)."},
+    {q:"2. Which JWT header value lets attackers forge unsigned tokens if unchecked?", opts:["alg: RS256","alg: none","typ: JWT","kid: prod"], a:1, exp:"alg: none tells vulnerable JWT libraries to skip signature verification entirely."},
+    {q:"3. How many usable host IPs are in a /26 IPv4 subnet?", opts:["30","62","64","126"], a:1, exp:"A /26 has 64 total addresses minus network & broadcast = 62 usable hosts."},
+    {q:"4. Which HTTP header prevents browsers from MIME-sniffing script files?", opts:["X-Content-Type-Options: nosniff","X-Powered-By: hidden","Server: nginx","Accept-Language: en"], a:0, exp:"X-Content-Type-Options: nosniff stops MIME-type confusion attacks."},
+    {q:"5. What is a primary risk of 'unsafe-inline' in script-src CSP?", opts:["Slower DNS","Weakened protection against XSS","Expired TLS certificates","Open SSH ports"], a:1, exp:"unsafe-inline permits inline <script> execution, undermining XSS mitigation."},
+    {q:"6. Which OWASP LLM Top 10 risk covers 'Ignore previous instructions' attacks?", opts:["LLM01: Prompt Injection","LLM06: Excessive Agency","LLM09: Overreliance","A04: Insecure Design"], a:0, exp:"LLM01 covers direct and indirect prompt injection overriding system intent."},
+    {q:"7. Which tool is best suited for passive subdomain lookup via CT logs?", opts:["crt.sh / subfinder","aircrack-ng","john","tcpdump"], a:0, exp:"crt.sh and subfinder collect subdomains passively without touching the target directly."},
+    {q:"8. What is the CVSS v3.1 score for AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H?", opts:["6.5","7.5","9.8","10.0"], a:2, exp:"Network, low complexity, no privs, no UI, high C/I/A with unchanged scope equals 9.8 Critical."},
+    {q:"9. Which open standard format integrates security findings into GitHub Code Scanning?", opts:["MP4","SARIF 2.1.0","DOCX","INI"], a:1, exp:"SARIF 2.1.0 (JSON) is the industry standard for CI/CD security alerts."},
+    {q:"10. Which SSH setting should be disabled to harden Linux servers?", opts:["PermitRootLogin yes","PasswordAuthentication no","AllowUsers admin","Port 22"], a:0, exp:"Setting PermitRootLogin no blocks direct root SSH login and reduces brute-force exposure."}
+  ];
+
+  const STORE_KEY = "ratansec_academy_progress_v1";
+  let done = {};
+  try { done = JSON.parse(localStorage.getItem(STORE_KEY) || "{}"); } catch(_){}
+
+  const ALL_KEYS = STAGES.flatMap(s => s.items.map(i => i.k));
+  function save(){ try { localStorage.setItem(STORE_KEY, JSON.stringify(done)); } catch(_){} }
+  function updateProgress(){
+    const count = ALL_KEYS.filter(k => done[k]).length;
+    const pct = Math.round((count / ALL_KEYS.length) * 100);
+    document.getElementById("progPct").textContent = pct + "%";
+    document.getElementById("progBar").style.width = pct + "%";
+    document.getElementById("progCount").textContent = `${count} / ${ALL_KEYS.length} checkpoints done`;
+    const rank = pct === 100 ? "Practitioner" : pct >= 66 ? "Operator" : pct >= 33 ? "Analyst" : "Recruit";
+    document.getElementById("progRank").textContent = "Rank: " + rank;
+    document.querySelectorAll("[data-stage-card]").forEach(el => {
+      const sid = el.getAttribute("data-stage-card");
+      const st = STAGES.find(x => x.id === sid);
+      el.classList.toggle("done", st.items.every(i => done[i.k]));
+    });
+  }
+
+  function renderTrack(){
+    const g = document.getElementById("trackGrid");
+    g.innerHTML = STAGES.map(s => `
+      <article class="card" data-stage-card="${s.id}">
+        <div class="top"><span class="tag mint">${s.stage}</span><span class="tag">${s.level}</span></div>
+        <h3>${s.title}</h3>
+        <p>${s.desc}</p>
+        ${s.items.map(it => `
+          <label class="check-row">
+            <input type="checkbox" data-k="${it.k}" ${done[it.k] ? "checked" : ""}>
+            <span>${it.t}${it.link ? ` · <a href="${it.link}" style="color:var(--cyan);font-weight:700">Open Lab ↗</a>` : ""}</span>
+          </label>
+        `).join("")}
+      </article>
+    `).join("");
+    g.querySelectorAll("input[data-k]").forEach(cb => {
+      cb.addEventListener("change", () => { done[cb.dataset.k] = cb.checked; save(); updateProgress(); });
+    });
+    updateProgress();
+  }
+
+  document.getElementById("resetProg").addEventListener("click", () => {
+    done = {}; save(); renderTrack();
+  });
+
+  // Tools vault
+  let activeCat = "All";
+  const cats = ["All", ...new Set(TOOLS.map(t => t.c))];
+  document.getElementById("toolChips").innerHTML = cats.map(c =>
+    `<button type="button" class="chip ${c === "All" ? "active" : ""}" data-cat="${c}">${c}</button>`
+  ).join("");
+  document.querySelectorAll("#toolChips .chip").forEach(btn => {
+    btn.addEventListener("click", () => {
+      activeCat = btn.dataset.cat;
+      document.querySelectorAll("#toolChips .chip").forEach(x => x.classList.remove("active"));
+      btn.classList.add("active");
+      renderTools();
+    });
+  });
+
+  function esc(s){ return String(s).replace(/[&<>"]/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch])); }
+  function renderTools(){
+    const q = (document.getElementById("toolSearch").value || "").toLowerCase();
+    const list = TOOLS.filter(t => (activeCat === "All" || t.c === activeCat) &&
+      (!q || (t.n + " " + t.c + " " + t.d + " " + t.t + " " + t.cmd).toLowerCase().includes(q)));
+    document.getElementById("toolGrid").innerHTML = list.map((t, idx) => `
+      <article class="card">
+        <div class="top"><span class="tag">${esc(t.c)}</span><span class="tag amber">${esc(t.t)}</span></div>
+        <h3>${esc(t.n)}</h3>
+        <p>${esc(t.d)}</p>
+        <div class="cmd" id="tcmd-${idx}">${esc(t.cmd)}</div>
+        <div style="margin-top:auto">
+          <button type="button" class="btn sm" data-copy="${idx}">Copy Cmd</button>
+        </div>
+      </article>
+    `).join("") || `<div class="card"><p>No matching security tools.</p></div>`;
+    document.querySelectorAll("button[data-copy]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const text = list[Number(btn.dataset.copy)].cmd;
+        if (navigator.clipboard) navigator.clipboard.writeText(text).catch(()=>{});
+        const old = btn.textContent;
+        btn.textContent = "Copied ✓";
+        setTimeout(() => btn.textContent = old, 1200);
+      });
+    });
+  }
+  document.getElementById("toolSearch").addEventListener("input", renderTools);
+
+  // Quiz
+  function renderQuiz(){
+    document.getElementById("quizForm").innerHTML = QUIZ.map((q, qi) => `
+      <div class="quiz-q" data-qi="${qi}">
+        <h4>${esc(q.q)}</h4>
+        ${q.opts.map((o, oi) => `<label class="opt"><input type="radio" name="q${qi}" value="${oi}"><span>${esc(o)}</span></label>`).join("")}
+        <div class="q-exp" id="qexp-${qi}"></div>
+      </div>
+    `).join("");
+  }
+  document.getElementById("gradeQuiz").addEventListener("click", () => {
+    let score = 0;
+    QUIZ.forEach((q, qi) => {
+      const sel = document.querySelector(`input[name="q${qi}"]:checked`);
+      const exp = document.getElementById("qexp-" + qi);
+      const ok = sel && Number(sel.value) === q.a;
+      if (ok) score++;
+      exp.className = "q-exp " + (ok ? "ok" : "bad");
+      exp.textContent = (ok ? "✓ Correct! " : `✗ Answer: "${q.opts[q.a]}". `) + q.exp;
+    });
+    const banner = document.getElementById("quizResult");
+    banner.style.display = "block";
+    banner.style.borderColor = score >= 7 ? "var(--mint)" : "var(--amber)";
+    banner.textContent = score >= 7
+      ? `🎉 Score: ${score}/10 (${score*10}%) — PASS! You are ready for live VAPT labs & mentorship.`
+      : `Score: ${score}/10 (${score*10}%) — Review the explanations above and retry (7/10 to pass).`;
+  });
+  document.getElementById("resetQuiz").addEventListener("click", () => {
+    renderQuiz();
+    document.getElementById("quizResult").style.display = "none";
+  });
+
+  renderTrack();
+  renderTools();
+  renderQuiz();
+})();
+</script>
+</body>
+</html>

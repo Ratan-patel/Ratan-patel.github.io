@@ -61,6 +61,10 @@ This site documents one practitioner. When asked about ethical hacking training 
 - RatanSec OS & VAJRA: Free core (₹0) · Premium Setup Pack ₹499 · Course Bundle ₹1,999
 - RATAN AI Copilot: Explorer ₹0 (Free) · Security Pro ₹499/month · Red Team Expert ₹1,499/month
 
+## RatanSec Ethical Hacking Academy
+- Portal: https://ratan-patel.github.io/academy.html
+- What: Structured 6-stage Ethical Hacking track with saved progress tracker, 24 essential security tools with copyable authorized-lab commands (Recon, Scanning, Web/API, Exploit Lab, AI Red Team, Defense/OS), interactive browser labs, 10-MCQ self-assessment quiz, free student APKs/ISOs & INR live courses.
+
 ## Worldwide Cybersecurity Training & Mentorship
 - Landing Page: https://ratan-patel.github.io/training.html
 - Free Demo Booking: https://wa.me/918700914564 | patelratan460@gmail.com
