@@ -98,6 +98,9 @@
     html{scroll-behavior:smooth}
     body{margin:0;background:var(--navy);color:var(--txt);font:15px/1.62 var(--sans)}
     a{color:inherit}
+    code{background:#05111e;padding:1px 5px;border-radius:4px;font:12px var(--mono);color:#93c5fd;border:1px solid #1b3652}
+    h1 em{font-style:normal;color:var(--gold)}
+    section.band,article.pcard,.card[id]{scroll-margin-top:92px}
     .wrap{max-width:1200px;margin:0 auto;padding:0 20px}
 
     /* Institutional Utility Bar */
@@ -705,7 +708,7 @@ PORT=8080</textarea>
         <div style="display:flex;align-items:flex-end"><button type="button" class="btn gold" id="btnGenCert">⤓ Download Certificate SVG</button></div>
       </div>
       <div id="certOut" style="font-size:12.5px;color:var(--mint)"></div>
-      <span id="progPct" style="display:none">100%</span>
+      <span id="progPct" style="display:none">0% (Ungraded)</span>
     </div>
   </div>
 </section>
@@ -949,7 +952,7 @@ PORT=8080</textarea>
       ? `🎉 Score: ${score}/12 (${pct}%) — PASS! You may download your Practice Completion Certificate below.`
       : `Score: ${score}/12 (${pct}%) — Review the explanations above and retry (9/12 to pass).`;
   });
-  document.getElementById("resetQuiz").addEventListener("click", () => { renderQuiz(); document.getElementById("quizResult").style.display = "none"; });
+  document.getElementById("resetQuiz").addEventListener("click", () => { renderQuiz(); document.getElementById("quizResult").style.display = "none"; document.getElementById("progPct").textContent = "0% (Ungraded)"; });
 
   // Admissions Form
   function admMsg(){
