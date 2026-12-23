@@ -18,7 +18,7 @@ This repository hosts the personal portfolio and open-source cybersecurity platf
 | Home | [/](https://ratan-patel.github.io/) | Main landing page — 3D Dark Web hero stage, trajectory, skills, pricing (INR) |
 | Interactive Lab | [lab/](https://ratan-patel.github.io/lab/) | Browser-based WebCrypto JWT Inspector, Security Header Grader, CIDR math & DoH DNS |
 | Red-Team Lab Shell | [lab.html](https://ratan-patel.github.io/lab.html) | Browser-based terminal hacking simulator (nmap, nikto, sqlmap, hydra, mimikatz) |
-| **Ethical Hacking Academy** | [academy.html](https://ratan-patel.github.io/academy.html) | 6-stage Ethical Hacking track, progress tracker, 24 sec tools with lab commands, practical labs, 10-MCQ quiz & INR courses |
+| **Ethical Hacking Academy v2.0** | [academy.html](https://ratan-patel.github.io/academy.html) | 8-stage track, 6 live browser labs (CIDR/OSINT, CORS/CSP, JWT, secrets, LLM01, CVSS/SARIF), 32 sec tools, 3 CTFs, 12-MCQ quiz & practice certificate |
 | **Worldwide Training** | [training.html](https://ratan-patel.github.io/training.html) | Live online ethical hacking, CEH v12, VAPT, Dark Web OSINT & AI red teaming mentorship (EN/HI, free demo) |
 | **Downloads Hub** | [downloads.html](https://ratan-patel.github.io/downloads.html) · [Releases](https://github.com/Ratan-patel/Ratan-patel.github.io/releases) | Unified GitHub downloads for APKs, OS ISOs, VMs, CLI bundles & CV |
 | **Super Agent v2.4.0** | [ratansec-superagent.html](https://ratan-patel.github.io/ratansec-superagent.html) · [docs](ratansec-os/superagent/README.md) | 139 Kali tools, `/api/capabilities`, HTML/SARIF exports, RoE records & Android APK v2.4.0 |
