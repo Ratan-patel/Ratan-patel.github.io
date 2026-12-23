@@ -129,7 +129,28 @@
     .btn.sm{padding:7px 12px;font-size:12.5px}
 
     /* Hero */
-    .hero{background:radial-gradient(circle at 82% 20%,rgba(56,189,248,.14),transparent 42%),radial-gradient(circle at 15% 80%,rgba(217,178,95,.12),transparent 38%),linear-gradient(180deg,#081726 0%,#071320 100%);border-bottom:1px solid var(--line);padding:56px 0 50px}
+    .hero{position:relative;overflow:hidden;background:radial-gradient(circle at 82% 20%,rgba(56,189,248,.16),transparent 42%),radial-gradient(circle at 15% 80%,rgba(217,178,95,.14),transparent 38%),linear-gradient(180deg,#081726 0%,#06101c 100%);border-bottom:1px solid var(--line);padding:58px 0 52px}
+    .hero>.wrap{position:relative;z-index:2}
+    .acad-3d-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;opacity:.92}
+    .hero-panel{background:rgba(13,30,48,.82);backdrop-filter:blur(10px)}
+    .cti-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px}
+    .cti-card{background:linear-gradient(160deg,rgba(13,30,48,.96),rgba(10,20,38,.94));border:1px solid rgba(167,139,250,.32);border-top:3px solid #a78bfa;border-radius:9px;padding:18px;display:flex;flex-direction:column;gap:7px}
+    .cti-card h3{margin:0;font:700 18px var(--serif);color:#fff}
+    .cti-card p{margin:0;font-size:13.2px;color:var(--muted)}
+    .onion-box{background:rgba(7,19,32,.92);border:1px solid rgba(167,139,250,.38);border-radius:10px;padding:18px;box-shadow:0 18px 46px rgba(0,0,0,.35)}
+    .onion-canvas{display:block;width:100%;height:190px;border-radius:7px;background:radial-gradient(circle at 50% 45%,rgba(167,139,250,.1),rgba(4,11,20,.95))}
+    .opsec-box{margin-top:18px;background:var(--card);border:1px solid rgba(52,211,153,.35);border-radius:10px;padding:18px}
+    .opsec-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:10px}
+    .opsec-item{display:flex;gap:8px;align-items:flex-start;background:#071524;border:1px solid #19324b;border-radius:6px;padding:9px 11px;font-size:12.8px;cursor:pointer}
+    .path-rail{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:22px}
+    .rail-step{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:8px;padding:14px}
+    .rail-step.s2{border-top-color:var(--cyan)}
+    .rail-step.s3{border-top-color:var(--mint)}
+    .rail-step.s4{border-top-color:#a78bfa}
+    .rail-step b{display:block;font:700 15px var(--serif);color:#fff;margin-bottom:4px}
+    .rail-step span{font-size:12.4px;color:var(--muted)}
+    .share-bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+    @media(max-width:900px){.cti-grid,.opsec-grid,.path-rail{grid-template-columns:1fr}}
     .hero-grid{display:grid;grid-template-columns:1.35fr .65fr;gap:34px;align-items:center}
     .eyebrow{display:inline-block;font:700 11.5px var(--mono);letter-spacing:.14em;color:var(--gold);text-transform:uppercase;border-left:3px solid var(--gold);padding-left:10px;margin-bottom:14px}
     h1{font:700 clamp(32px,4.8vw,54px)/1.08 var(--serif);letter-spacing:-.01em;margin:0 0 16px;color:#fff}
@@ -282,6 +303,7 @@
     <nav class="main-nav">
       <a href="#programs">4 Programs</a>
       <a href="#live-labs">Practical Labs</a>
+      <a href="#darkweb-cti">Dark-Web CTI</a>
       <a href="#toolkit">Student Toolkit</a>
       <a href="#faculty">Faculty</a>
       <a href="#admissions">Admissions</a>
@@ -293,6 +315,7 @@
 
 <!-- HERO -->
 <section class="hero">
+  <canvas class="acad-3d-canvas" data-theme="gold" aria-hidden="true"></canvas>
   <div class="wrap hero-grid">
     <div>
       <span class="eyebrow">Independent Private Cybersecurity Academy · New Delhi &amp; Global Remote</span>
@@ -306,8 +329,13 @@
       </div>
       <div class="cta-row">
         <a href="#programs" class="btn gold">Explore 4 Academic Tracks</a>
-        <a href="#admissions" class="btn outline">Apply / Book Free Counselling</a>
+        <a href="#darkweb-cti" class="btn outline">Explore Dark-Web CTI Lab</a>
         <a href="#live-labs" class="btn">Try Live Student Labs</a>
+      </div>
+      <div class="share-bar">
+        <a class="btn sm" style="background:#0a66c2;border-color:#0a66c2" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fratan-patel.github.io%2Facademy.html" target="_blank" rel="noopener">Share on LinkedIn</a>
+        <a class="btn sm" style="background:#111827;border-color:#374151" href="https://twitter.com/intent/tweet?text=Explore%20RatanSec%20Ethical%20Hacking%20Academy%20(4%20Tracks%2C%206%20Live%20Labs%2C%203D%20Dark-Web%20CTI%20Visualizer%20%26%20Free%20APKs%2FISOs)&amp;url=https%3A%2F%2Fratan-patel.github.io%2Facademy.html" target="_blank" rel="noopener">Share on X</a>
+        <a class="btn sm mint" href="https://wa.me/?text=Check%20out%20RatanSec%20Ethical%20Hacking%20Academy%20%E2%80%94%20Diploma%2C%20Degree-Track%2C%20Master%27s%20RS-MS%20600%20%26%20Research%20Fellowship%20%2B%20Free%20Live%20Labs%3A%20https%3A%2F%2Fratan-patel.github.io%2Facademy.html" target="_blank" rel="noopener">Share on WhatsApp</a>
       </div>
     </div>
     <aside class="hero-panel">
@@ -494,6 +522,76 @@
 
     <div class="disclaimer">
       <strong>Institutional Notice &amp; Legal Scope:</strong> RatanSec Academy is an <strong>independent private cybersecurity academy</strong>. Programs above are non-degree, industry-focused practical diplomas, degree-equivalent curricula, specialist tracks, and research fellowships — <em>not UGC/AICTE-accredited university degrees</em>. All practical training strictly follows authorized ethical testing standards (IT Act 2000/2008). See <a href="acceptable-use.html">Acceptable-Use Policy</a>.
+    </div>
+
+    <div class="path-rail" aria-label="Zero to Ethical Hacker Readiness Path">
+      <div class="rail-step"><b>01 · Foundations (100)</b><span>Linux, TCP/IP, CIDR, passive OSINT, legal RoE scoping &amp; Security Lab APK.</span></div>
+      <div class="rail-step s2"><b>02 · Practitioner (200)</b><span>Full Web/API VAPT, Burp/ZAP, hardening, CVSS v3.1 &amp; SARIF 2.1.0 reports.</span></div>
+      <div class="rail-step s3"><b>03 · Specialist (300)</b><span>AI/LLM Red Teaming, DevSecOps secrets, Operation Vajra &amp; 36-cr RS-MS 600.</span></div>
+      <div class="rail-step s4"><b>04 · Researcher (400)</b><span>Authorized Dark-Web CTI, ATT&amp;CK emulation, original tool build &amp; IMRaD paper.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- AUTHORIZED DARK-WEB CTI & TOR ARCHITECTURE LAB -->
+<section class="band" id="darkweb-cti">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-kicker">Defensive Threat Intelligence · Lawful Research Only</div>
+      <h2>Authorized Dark-Web CTI &amp; Tor Architecture Lab</h2>
+      <p>Learn how cybersecurity analysts legally monitor <strong>brand exposure, credential leaks, and ransomware threat telemetry</strong> — understanding onion routing, OPSEC isolation, and verification without visiting illegal marketplaces or crossing legal boundaries.</p>
+    </div>
+
+    <div class="onion-box">
+      <div class="ptop" style="margin-bottom:10px">
+        <strong style="font:700 17px var(--serif);color:#ddd6fe">Interactive 3-Hop Onion Routing Visualizer (Educational)</strong>
+        <div class="cta-row">
+          <button type="button" class="btn outline sm" id="btnOnionStep">Next Hop →</button>
+          <button type="button" class="btn sm" id="btnOnionToggle">⏸ Pause</button>
+        </div>
+      </div>
+      <canvas id="onionCanvas" class="onion-canvas" aria-label="Animated 3-hop Tor onion routing diagram"></canvas>
+      <div id="onionCaption" style="margin-top:10px;font:12.8px var(--mono);color:#c4b5fd">Hop 0 · Analyst Workstation — Isolated VM wraps read-only CTI query in 3 nested encryption layers.</div>
+    </div>
+
+    <div class="cti-grid">
+      <article class="cti-card">
+        <span class="tchip" style="align-self:flex-start;color:#c4b5fd">Module CTI-01 · Discovery</span>
+        <h3>Passive Indexing &amp; CT-Log Monitoring</h3>
+        <p>Use defensive indexes and Certificate Transparency sources (<code>Ahmia</code>, <code>DeepDarkCTI</code>, <code>crt.sh</code>) to track typosquatting, exposed portals, and publicly indexed .onion references for authorized clients.</p>
+      </article>
+      <article class="cti-card">
+        <span class="tchip" style="align-self:flex-start;color:#c4b5fd">Module CTI-02 · Breach Triage</span>
+        <h3>Credential &amp; Brand Exposure Verification</h3>
+        <p>Assess whether corporate domains or synthetic canary emails appear in disclosed breach notifications via lawful services (<code>Have I Been Pwned</code>, <code>DeHashed</code>, <code>LeakOSINT</code>, <code>Aleph</code>) — zero credential abuse.</p>
+      </article>
+      <article class="cti-card">
+        <span class="tchip" style="align-self:flex-start;color:#c4b5fd">Module CTI-03 · OPSEC Lab</span>
+        <h3>VM Isolation &amp; Cryptographic Verification</h3>
+        <p>Practice strict analyst hygiene: non-persistent isolated VMs (<code>Tails</code> / <code>Whonix</code> / <code>Ratan OS</code>), zero personal accounts, read-only browsing, and verifying signed artifacts with <code>PGP / GPG</code> + SHA-256.</p>
+      </article>
+      <article class="cti-card">
+        <span class="tchip" style="align-self:flex-start;color:#c4b5fd">Module CTI-04 · Legal &amp; Ethics</span>
+        <h3>IT Act 2000/2008 &amp; CERT-In Boundaries</h3>
+        <p>Clear red lines taught in every batch: <strong>zero illegal marketplace activity, zero purchasing/trading leaked data, zero unauthorized access</strong>. Output is defensive STIX/IOC threat briefs &amp; remediation advisories.</p>
+      </article>
+    </div>
+
+    <div class="opsec-box">
+      <div class="ptop">
+        <h3 style="margin:0;font:700 18px var(--serif);color:var(--mint)">🛡 Analyst OPSEC Readiness Checklist (Interactive)</h3>
+        <span id="opsecScore" style="font:700 13px var(--mono);color:var(--gold)">0 / 8 Ready</span>
+      </div>
+      <div class="opsec-grid" id="opsecGrid">
+        <label class="opsec-item"><input type="checkbox" class="opsec-cb"> Written authorization / RoE covers brand/domain monitored</label>
+        <label class="opsec-item"><input type="checkbox" class="opsec-cb"> Dedicated isolated VM (Tails / Whonix / Ratan OS snapshot)</label>
+        <label class="opsec-item"><input type="checkbox" class="opsec-cb"> Zero personal cookies, logins, wallets or host-folder mounts</label>
+        <label class="opsec-item"><input type="checkbox" class="opsec-cb"> Strict read-only mode — no untrusted downloads or macros</label>
+        <label class="opsec-item"><input type="checkbox" class="opsec-cb"> Verify advisories &amp; feeds via PGP/GPG signatures or SHA-256</label>
+        <label class="opsec-item"><input type="checkbox" class="opsec-cb"> Sanitize IOCs (defang URLs: <code>hxxps[:]//</code>) before reporting</label>
+        <label class="opsec-item"><input type="checkbox" class="opsec-cb"> Hash-chain / timestamp evidence bundles for integrity</label>
+        <label class="opsec-item"><input type="checkbox" class="opsec-cb"> Escalate critical exposures per CERT-In / responsible disclosure</label>
+      </div>
     </div>
   </div>
 </section>
@@ -801,6 +899,7 @@ PORT=8080</textarea>
   </div>
 </footer>
 
+<script src="academy-3d.js"></script>
 <script src="academy-labs.js"></script>
 <script>
 (function(){
@@ -972,6 +1071,18 @@ PORT=8080</textarea>
   document.getElementById("admMail").addEventListener("click", () => {
     location.href = "mailto:patelratan460@gmail.com?subject=" + encodeURIComponent("Admissions Inquiry — " + document.getElementById("admTrack").value) + "&body=" + encodeURIComponent(admMsg());
   });
+
+  // OPSEC Readiness Checklist
+  const opsecCbs = document.querySelectorAll(".opsec-cb");
+  function updateOpsec(){
+    let n = 0;
+    opsecCbs.forEach(cb => { if (cb.checked) n++; });
+    const el = document.getElementById("opsecScore");
+    if (!el) return;
+    el.textContent = n === 8 ? "8 / 8 · Lab-Ready ✓" : `${n} / 8 Ready`;
+    el.style.color = n === 8 ? "#34d399" : "#d9b25f";
+  }
+  opsecCbs.forEach(cb => cb.addEventListener("change", updateOpsec));
 
   renderTools();
   renderQuiz();
