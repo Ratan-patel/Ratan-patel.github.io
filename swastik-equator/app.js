@@ -508,7 +508,7 @@
       ...res.roadmap.map((r) => `- ${r}`),
       "",
       "---",
-      "Generated client-side via https://ratan-patel.github.io/swastik-equator/ (no data transmitted)."
+      `Generated client-side via ${window.location.origin}${window.location.pathname} (no data transmitted).`
     ];
     downloadFile("swastik-equator-posture-report.md", lines.join("\n"), "text/markdown;charset=utf-8");
   });

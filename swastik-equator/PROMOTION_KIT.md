@@ -3,7 +3,6 @@
 **Live Website (Free HTTPS):** https://ratan-patel.github.io/swastik-equator/  
 **Brand Positioning:** Enterprise Cybersecurity, AI & Agentic Defense, Managed Resilience  
 **Headquarters:** New Delhi, India · Remote-First Worldwide  
-**Founder & Lead:** Ratan Kumar Patel (CEH v12, ECC92840 · MS Cybersecurity, WGU 2023)
 
 ---
 
@@ -39,10 +38,10 @@ https://ratan-patel.github.io/swastik-equator/?utm_source=x&utm_medium=social&ut
 
 **Tweet 2:**
 Built directly on our open-source security ecosystem:
-- RatanSec Super Agent v2.5.1 (139 catalogued RoE-enforced tools)
+- SE Super Agent v2.5.1 (139 catalogued RoE-enforced tools)
 - Operation Vajra v2.9.1 (48 AI red-team & CTI tools)
-- Ratan AI v2.2.0 Workbench (Built-In Free AI + OWASP ASI01–ASI10)
-- RatanSec Security Lab (browser + Android)
+- Swastik Equator AI Workbench v2.2.0 (Built-In Free AI + OWASP ASI01–ASI10)
+- Swastik Equator Security Lab (browser + Android)
 
 **Tweet 3:**
 No buzzwords, no fake stats — authorized written-scope engagements only, aligned with NIST CSF 2.0, SP 800-61 Rev. 3, OWASP 2025/2026 & CERT-In 2022 guidelines. Request a scoping brief directly from the site.
@@ -70,7 +69,7 @@ No buzzwords, no fake stats — authorized written-scope engagements only, align
 
 Hi [Name],
 
-I'm Ratan Kumar Patel, founder of **Swastik Equator** (CEH v12, MS Cybersecurity). We help SaaS, FinTech, and AI product teams uncover high-impact API, cloud, and LLM/agentic security gaps before attackers do — with strict written Rules of Engagement and SARIF/executive reporting.
+Greetings from **Swastik Equator** (Enterprise Cybersecurity & AI Defense). We help SaaS, FinTech, and AI product teams uncover high-impact API, cloud, and LLM/agentic security gaps before attackers do — with strict written Rules of Engagement and SARIF/executive reporting.
 
 You can run a quick **free self-assessment** (no login) or test our **AI Security Advisor** here:
 https://ratan-patel.github.io/swastik-equator/?utm_source=email&utm_medium=outreach&utm_campaign=launch
@@ -78,7 +77,7 @@ https://ratan-patel.github.io/swastik-equator/?utm_source=email&utm_medium=outre
 Open to a 15-minute call this week to share a tailored scoping checklist for [Company]?
 
 Best regards,  
-Ratan Kumar Patel  
+Swastik Equator Advisory Desk  
 Swastik Equator · New Delhi (Remote-First Worldwide)  
 patelratan460@gmail.com · +91-8700914564
 
