@@ -16,7 +16,7 @@ This repository hosts the personal portfolio and open-source cybersecurity platf
 | Section | URL | Description |
 |---|---|---|
 | Home | [/](https://ratan-patel.github.io/) | Main landing page — 3D Dark Web hero stage, trajectory, skills, pricing (INR) |
-| **Swastik Equator (Corporate)** | [swastik-equator/](https://ratan-patel.github.io/swastik-equator/) | Enterprise cybersecurity & AI defense corporate website — Managed SOC, VAPT/Red Team, OWASP ASI01–ASI10, Security Posture Self-Assessment & Built-In Live AI Advisor ([Promotion Kit](swastik-equator/PROMOTION_KIT.md)) |
+| **Swastik Equator (Corporate)** | [ratan-patel.vercel.app/swastik-equator](https://ratan-patel.vercel.app/swastik-equator/) | Enterprise cybersecurity & AI defense corporate website (live on Vercel with A+ CSP/HSTS headers, Security Posture Self-Assessment & Live AI Advisor) · Repo: [Ratan-patel/swastik-equator](https://github.com/Ratan-patel/swastik-equator) ([Promo Kit](swastik-equator/PROMOTION_KIT.md)) |
 | **Ratan AI v2.2.0 Workbench** | [ratan-ai.html](https://ratan-patel.github.io/ratan-ai.html) | Browser & Android security AI workbench (Built-In Gemini 4 Hydrogen / 3.5 Flash-Lite + failover) |
 | Interactive Lab | [lab/](https://ratan-patel.github.io/lab/) | Browser-based WebCrypto JWT Inspector, Security Header Grader, CIDR math & DoH DNS |
 | Red-Team Lab Shell | [lab.html](https://ratan-patel.github.io/lab.html) | Browser-based terminal hacking simulator (nmap, nikto, sqlmap, hydra, mimikatz) |
