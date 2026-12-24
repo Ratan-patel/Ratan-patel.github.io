@@ -77,7 +77,7 @@ def local_target(page: Path, reference: str) -> Path | None:
 
 def main() -> int:
     errors: list[str] = []
-    pages = sorted(ROOT.glob("*.html")) + [ROOT / "lab" / "index.html"]
+    pages = sorted(ROOT.glob("*.html")) + [ROOT / "lab" / "index.html", ROOT / "swastik-equator" / "index.html"]
 
     for page in pages:
         if not page.is_file():

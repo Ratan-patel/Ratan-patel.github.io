@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Swastik Equator — Enterprise Cybersecurity, AI Defense &amp; Managed Resilience</title>
+  <meta name="description" content="Swastik Equator is a corporate cybersecurity &amp; AI defense practice based in New Delhi serving global enterprises: Managed SOC/MDR, VAPT &amp; Red Teaming, OWASP Agentic AI Security (ASI01–ASI10), Cloud Zero-Trust, ISO 27001 / SOC 2 / DPDP readiness, and Incident Response." />
+  <meta name="keywords" content="Swastik Equator, enterprise cybersecurity, VAPT, red teaming, AI security, OWASP Agentic Top 10, LLM red teaming, managed SOC, cloud security, Zero Trust, CERT-In, DPDP Act 2023, ISO 27001, New Delhi cybersecurity" />
+  <link rel="canonical" href="https://ratan-patel.github.io/swastik-equator/" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <meta property="og:title" content="Swastik Equator — Enterprise Cybersecurity &amp; AI Defense" />
+  <meta property="og:description" content="Resilience across every meridian. Managed SOC, VAPT &amp; Red Teaming, OWASP Agentic AI Audits, Cloud Zero-Trust &amp; CERT-In IR — plus a free live AI Security Advisor and Security Posture Assessment." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://ratan-patel.github.io/swastik-equator/" />
+  <meta property="og:image" content="https://ratan-patel.github.io/swastik-equator/og-card.svg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Swastik Equator — Enterprise Cybersecurity &amp; AI Defense" />
+  <meta name="twitter:description" content="Corporate cybersecurity, AI/Agentic security audits, cloud Zero-Trust &amp; free live AI Security Advisor." />
+  <meta name="twitter:image" content="https://ratan-patel.github.io/swastik-equator/og-card.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://ratan-patel.github.io/swastik-equator/#org",
+        "name": "Swastik Equator",
+        "url": "https://ratan-patel.github.io/swastik-equator/",
+        "logo": "https://ratan-patel.github.io/swastik-equator/favicon.svg",
+        "description": "Enterprise cybersecurity, offensive security (VAPT & Red Teaming), AI & Agentic security audits, cloud Zero-Trust, and incident response advisory.",
+        "email": "mailto:patelratan460@gmail.com",
+        "telephone": "+91-8700914564",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "New Delhi",
+          "addressCountry": "IN"
+        },
+        "founder": {
+          "@type": "Person",
+          "name": "Ratan Kumar Patel",
+          "jobTitle": "Founder, Ethical Hacker & AI Red Team Lead",
+          "url": "https://ratan-patel.github.io/"
+        },
+        "sameAs": [
+          "https://github.com/Ratan-patel",
+          "https://www.linkedin.com/in/ratan-kumar-patel-032a43367/",
+          "https://ratan-patel.github.io/"
+        ]
+      },
+      {
+        "@type": "ProfessionalService",
+        "name": "Swastik Equator Cybersecurity Advisory",
+        "url": "https://ratan-patel.github.io/swastik-equator/",
+        "areaServed": "Worldwide",
+        "provider": { "@id": "https://ratan-patel.github.io/swastik-equator/#org" },
+        "serviceType": [
+          "Managed Detection and Response",
+          "Vulnerability Assessment and Penetration Testing",
+          "AI and Agentic Security Auditing",
+          "Cloud Zero-Trust Architecture",
+          "GRC and DPDP Act Readiness",
+          "Incident Response and Threat Intelligence"
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Does Swastik Equator require written authorization before testing?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Every active assessment, VAPT sprint, or red-team exercise requires a signed Rules of Engagement (RoE) document specifying approved hosts, timelines, and emergency contacts."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What makes AI & Agentic Security different from traditional pentesting?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Beyond web/API flaws, AI systems introduce prompt injection, goal hijacking, unsafe MCP/tool calling, secret leakage, and RAG memory poisoning. We assess against OWASP Agentic Top 10 (2026) ASI01–ASI10 and NIST AI RMF."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Do you support remote engagements outside India?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Swastik Equator operates remote-first from New Delhi across IST, GST, GMT, and EST timezones with asynchronous SARIF/executive reporting and live readout briefings."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+
+  <!-- Announcement Strip -->
+  <div class="promo-bar">
+    <div class="container">
+      <span><i class="live-dot"></i> <strong>New:</strong> OWASP Agentic Top 10 (2026) ASI01–ASI10 Readiness Audits &amp; Free Built-In AI Security Advisor are now live.</span>
+      <a href="#posture">Run Free Posture Check →</a>
+    </div>
+  </div>
+
+  <!-- Corporate Navigation -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand" aria-label="Swastik Equator Home">
+        <img src="./favicon.svg" alt="Swastik Equator shield emblem" class="brand-mark" width="38" height="38" />
+        <div class="brand-text">
+          <strong>SWASTIK EQUATOR</strong>
+          <span>CYBERSECURITY &amp; AI DEFENSE</span>
+        </div>
+      </a>
+
+      <nav class="nav-links" id="navLinks" aria-label="Primary navigation">
+        <a href="#services">Services</a>
+        <a href="#industries">Industries</a>
+        <a href="#platforms">Platforms</a>
+        <a href="#posture">Posture Check</a>
+        <a href="#ai-advisor">AI Advisor</a>
+        <a href="#methodology">Methodology</a>
+        <a href="#about">Leadership</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="icon-btn" id="themeToggle" aria-label="Toggle color theme">☀</button>
+        <a href="#contact" class="btn btn-primary btn-sm hide-mobile">Request Assessment</a>
+        <button class="icon-btn burger" id="burger" aria-label="Open menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="eyebrow"><i class="live-dot"></i> New Delhi · Remote-First Worldwide</span>
+          <h1>Enterprise Cybersecurity &amp; AI Defense Across <span class="grad-text">Every Meridian.</span></h1>
+          <p class="hero-lead">
+            <strong>Swastik Equator</strong> partners with engineering leaders, CISOs, and high-growth enterprises to secure APIs, cloud infrastructure, autonomous AI agents, and critical business workflows — grounded in strict written authorization and verifiable evidence.
+          </p>
+          <div class="hero-ctas">
+            <a href="#contact" class="btn btn-primary">Request Security Assessment →</a>
+            <a href="#posture" class="btn">Run Free Posture Check</a>
+            <a href="#ai-advisor" class="btn btn-emerald">Live AI Advisor</a>
+          </div>
+          <div class="hero-metrics">
+            <div class="metric-tile"><strong>139+</strong><span>Catalogued Sec Tools</span></div>
+            <div class="metric-tile"><strong>ASI01–10</strong><span>OWASP Agentic Coverage</span></div>
+            <div class="metric-tile"><strong>6 hr</strong><span>CERT-In IR Alignment</span></div>
+            <div class="metric-tile"><strong>100%</strong><span>RoE-Enforced Scope</span></div>
+          </div>
+        </div>
+
+        <div class="globe-panel" aria-label="Global cyber resilience network diagram">
+          <div class="globe-head">
+            <span>SWASTIK_EQUATOR // GLOBAL MESH</span>
+            <span class="status"><i class="live-dot"></i> FRAMEWORKS ACTIVE</span>
+          </div>
+          <canvas id="equatorCanvas"></canvas>
+          <div class="globe-foot">
+            <div class="globe-chip"><b>OWASP 2025</b><span>Web, API &amp; LLM</span></div>
+            <div class="globe-chip"><b>NIST CSF 2.0</b><span>SP 800-61 Rev. 3</span></div>
+            <div class="globe-chip"><b>SARIF 2.1.0</b><span>SHA-256 Evidence</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Standards Band -->
+    <div class="standards-band">
+      <div class="container standards-row">
+        <span class="standards-label">Aligned Standards &amp; Regulations</span>
+        <div class="standards-list">
+          <span class="std-pill">OWASP Top 10:2025</span>
+          <span class="std-pill">OWASP Agentic ASI01–10</span>
+          <span class="std-pill">MITRE ATT&amp;CK</span>
+          <span class="std-pill">NIST CSF 2.0</span>
+          <span class="std-pill">ISO/IEC 27001:2022</span>
+          <span class="std-pill">SOC 2 Type II</span>
+          <span class="std-pill">DPDP Act 2023</span>
+          <span class="std-pill">CERT-In 2022</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Services -->
+    <section class="band" id="services">
+      <div class="container">
+        <div class="sec-head reveal">
+          <span class="sec-kicker">Core Practices</span>
+          <h2>Full-Spectrum Defense Built for Modern Enterprises</h2>
+          <p>Click any practice area to inspect deliverables, timeline, and framework alignment. Every active assessment runs under signed Rules of Engagement.</p>
+        </div>
+
+        <div class="grid-3">
+          <article class="card reveal">
+            <div class="card-icon">🛡</div>
+            <h3>Managed SOC &amp; MDR</h3>
+            <p>Detection-as-code, SIEM noise reduction, identity threat hunting, and incident escalation runbooks built for cloud-first teams.</p>
+            <div class="card-tags"><span class="tag">SIEM/SOAR</span><span class="tag">Sigma</span><span class="tag">CERT-In 6h</span></div>
+            <button class="card-link" data-service="soc">View deliverables →</button>
+          </article>
+
+          <article class="card reveal">
+            <div class="card-icon">🎯</div>
+            <h3>VAPT &amp; Red Teaming</h3>
+            <p>Manual-first penetration testing across web apps, REST/GraphQL APIs, mobile builds, internal networks, and cloud perimeters.</p>
+            <div class="card-tags"><span class="tag">OWASP 2025</span><span class="tag">CVSS v4.0</span><span class="tag">SARIF</span></div>
+            <button class="card-link" data-service="vapt">View deliverables →</button>
+          </article>
+
+          <article class="card reveal">
+            <div class="card-icon">🤖</div>
+            <h3>AI &amp; Agentic Security</h3>
+            <p>Red-teaming for LLM copilots, RAG stores, and MCP tool servers covering prompt injection, secret leakage, and privilege abuse.</p>
+            <div class="card-tags"><span class="tag">ASI01–ASI10</span><span class="tag">NIST AI RMF</span><span class="tag">MCP</span></div>
+            <button class="card-link" data-service="ai">View deliverables →</button>
+          </article>
+
+          <article class="card reveal">
+            <div class="card-icon">☁</div>
+            <h3>Cloud &amp; Zero-Trust</h3>
+            <p>Least-privilege IAM, Kubernetes hardening, IaC reviews, SBOM supply-chain scanning, and CSP/security-header architecture.</p>
+            <div class="card-tags"><span class="tag">AWS/GCP/Azure</span><span class="tag">K8s</span><span class="tag">SLSA</span></div>
+            <button class="card-link" data-service="cloud">View deliverables →</button>
+          </article>
+
+          <article class="card reveal">
+            <div class="card-icon">📋</div>
+            <h3>GRC, SOC 2 &amp; DPDP</h3>
+            <p>Audit-ready control engineering mapped to ISO/IEC 27001:2022, SOC 2 trust principles, IT Act 2000/2008, and India’s DPDP Act 2023.</p>
+            <div class="card-tags"><span class="tag">ISO 27001</span><span class="tag">SOC 2</span><span class="tag">DPDP 2023</span></div>
+            <button class="card-link" data-service="grc">View deliverables →</button>
+          </article>
+
+          <article class="card reveal">
+            <div class="card-icon">🚨</div>
+            <h3>Incident Response &amp; CTI</h3>
+            <p>NIST SP 800-61 Rev. 3 containment playbooks, credential-exposure monitoring, authorized dark-web CTI, and executive tabletop drills.</p>
+            <div class="card-tags"><span class="tag">DFIR</span><span class="tag">Dark Web CTI</span><span class="tag">Tabletop</span></div>
+            <button class="card-link" data-service="ir">View deliverables →</button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Industries -->
+    <section class="band alt" id="industries">
+      <div class="container">
+        <div class="sec-head reveal">
+          <span class="sec-kicker">Industry Verticals</span>
+          <h2>Threat-Informed Advisory Tailored to Your Sector</h2>
+          <p>Select your sector to explore top adversary risks, priority defensive controls, and recommended Swastik Equator engagements.</p>
+        </div>
+        <div class="tabs" role="tablist" aria-label="Industry verticals">
+          <button class="tab-btn active" data-ind="bfsi">BFSI &amp; FinTech</button>
+          <button class="tab-btn" data-ind="saas">SaaS &amp; AI</button>
+          <button class="tab-btn" data-ind="health">Healthcare</button>
+          <button class="tab-btn" data-ind="ecom">E-Commerce</button>
+          <button class="tab-btn" data-ind="infra">Critical Cloud</button>
+          <button class="tab-btn" data-ind="gov">Enterprise &amp; Edu</button>
+        </div>
+        <div class="industry-panel reveal" id="industryPanel"></div>
+      </div>
+    </section>
+
+    <!-- Proprietary Platforms -->
+    <section class="band" id="platforms">
+      <div class="container">
+        <div class="sec-head reveal">
+          <span class="sec-kicker">Open-Source Stack</span>
+          <h2>Powered by Battle-Tested Security Engineering</h2>
+          <p>Unlike slide-deck-only consultancies, Swastik Equator builds and maintains open-source security agents, Android consoles, offline labs, and audit toolkits.</p>
+        </div>
+        <div class="grid-2">
+          <article class="card reveal">
+            <div class="card-tags"><span class="tag">v2.5.1 · 139 TOOLS</span><span class="tag">BUILT-IN FREE AI APK</span></div>
+            <h3>RatanSec Super Agent</h3>
+            <p>RoE-enforced self-hosted security copilot with mandatory authorization ledgers, human-in-the-loop approval gates, SHA-256 hash-chained evidence bundles, and HTML/SARIF reporting.</p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <a href="../ratansec-superagent.html" class="btn btn-sm">Documentation</a>
+              <a href="../downloads.html" class="btn btn-sm btn-primary">Download APK / ISO</a>
+            </div>
+          </article>
+
+          <article class="card reveal">
+            <div class="card-tags"><span class="tag">v2.9.1 · 48 TOOLS</span><span class="tag">AI RED-TEAM &amp; CTI</span></div>
+            <h3>Operation Vajra</h3>
+            <p>Zero-dependency Python offensive/defensive &amp; authorized Dark Web OSINT agent featuring 5 guided mission playbooks, passive HTTP/TLS probes, and evidence ZIP exports.</p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <a href="../vajra.html" class="btn btn-sm">Explore Vajra</a>
+              <a href="../downloads.html" class="btn btn-sm btn-primary">Get Bundle</a>
+            </div>
+          </article>
+
+          <article class="card reveal">
+            <div class="card-tags"><span class="tag">v2.2.0 · LIVE WEB + APK</span><span class="tag">GEMINI 4 / 3.5</span></div>
+            <h3>Ratan AI Security Workbench</h3>
+            <p>Browser &amp; Android security workbench with automatic multi-provider free failover, OWASP Agentic ASI01–ASI10 audit mode, offline JWT/header/secret utilities, and ASI03 secret redaction.</p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <a href="../ratan-ai.html" class="btn btn-sm btn-emerald">Launch Web Workbench</a>
+              <a href="../downloads.html" class="btn btn-sm">Download APK v2.2.0</a>
+            </div>
+          </article>
+
+          <article class="card reveal">
+            <div class="card-tags"><span class="tag">WEBCRYPTO · ACADEMY</span><span class="tag">ZERO UPLOAD</span></div>
+            <h3>Security Lab &amp; Training Academy</h3>
+            <p>100% browser-local WebCrypto security lab paired with 4 structured training tracks (Diploma to Research Fellowship) and live corporate cybersecurity bootcamps.</p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <a href="../lab/index.html" class="btn btn-sm">Open Browser Lab</a>
+              <a href="../academy.html" class="btn btn-sm">Corporate Academy</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Security Posture Check -->
+    <section class="band alt" id="posture">
+      <div class="container">
+        <div class="sec-head reveal">
+          <span class="sec-kicker">Interactive Tool · 100% Client-Side</span>
+          <h2>Enterprise Security Posture Self-Assessment</h2>
+          <p>Rate your organization across 8 NIST CSF 2.0 &amp; OWASP Agentic control domains. Generate an instant maturity score, 30/60/90-day roadmap, and exportable report — zero data leaves your browser.</p>
+        </div>
+
+        <div class="assess-layout">
+          <div id="assessDomains"></div>
+
+          <aside class="result-card">
+            <span class="sec-kicker" style="margin-bottom:6px">Live Maturity Scorecard</span>
+            <div class="score-ring" id="scoreValue">33/100</div>
+            <div id="scoreTier" style="font-weight:700;margin-top:6px;font-size:15px">Elevated Risk</div>
+            <div class="progress-bar"><div class="progress-fill" id="scoreFill"></div></div>
+            <h4 style="margin:0 0 6px;font-size:13.5px;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted)">Prioritized 30/60/90-Day Roadmap</h4>
+            <ul class="roadmap-list" id="scoreRoadmap"></ul>
+            <div style="display:flex;flex-direction:column;gap:9px">
+              <button type="button" class="btn btn-primary btn-sm" id="btnSendAssessToAi">Ask AI Advisor for Remediation Plan →</button>
+              <div style="display:flex;gap:9px">
+                <button type="button" class="btn btn-sm" style="flex:1" id="btnExportMd">Export .MD</button>
+                <button type="button" class="btn btn-sm" style="flex:1" id="btnExportJson">Export .JSON</button>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live AI Security Advisor -->
+    <section class="band" id="ai-advisor">
+      <div class="container">
+        <div class="sec-head reveal">
+          <span class="sec-kicker">Built-In Free AI · Zero Setup</span>
+          <h2>Swastik Equator AI Security Advisor</h2>
+          <p>Ask architecture, VAPT, SOC 2, DPDP Act, or OWASP ASI01–ASI10 questions in English or Hinglish. Accidental API keys and tokens are redacted automatically in your browser (ASI03) before sending.</p>
+        </div>
+
+        <div class="ai-box reveal">
+          <div class="ai-head">
+            <div class="ai-title">
+              <span>🤖 Corporate Security Advisor</span>
+              <span class="ai-badge" id="aiStatus">Live · Built-In AI Ready</span>
+            </div>
+            <span style="font-size:11.5px;color:var(--muted);font-family:var(--font-mono)">Auto-failover · ASI03 redaction ON</span>
+          </div>
+
+          <div class="ai-chips">
+            <button type="button" class="chip-btn" data-prompt="Audit an AI agent with shell and MCP tools against OWASP Agentic Top 10 (2026) ASI01-ASI10.">OWASP Agentic Audit</button>
+            <button type="button" class="chip-btn" data-prompt="Give me a concise 90-day SOC 2 Type II readiness checklist for a 25-person SaaS startup.">SOC 2 90-Day Plan</button>
+            <button type="button" class="chip-btn" data-prompt="What are the mandatory engineering controls for India's DPDP Act 2023 and CERT-In 6-hour incident reporting?">DPDP &amp; CERT-In Checklist</button>
+            <button type="button" class="chip-btn" data-prompt="Design a hardened Nginx CSP + security headers configuration for a corporate web app.">Nginx Security Headers</button>
+          </div>
+
+          <div class="ai-messages" id="aiMessages" aria-live="polite">
+            <div class="msg bot">Welcome to Swastik Equator’s live AI Security Advisor. Ask any authorized defensive cybersecurity question — or click a prompt above to start.<span class="msg-meta">Zero login required · Do not paste confidential production secrets</span></div>
+          </div>
+
+          <form class="ai-form" id="aiForm">
+            <input type="text" id="aiInput" placeholder="Ask about VAPT, cloud Zero-Trust, LLM security, ISO 27001, or IR playbooks…" autocomplete="off" />
+            <button type="submit" class="btn btn-primary btn-sm" id="aiSend">Ask Advisor ➤</button>
+          </form>
+          <div class="ai-note">Powered by multi-provider automatic failover (<code>ratan-patel.vercel.app</code> → backup → Pollinations Free). Responses are AI-generated guidance for authorized defensive use only.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Engagement Methodology -->
+    <section class="band alt" id="methodology">
+      <div class="container">
+        <div class="sec-head reveal">
+          <span class="sec-kicker">How We Work</span>
+          <h2>5-Phase Authorized Engagement Methodology</h2>
+          <p>Transparent, repeatable, audit-friendly delivery from initial scoping memo through verified remediation and continuous resilience.</p>
+        </div>
+
+        <div class="steps-grid">
+          <button type="button" class="step-card active" data-step="0"><span class="step-num">PHASE 01</span><strong>Scope &amp; RoE</strong><span>Written authorization &amp; asset boundaries</span></button>
+          <button type="button" class="step-card" data-step="1"><span class="step-num">PHASE 02</span><strong>Threat Model</strong><span>Attack surface, IAM &amp; AI data flows</span></button>
+          <button type="button" class="step-card" data-step="2"><span class="step-num">PHASE 03</span><strong>Assess &amp; Simulate</strong><span>Manual VAPT, Red Team &amp; ASI01–10</span></button>
+          <button type="button" class="step-card" data-step="3"><span class="step-num">PHASE 04</span><strong>Remediate &amp; Verify</strong><span>Developer fixes &amp; retest attestation</span></button>
+          <button type="button" class="step-card" data-step="4"><span class="step-num">PHASE 05</span><strong>Continuous Defense</strong><span>Detections, CI gates &amp; tabletop drills</span></button>
+        </div>
+        <div class="step-detail reveal" id="stepDetail"></div>
+      </div>
+    </section>
+
+    <!-- Leadership & FAQ -->
+    <section class="band" id="about">
+      <div class="container">
+        <div class="sec-head reveal">
+          <span class="sec-kicker">Leadership &amp; Governance</span>
+          <h2>Practitioner-Led Security Without Black-Box Consulting</h2>
+        </div>
+
+        <div class="founder-card reveal" style="margin-bottom:32px">
+          <img src="../assets/profile-photo.webp" alt="Ratan Kumar Patel — Founder of Swastik Equator, CEH v12" class="founder-avatar" width="120" height="120" />
+          <div>
+            <span class="sec-kicker" style="margin-bottom:4px">Founder &amp; AI Red Team Lead</span>
+            <h3 style="margin:0 0 6px;font-size:24px">Ratan Kumar Patel</h3>
+            <p style="margin:0 0 12px;color:var(--text-soft);font-size:14.5px">
+              <strong>CEH v12</strong> (EC-Council · ECC92840, valid Jul 2024 – Jul 2027) · <strong>MS Cybersecurity &amp; Information Assurance</strong> (WGU, 2023). 10+ years across cybersecurity engineering, VAPT, Dark Web OSINT research, AI/LLM red teaming, and corporate training from New Delhi — serving global teams remote-first.
+            </p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <a href="../cv.html" class="btn btn-sm">View CV</a>
+              <a href="https://www.linkedin.com/in/ratan-kumar-patel-032a43367/" target="_blank" rel="noopener" class="btn btn-sm">LinkedIn ↗</a>
+              <a href="https://github.com/Ratan-patel" target="_blank" rel="noopener" class="btn btn-sm">GitHub ↗</a>
+              <a href="../" class="btn btn-sm">Main Portfolio ↗</a>
+            </div>
+          </div>
+        </div>
+
+        <h3 style="margin:0 0 16px;font-size:22px">Frequently Asked Questions</h3>
+        <details class="faq-item">
+          <summary>Do you require written authorization before starting any security testing?</summary>
+          <p>Yes — without exception. Every active scan, VAPT sprint, or red-team engagement requires a signed Rules of Engagement (RoE) document specifying approved domains/IPs, testing windows, forbidden systems, and emergency contacts.</p>
+        </details>
+        <details class="faq-item">
+          <summary>What is included in an AI &amp; Agentic Security Audit?</summary>
+          <p>We review system prompts, RAG ingestion/retrieval boundaries, MCP/tool permissions, secret-redaction controls, SSRF guards, human-in-the-loop approvals, and failure circuit breakers against OWASP Agentic Top 10 (2026) ASI01–ASI10 and NIST AI RMF.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Does Swastik Equator work with teams outside India?</summary>
+          <p>Yes. Engagements run remote-first from New Delhi across IST, GST, GMT, and EST timezones with clear written milestones, SARIF/JSON/Markdown exports, and live readout sessions in English or Hindi.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Does the posture check or RFP form store my data on a server?</summary>
+          <p>No. Both run 100% client-side inside your browser. The assessment report downloads locally, and the scoping form creates a formatted brief you explicitly choose to copy, email, or send via WhatsApp.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- Contact / RFP -->
+    <section class="band alt" id="contact">
+      <div class="container contact-grid">
+        <div class="reveal">
+          <span class="sec-kicker">Initiate Engagement</span>
+          <h2 style="margin:0 0 14px;font-size:clamp(28px,3.4vw,38px);line-height:1.14">Request a Scoped Security Assessment</h2>
+          <p style="color:var(--muted);font-size:15.5px;margin:0 0 24px">
+            Share your architecture, target timeline, and compliance drivers. Our scoping brief generator formats an NDA-ready message with zero third-party tracking.
+          </p>
+          <div class="stat-box">
+            <small>Direct Executive Email</small>
+            <strong><a href="mailto:patelratan460@gmail.com">patelratan460@gmail.com</a></strong>
+          </div>
+          <div class="stat-box">
+            <small>WhatsApp / Urgent Advisory</small>
+            <strong><a href="https://wa.me/918700914564" target="_blank" rel="noopener">+91-8700914564 (WhatsApp ↗)</a></strong>
+          </div>
+          <div class="stat-box">
+            <small>Headquarters</small>
+            <strong>New Delhi, India · Remote-First Worldwide</strong>
+          </div>
+          <div style="font-size:12.5px;color:var(--muted);margin-top:12px">
+            Ethical Notice: Swastik Equator supports lawful, authorized defensive security testing only. Read our <a href="../acceptable-use.html" style="color:var(--cyan);text-decoration:underline">Acceptable-Use Policy</a>.
+          </div>
+        </div>
+
+        <div class="form-card reveal">
+          <form id="reqForm">
+            <div class="form-row">
+              <div class="field">
+                <label for="reqOrg">Organization / Team *</label>
+                <input id="reqOrg" required placeholder="e.g. Acme FinTech Pvt. Ltd." />
+              </div>
+              <div class="field">
+                <label for="reqEmail">Work Email *</label>
+                <input id="reqEmail" type="email" required placeholder="name@company.com" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="field">
+                <label for="reqSector">Industry Sector</label>
+                <select id="reqSector">
+                  <option>BFSI &amp; FinTech</option>
+                  <option>SaaS &amp; AI Platforms</option>
+                  <option>Healthcare &amp; Life Sciences</option>
+                  <option>E-Commerce &amp; Digital Retail</option>
+                  <option>Critical Infrastructure &amp; Cloud</option>
+                  <option>Enterprise / Education / Gov</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="reqTimeline">Target Timeline</label>
+                <select id="reqTimeline">
+                  <option>Immediate (Within 2 weeks)</option>
+                  <option>Within 30 days</option>
+                  <option>This quarter</option>
+                  <option>Exploratory / Budget Planning</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="reqService">Primary Service</label>
+              <select id="reqService">
+                <option>Offensive Security, VAPT &amp; Red Teaming</option>
+                <option>AI &amp; Agentic Security (LLM Red Teaming)</option>
+                <option>Managed Detection &amp; Response (SOC / MDR)</option>
+                <option>Cloud, DevSecOps &amp; Zero-Trust Architecture</option>
+                <option>GRC, ISO 27001, SOC 2 &amp; DPDP Act Readiness</option>
+                <option>Incident Response, DFIR &amp; Authorized Dark Web CTI</option>
+                <option>Corporate Cybersecurity Training / Workshop</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="reqScope">High-Level Scope (do not include secrets or passwords)</label>
+              <textarea id="reqScope" rows="3" placeholder="e.g. 2 web apps, 1 GraphQL API, AWS staging account, and customer-facing LLM copilot."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%">Generate Scoping Brief →</button>
+          </form>
+
+          <div class="brief-box" id="briefBox"></div>
+          <div id="briefActions" style="display:none;gap:10px;flex-wrap:wrap;margin-top:12px">
+            <a class="btn btn-primary btn-sm" id="btnSendMail" href="mailto:patelratan460@gmail.com">Send via Email</a>
+            <a class="btn btn-emerald btn-sm" id="btnSendWa" href="https://wa.me/918700914564" target="_blank" rel="noopener">Send via WhatsApp</a>
+            <button type="button" class="btn btn-sm" id="btnCopyBrief">Copy Brief</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Corporate Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a href="#top" class="brand" style="margin-bottom:14px">
+            <img src="./favicon.svg" alt="Swastik Equator footer emblem" class="brand-mark" width="34" height="34" />
+            <div class="brand-text">
+              <strong style="color:var(--text)">SWASTIK EQUATOR</strong>
+              <span>CYBERSECURITY &amp; AI DEFENSE</span>
+            </div>
+          </a>
+          <p style="margin:0;max-width:34ch">Enterprise cybersecurity, AI/Agentic defense, and authorized offensive engineering. Headquartered in New Delhi, operating worldwide.</p>
+        </div>
+        <div>
+          <h4>Practices</h4>
+          <ul>
+            <li><a href="#services">Managed SOC / MDR</a></li>
+            <li><a href="#services">VAPT &amp; Red Teaming</a></li>
+            <li><a href="#services">AI &amp; Agentic Audits</a></li>
+            <li><a href="#services">Cloud Zero-Trust</a></li>
+            <li><a href="#services">GRC &amp; DPDP Act</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Ecosystem</h4>
+          <ul>
+            <li><a href="../ratan-ai.html">Ratan AI Workbench</a></li>
+            <li><a href="../ratansec-superagent.html">RatanSec Super Agent</a></li>
+            <li><a href="../vajra.html">Operation Vajra</a></li>
+            <li><a href="../downloads.html">APKs &amp; ISOs Hub</a></li>
+            <li><a href="../academy.html">RatanSec Academy</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Connect</h4>
+          <ul>
+            <li><a href="mailto:patelratan460@gmail.com">patelratan460@gmail.com</a></li>
+            <li><a href="https://wa.me/918700914564" target="_blank" rel="noopener">WhatsApp Advisory ↗</a></li>
+            <li><a href="https://www.linkedin.com/in/ratan-kumar-patel-032a43367/" target="_blank" rel="noopener">LinkedIn ↗</a></li>
+            <li><a href="https://github.com/Ratan-patel" target="_blank" rel="noopener">GitHub ↗</a></li>
+            <li><a href="../acceptable-use.html">Acceptable-Use Policy</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 Swastik Equator · Founded by Ratan Kumar Patel. Authorized Defensive Use Only.</span>
+        <span>Free HTTPS Hosting via GitHub Pages · <a href="./PROMOTION_KIT.md" style="color:var(--cyan)">Launch &amp; Promotion Kit</a></span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Service Detail Modal -->
+  <div class="modal-backdrop" id="serviceModal" role="dialog" aria-modal="true" aria-labelledby="serviceModalTitle">
+    <div class="modal" id="modalBody"><h3 id="serviceModalTitle" style="display:none">Practice Specification</h3></div>
+  </div>
+
+  <!-- Floating AI Launch Button -->
+  <button type="button" class="fab-ai" id="fabAi" aria-label="Open Swastik Equator AI Security Advisor">🤖 AI Security Advisor</button>
+
+  <script src="./app.js"></script>
+</body>
+</html>

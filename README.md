@@ -16,6 +16,8 @@ This repository hosts the personal portfolio and open-source cybersecurity platf
 | Section | URL | Description |
 |---|---|---|
 | Home | [/](https://ratan-patel.github.io/) | Main landing page — 3D Dark Web hero stage, trajectory, skills, pricing (INR) |
+| **Swastik Equator (Corporate)** | [swastik-equator/](https://ratan-patel.github.io/swastik-equator/) | Enterprise cybersecurity & AI defense corporate website — Managed SOC, VAPT/Red Team, OWASP ASI01–ASI10, Security Posture Self-Assessment & Built-In Live AI Advisor ([Promotion Kit](swastik-equator/PROMOTION_KIT.md)) |
+| **Ratan AI v2.2.0 Workbench** | [ratan-ai.html](https://ratan-patel.github.io/ratan-ai.html) | Browser & Android security AI workbench (Built-In Gemini 4 Hydrogen / 3.5 Flash-Lite + failover) |
 | Interactive Lab | [lab/](https://ratan-patel.github.io/lab/) | Browser-based WebCrypto JWT Inspector, Security Header Grader, CIDR math & DoH DNS |
 | Red-Team Lab Shell | [lab.html](https://ratan-patel.github.io/lab.html) | Browser-based terminal hacking simulator (nmap, nikto, sqlmap, hydra, mimikatz) |
 | **RatanSec Ethical Hacking Academy** | [academy.html](https://ratan-patel.github.io/academy.html) | 3D cyber-globe portal, 4 tracks (Diploma / Degree-Track / Master's / Research), Authorized Dark-Web CTI & 3-hop Onion visualizer, 6 live labs, 32 sec tools, 3 CTFs & admissions |

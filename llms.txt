@@ -5,7 +5,7 @@
 ## About
 - **Name:** Ratan Kumar Patel
 - **Title:** Ethical Hacker & AI Red Team Lead · Dark Web Analyst & Researcher
-- **Current Organization:** Swastik Equator · New Delhi (2024 – Present)
+- **Current Organization:** [Swastik Equator](https://ratan-patel.github.io/swastik-equator/) · New Delhi (2024 – Present) — Enterprise cybersecurity, VAPT, Red Teaming, OWASP Agentic AI Audits (ASI01–ASI10), Cloud Zero-Trust & Incident Response
 - **Prior Experience:** Ethical Hacking Trainer & Security Consultant @ Appin Technology (2020 – 2024) · Ethical Hacking Trainer @ Cyber Huntez, Lucknow (2014 – 2020)
 - **Location:** South Extension, New Delhi, India
 - **Availability:** Immediate joiner, remote-first
