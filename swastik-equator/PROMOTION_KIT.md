@@ -1,6 +1,6 @@
 # Swastik Equator — Official Launch & Promotion Kit
 
-**Live Website (Free HTTPS):** https://ratan-patel.github.io/swastik-equator/  
+**Live Website (Free HTTPS):** https://swastik-equator.vercel.app/  
 **Brand Positioning:** Enterprise Cybersecurity, AI & Agentic Defense, Managed Resilience  
 **Headquarters:** New Delhi, India · Remote-First Worldwide  
 
@@ -23,7 +23,7 @@
 > 1. **Security Posture Self-Assessment** — score 8 control domains, get a prioritized 30/60/90-day roadmap & export Markdown/JSON.
 > 2. **Built-In AI Security Advisor** — instant executive security guidance with automatic secret redaction.
 >
-> Explore now: https://ratan-patel.github.io/swastik-equator/?utm_source=linkedin&utm_medium=social&utm_campaign=launch
+> Explore now: https://swastik-equator.vercel.app/?utm_source=linkedin&utm_medium=social&utm_campaign=launch
 >
 > #Cybersecurity #AISecurity #OWASP #RedTeaming #VAPT #ZeroTrust #SwastikEquator #CERTIn #InfoSec
 
@@ -34,7 +34,7 @@
 **Tweet 1:**
 Launching **Swastik Equator** — enterprise cybersecurity, VAPT, cloud zero-trust & AI/Agentic security defense (New Delhi · Remote-First Worldwide).
 Live site + free AI Security Advisor + Security Posture Self-Assessment:
-https://ratan-patel.github.io/swastik-equator/?utm_source=x&utm_medium=social&utm_campaign=launch
+https://swastik-equator.vercel.app/?utm_source=x&utm_medium=social&utm_campaign=launch
 
 **Tweet 2:**
 Built directly on our open-source security ecosystem:
@@ -58,7 +58,7 @@ No buzzwords, no fake stats — authorized written-scope engagements only, align
 > - Security Posture Self-Assessment (Score + 30/60/90-day roadmap + report export)
 > - Built-In Live AI Security Advisor (zero setup, secret leak redaction ke saath)
 >
-> **Visit:** https://ratan-patel.github.io/swastik-equator/?utm_source=whatsapp&utm_medium=broadcast&utm_campaign=launch
+> **Visit:** https://swastik-equator.vercel.app/?utm_source=whatsapp&utm_medium=broadcast&utm_campaign=launch
 > **Contact:** patelratan460@gmail.com | +91-8700914564
 
 ---
@@ -72,7 +72,7 @@ Hi [Name],
 Greetings from **Swastik Equator** (Enterprise Cybersecurity & AI Defense). We help SaaS, FinTech, and AI product teams uncover high-impact API, cloud, and LLM/agentic security gaps before attackers do — with strict written Rules of Engagement and SARIF/executive reporting.
 
 You can run a quick **free self-assessment** (no login) or test our **AI Security Advisor** here:
-https://ratan-patel.github.io/swastik-equator/?utm_source=email&utm_medium=outreach&utm_campaign=launch
+https://swastik-equator.vercel.app/?utm_source=email&utm_medium=outreach&utm_campaign=launch
 
 Open to a 15-minute call this week to share a tailored scoping checklist for [Company]?
 
@@ -85,7 +85,7 @@ patelratan460@gmail.com · +91-8700914564
 
 ## 5. Free Custom Domain Upgrade (Optional Future Step)
 
-`https://ratan-patel.github.io/swastik-equator/` is **100% free forever with HTTPS** via GitHub Pages.  
+`https://swastik-equator.vercel.app/` is **100% free forever with HTTPS** via GitHub Pages.  
 If you ever want a standalone custom domain later (e.g. `swastikequator.com` or `swastikequator.in`):
 1. Buy the domain on Cloudflare Registrar / Porkbun / Namecheap.
 2. Add a `CNAME` record pointing to `ratan-patel.github.io` (or deploy `/swastik-equator/` on Cloudflare Pages / Vercel free tier for a dedicated root domain!).
@@ -95,8 +95,8 @@ If you ever want a standalone custom domain later (e.g. `swastikequator.com` or 
 
 | Channel | URL |
 |---|---|
-| LinkedIn | `https://ratan-patel.github.io/swastik-equator/?utm_source=linkedin&utm_medium=social&utm_campaign=launch` |
-| X / Twitter | `https://ratan-patel.github.io/swastik-equator/?utm_source=x&utm_medium=social&utm_campaign=launch` |
-| WhatsApp | `https://ratan-patel.github.io/swastik-equator/?utm_source=whatsapp&utm_medium=broadcast&utm_campaign=launch` |
-| GitHub Profile | `https://ratan-patel.github.io/swastik-equator/?utm_source=github&utm_medium=profile&utm_campaign=launch` |
-| Google Business | `https://ratan-patel.github.io/swastik-equator/?utm_source=gbp&utm_medium=organic&utm_campaign=launch` |
+| LinkedIn | `https://swastik-equator.vercel.app/?utm_source=linkedin&utm_medium=social&utm_campaign=launch` |
+| X / Twitter | `https://swastik-equator.vercel.app/?utm_source=x&utm_medium=social&utm_campaign=launch` |
+| WhatsApp | `https://swastik-equator.vercel.app/?utm_source=whatsapp&utm_medium=broadcast&utm_campaign=launch` |
+| GitHub Profile | `https://swastik-equator.vercel.app/?utm_source=github&utm_medium=profile&utm_campaign=launch` |
+| Google Business | `https://swastik-equator.vercel.app/?utm_source=gbp&utm_medium=organic&utm_campaign=launch` |
