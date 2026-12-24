@@ -11,8 +11,8 @@ android {
         applicationId = "com.ratansec.ratancli"
         minSdk = 24
         targetSdk = 35
-        versionCode = 3
-        versionName = "2.6.0"
+        versionCode = 4
+        versionName = "2.6.1"
     }
 
     buildTypes {

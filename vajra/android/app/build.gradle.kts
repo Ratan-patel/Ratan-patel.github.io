@@ -11,8 +11,8 @@ android {
         applicationId = "com.ratansec.vajra"
         minSdk = 24
         targetSdk = 35
-        versionCode = 3
-        versionName = "2.9.0"
+        versionCode = 4
+        versionName = "2.9.1"
     }
 
     buildTypes {

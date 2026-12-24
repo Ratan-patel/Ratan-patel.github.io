@@ -205,7 +205,8 @@
         <div class="field">
           <label for="cfg-provider">Provider</label>
           <select id="cfg-provider">
-            <option value="free">Auto Free (Pollinations + LLM7, No Key)</option>
+            <option value="auto">Ratan Auto AI (Built-In Gemini 3.5 + Failover)</option>
+            <option value="free">Pollinations + LLM7 Free (No Key Needed)</option>
             <option value="llm7">LLM7 Free (gpt-oss:20b, No Key)</option>
             <option value="groq">Groq (Fast Free Key — gpt-oss-120b)</option>
             <option value="cerebras">Cerebras (Ultra-Fast — gpt-oss-120b)</option>
@@ -285,14 +286,15 @@
   <script>
     "use strict";
     const PROVIDERS = {
-      free: { label: "Free Auto (Pollinations)", url: "https://text.pollinations.ai/openai/v1/chat/completions", model: "openai", needsKey: false, isPublic: true },
-      llm7: { label: "LLM7 Free", url: "https://api.llm7.io/v1/chat/completions", model: "gpt-oss:20b", needsKey: false, isPublic: true },
-      groq: { label: "Groq", url: "https://api.groq.com/openai/v1/chat/completions", model: "openai/gpt-oss-120b", needsKey: true, isPublic: false },
-      cerebras: { label: "Cerebras", url: "https://api.cerebras.ai/v1/chat/completions", model: "gpt-oss-120b", needsKey: true, isPublic: false },
-      gemini: { label: "Gemini", url: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", model: "gemini-3.5-flash-lite", needsKey: true, isPublic: false },
-      openrouter: { label: "OpenRouter", url: "https://openrouter.ai/api/v1/chat/completions", model: "openrouter/free", needsKey: true, isPublic: false },
-      pollinations: { label: "Pollinations API", url: "https://gen.pollinations.ai/v1/chat/completions", model: "openai/gpt-5.4-nano", needsKey: true, isPublic: false },
-      custom: { label: "Custom Endpoint", url: "http://127.0.0.1:11434/v1/chat/completions", model: "llama3.2", needsKey: false, isPublic: false }
+      auto: { label: "Ratan Auto AI (Built-In)", kind: "vercel", url: "https://ratan-patel.vercel.app/api/chat", backupUrl: "https://free-super-agent-ratan.vercel.app/api/chat", model: "gemini-3.5-flash-lite", needsKey: false, isPublic: true },
+      free: { label: "Free Auto (Pollinations)", kind: "openai", url: "https://text.pollinations.ai/openai/v1/chat/completions", model: "openai", needsKey: false, isPublic: true },
+      llm7: { label: "LLM7 Free", kind: "openai", url: "https://api.llm7.io/v1/chat/completions", model: "gpt-oss:20b", needsKey: false, isPublic: true },
+      groq: { label: "Groq", kind: "openai", url: "https://api.groq.com/openai/v1/chat/completions", model: "openai/gpt-oss-120b", needsKey: true, isPublic: false },
+      cerebras: { label: "Cerebras", kind: "openai", url: "https://api.cerebras.ai/v1/chat/completions", model: "gpt-oss-120b", needsKey: true, isPublic: false },
+      gemini: { label: "Gemini", kind: "openai", url: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", model: "gemini-3.5-flash-lite", needsKey: true, isPublic: false },
+      openrouter: { label: "OpenRouter", kind: "openai", url: "https://openrouter.ai/api/v1/chat/completions", model: "openrouter/free", needsKey: true, isPublic: false },
+      pollinations: { label: "Pollinations API", kind: "openai", url: "https://gen.pollinations.ai/v1/chat/completions", model: "openai/gpt-5.4-nano", needsKey: true, isPublic: false },
+      custom: { label: "Custom Endpoint", kind: "openai", url: "http://127.0.0.1:11434/v1/chat/completions", model: "llama3.2", needsKey: false, isPublic: false }
     };
 
     const SYSTEM_PROMPTS = {
@@ -338,7 +340,7 @@
     function loadCfg() {
       try {
         const raw = JSON.parse(localStorage.getItem(CFG_KEY) || "{}");
-        const provider = PROVIDERS[raw.provider] ? raw.provider : "free";
+        const provider = PROVIDERS[raw.provider] ? raw.provider : "auto";
         return {
           provider,
           model: String(raw.model || "").trim(),
@@ -348,7 +350,7 @@
           stream: raw.stream !== false
         };
       } catch (_) {
-        return { provider: "free", model: "", baseUrl: "", apiKey: "", redact: true, stream: true };
+        return { provider: "auto", model: "", baseUrl: "", apiKey: "", redact: true, stream: true };
       }
     }
 
@@ -584,28 +586,47 @@
     }
 
     function buildTargets(cfg) {
-      const p = PROVIDERS[cfg.provider] || PROVIDERS.free;
+      const p = PROVIDERS[cfg.provider] || PROVIDERS.auto;
       if (cfg.provider === "custom") {
         const base = (cfg.baseUrl || "http://127.0.0.1:11434/v1").replace(/\/+$/, "");
         const url = base.endsWith("/chat/completions") ? base : `${base}/chat/completions`;
-        return [{ label: "Custom", url, model: cfg.model || p.model, apiKey: cfg.apiKey, isPublic: false }];
+        return [{ label: "Custom", kind: "openai", url, model: cfg.model || p.model, apiKey: cfg.apiKey, isPublic: false }];
       }
-      if (p.needsKey && !cfg.apiKey) {
+      if (cfg.provider === "auto" || (p.needsKey && !cfg.apiKey)) {
         return [
-          { label: PROVIDERS.free.label, url: PROVIDERS.free.url, model: PROVIDERS.free.model, apiKey: "", isPublic: true },
-          { label: PROVIDERS.llm7.label, url: PROVIDERS.llm7.url, model: PROVIDERS.llm7.model, apiKey: "", isPublic: true }
+          { label: "Ratan Auto (Primary)", kind: "vercel", url: PROVIDERS.auto.url, model: PROVIDERS.auto.model, apiKey: "", isPublic: true },
+          { label: "Ratan Auto (Backup)", kind: "vercel", url: PROVIDERS.auto.backupUrl, model: PROVIDERS.auto.model, apiKey: "", isPublic: true },
+          { label: PROVIDERS.free.label, kind: "openai", url: PROVIDERS.free.url, model: PROVIDERS.free.model, apiKey: "", isPublic: true },
+          { label: PROVIDERS.llm7.label, kind: "openai", url: PROVIDERS.llm7.url, model: PROVIDERS.llm7.model, apiKey: "", isPublic: true }
         ];
       }
       if (cfg.provider === "free") {
         return [
-          { label: PROVIDERS.free.label, url: PROVIDERS.free.url, model: cfg.model || PROVIDERS.free.model, apiKey: "", isPublic: true },
-          { label: PROVIDERS.llm7.label, url: PROVIDERS.llm7.url, model: PROVIDERS.llm7.model, apiKey: "", isPublic: true }
+          { label: PROVIDERS.free.label, kind: "openai", url: PROVIDERS.free.url, model: cfg.model || PROVIDERS.free.model, apiKey: "", isPublic: true },
+          { label: PROVIDERS.llm7.label, kind: "openai", url: PROVIDERS.llm7.url, model: PROVIDERS.llm7.model, apiKey: "", isPublic: true }
         ];
       }
-      return [{ label: p.label, url: p.url, model: cfg.model || p.model, apiKey: cfg.apiKey, isPublic: p.isPublic }];
+      return [{ label: p.label, kind: p.kind || "openai", url: p.url, model: cfg.model || p.model, apiKey: cfg.apiKey, isPublic: p.isPublic }];
     }
 
     async function callTarget(target, messages, mode, useStream, signal, onDelta) {
+      if (target.kind === "vercel") {
+        const vMode = mode === "code" || mode === "whitehat" || mode === "agentic" || mode === "ir" ? "security" : "general";
+        const res = await fetch(target.url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            mode: vMode,
+            messages: messages.slice(-12).map((m) => ({ role: m.role, parts: [{ type: "text", text: m.content }] }))
+          }),
+          signal
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error((data && data.error) || `HTTP ${res.status}`);
+        const text = String((data && data.text) || "").trim();
+        if (!text) throw new Error("Empty AI response.");
+        return { text, model: (data && data.provider) || target.model };
+      }
       const headers = { "Content-Type": "application/json" };
       if (target.apiKey) headers.Authorization = `Bearer ${target.apiKey}`;
       const payload = {
@@ -855,7 +876,7 @@
       $("#status-text").textContent = "Provider settings saved locally.";
     });
     $("#btn-reset-cfg").addEventListener("click", () => {
-      saveCfg({ provider: "free", model: "", baseUrl: "", apiKey: "", redact: true, stream: true });
+      saveCfg({ provider: "auto", model: "", baseUrl: "", apiKey: "", redact: true, stream: true });
       $("#settings-panel").classList.remove("open");
     });
     $("#btn-new-chat").addEventListener("click", () => {

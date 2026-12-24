@@ -9,6 +9,21 @@
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://ratan-patel.github.io/lab/index.html">
     <link rel="stylesheet" href="styles.css">
+<style>
+.ai-box{display:flex;flex-direction:column;gap:8px;min-height:260px}
+.ai-log{background:#04070e;border:1px solid #1f3359;border-radius:10px;padding:10px;max-height:360px;min-height:210px;overflow-y:auto;font-size:13px;line-height:1.5}
+.ai-msg{margin-bottom:9px;padding:8px 10px;border-radius:10px;white-space:pre-wrap;word-break:break-word}
+.ai-msg.user{background:#0b2a20;border:1px solid #1c5a44;color:#e8fff5}
+.ai-msg.bot{background:#0c1628;border:1px solid #1e3154;color:#e8f0ff}
+.ai-msg .ai-meta{font-size:10.5px;color:#7ce8bd;margin-bottom:4px;font-family:ui-monospace,monospace}
+.ai-msg.err{background:#280e16;border:1px solid #6b2434;color:#ffb5c2}
+.ai-row{display:flex;gap:6px;align-items:flex-end}
+.ai-row textarea{flex:1;margin:0;min-height:44px;max-height:110px;resize:none}
+.ai-row button{margin:0;height:44px;padding:0 16px}
+
+.ai-log textarea,.ai-row textarea{background:#070c16;color:#e8f0ff;border:1px solid #1f3359;border-radius:8px;padding:8px;}
+.btn.mint{background:#37f2a1;color:#041a10;border:none;border-radius:8px;font-weight:700;cursor:pointer;}
+</style>
 </head>
 <body>
     <header>
@@ -30,6 +45,101 @@
             <p>This interactive lab provides a safe environment to practice various red-teaming techniques and tools. Explore different phases of a red-team operation, from reconnaissance to post-exploitation.</p>
             <p><strong>Disclaimer:</strong> This lab is for educational purposes only. Do not use these techniques on systems you do not have explicit permission to test.</p>
         </section>
+        <div class="card" style="margin-top:14px;background:#0b1322;border:1px solid #1e2c4a;border-radius:12px;padding:12px;">
+  <h3>🤖 Built-In Free AI (RatanSec Lab) <span class="pill">AUTO · NO KEY</span></h3>
+  <p>Ask about any lab finding, JWT flaw, CSP header, or prompt-injection test — works instantly with zero setup.</p>
+  <div class="ai-box">
+    <div id="ratan-ai-log" class="ai-log"><div class="ai-msg bot"><div class="ai-meta">⚡ Built-In AI Ready</div>Assalam/Namaste! Seedha sawaal poocho — koi API key ya server nahi chahiye (Gemini 3.5 Auto + Pollinations + LLM7 failover).</div></div>
+    <div class="ai-row">
+      <textarea id="ratan-ai-in" rows="1" placeholder="English ya Hinglish me poocho..."></textarea>
+      <button type="button" class="btn mint" id="ratan-ai-send" onclick="ratanAskBuiltIn()">Send</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  const VERCEL_ENDPOINTS = [
+    "https://ratan-patel.vercel.app/api/chat",
+    "https://free-super-agent-ratan.vercel.app/api/chat"
+  ];
+  const OPENAI_FALLBACKS = [
+    {name:"Pollinations Free",url:"https://text.pollinations.ai/openai/v1/chat/completions",model:"openai"},
+    {name:"LLM7 Free",url:"https://api.llm7.io/v1/chat/completions",model:"gpt-oss:20b"}
+  ];
+  const RULES = [
+    ["AWS_KEY",/\bAKIA[0-9A-Z]{16}\b/g],
+    ["GH_TOKEN",/\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{22,})\b/g],
+    ["SK_KEY",/\bsk-(?:proj-|or-v1-)?[A-Za-z0-9_-]{20,}\b/g],
+    ["GROQ_KEY",/\bgsk_[A-Za-z0-9]{20,}\b/g],
+    ["HF_TOKEN",/\bhf_[A-Za-z0-9]{20,}\b/g],
+    ["GOOGLE_KEY",/\bAIza[0-9A-Za-z_-]{32,}\b/g],
+    ["PEM_KEY",/-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g]
+  ];
+  const hist = [];
+  let busy = false;
+  function redact(t){
+    let o=String(t||""), c=0;
+    for (const [l,rx] of RULES) { rx.lastIndex=0; o=o.replace(rx, ()=>{ c++; return "[REDACTED:"+l+"]"; }); }
+    return {text:o, count:c};
+  }
+  function add(cls, text, meta){
+    const log=document.getElementById("ratan-ai-log");
+    const d=document.createElement("div"); d.className="ai-msg "+cls;
+    if(meta){ const m=document.createElement("div"); m.className="ai-meta"; m.textContent=meta; d.appendChild(m); }
+    const body=document.createElement("div"); body.textContent=text; d.appendChild(body);
+    log.appendChild(d); log.scrollTop=log.scrollHeight; return d;
+  }
+  window.ratanAskBuiltIn = async function(){
+    if(busy) return;
+    const inp=document.getElementById("ratan-ai-in");
+    const btn=document.getElementById("ratan-ai-send");
+    const raw=(inp.value||"").trim();
+    if(!raw) return;
+    inp.value=""; busy=true; btn.disabled=true;
+    const red=redact(raw);
+    hist.push({role:"user", content:red.text});
+    add("user", red.text, red.count?("🛡 Redacted "+red.count+" secret(s)"):"");
+    const pending=add("bot","…soch raha hoon","⚡ Routing");
+    let lastErr="Network error", ok=false;
+    for(const url of VERCEL_ENDPOINTS){
+      try{
+        const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode:"security",messages:hist.slice(-10).map(m=>({role:m.role,parts:[{type:"text",text:m.content}]}))})});
+        const d=await r.json().catch(()=>({}));
+        if(r.ok && d && d.text){
+          hist.push({role:"assistant",content:d.text});
+          pending.querySelector(".ai-meta").textContent="⚡ "+(d.provider||"gemini-auto");
+          pending.lastChild.textContent=d.text; ok=true; break;
+        }
+        lastErr=(d&&d.error)||("HTTP "+r.status);
+      }catch(e){ lastErr=e.message||"Vercel unreachable"; }
+    }
+    if(!ok){
+      for(const fb of OPENAI_FALLBACKS){
+        try{
+          const r=await fetch(fb.url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:fb.model,messages:[{role:"system",content:"You are RatanSec Lab, an authorized cybersecurity assistant. Match the user's language (Hinglish/English). Be concise and practical."},...hist.slice(-10)],temperature:0.25,max_tokens:1500})});
+          const d=await r.json().catch(()=>({}));
+          const txt=d&&d.choices&&d.choices[0]&&d.choices[0].message&&d.choices[0].message.content;
+          if(r.ok && txt){
+            hist.push({role:"assistant",content:txt.trim()});
+            pending.querySelector(".ai-meta").textContent="⚡ "+fb.name;
+            pending.lastChild.textContent=txt.trim(); ok=true; break;
+          }
+          lastErr=(d&&d.error&&d.error.message)||("HTTP "+r.status);
+        }catch(e){ lastErr=e.message||fb.name+" unreachable"; }
+      }
+    }
+    if(!ok){
+      hist.pop(); pending.className="ai-msg err";
+      pending.querySelector(".ai-meta").textContent="Error";
+      pending.lastChild.textContent="AI unreachable ("+lastErr+"). Internet check karo aur retry karo.";
+    }
+    busy=false; btn.disabled=false;
+    const log=document.getElementById("ratan-ai-log"); log.scrollTop=log.scrollHeight;
+  };
+  const inp=document.getElementById("ratan-ai-in");
+  if(inp) inp.addEventListener("keydown",(e)=>{ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); window.ratanAskBuiltIn(); } });
+})();
+</script>
 
         <section id="reconnaissance" class="lab-section">
             <h2>Reconnaissance &amp; DNS / Subnet Labs</h2>
