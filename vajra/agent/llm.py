@@ -67,7 +67,7 @@ DEFAULTS = {
         "hint": "cloud.cerebras.ai par free key banao",
     },
     "gemini": {
-        "label": "Google Gemini (free tier)",
+        "label": "Google Gemini (free tier — gemini-3.8-flash / 4-hydrogen / 3.5-flash-lite)",
         "base": "https://generativelanguage.googleapis.com/v1beta/openai",
         "model": "gemini-3.5-flash-lite",
         "needs_key": True,
@@ -76,12 +76,12 @@ DEFAULTS = {
     "huggingface": {
         "label": "Hugging Face Inference Providers (free tier)",
         "base": "https://router.huggingface.co/v1",
-        "model": "Qwen/Qwen2.5-72B-Instruct",
+        "model": "openai/gpt-oss-120b:fastest",
         "needs_key": True,
         "hint": "huggingface.co/settings/tokens (Inference Providers permission)",
     },
     "openrouter": {
-        "label": "OpenRouter (smart openrouter/free router + paid models)",
+        "label": "OpenRouter (openrouter/free router + nemotron-3-ultra-550b:free / gemma-4 / glm-5.3)",
         "base": "https://openrouter.ai/api/v1",
         "model": "openrouter/free",
         "needs_key": True,
@@ -114,7 +114,7 @@ FAST_MODELS = {
     "groq": "openai/gpt-oss-120b",
     "cerebras": "gpt-oss-120b",
     "gemini": "gemini-3.5-flash-lite",
-    "huggingface": "Qwen/Qwen2.5-72B-Instruct",
+    "huggingface": "openai/gpt-oss-120b:fastest",
     "openrouter": "openrouter/free",
 }
 

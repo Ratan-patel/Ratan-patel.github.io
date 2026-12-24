@@ -19,7 +19,7 @@
 - 🔗 **SHA-256 Hash-Chained Audit Ledger** (`~/.vajra/audit.jsonl`) + `vajra --verify-audit` tamper detection
 - 🧰 **40 Tools Across 9 Phases** (`subfinder`, `httpx`, `ffuf`, `whatweb`, `masscan`, `wpscan`, `sslscan`, `jwt_tool` added)
 - 🔐 **Hardened Local-First Server & LAN Token Auth** (`127.0.0.1` default; `--host 0.0.0.0` automatically enables `VAJRA_TOKEN`)
-- 🤖 **7 AI Backends**: Groq, Google Gemini (`gemini-2.5-flash`), Hugging Face Router, OpenRouter, OpenAI, Ollama (offline), Custom endpoint
+- 🤖 **9 AI Backends + Auto Failover**: Pollinations + LLM7 Free (keyless), Groq (`openai/gpt-oss-120b`), Cerebras (`gpt-oss-120b`), Google Gemini (`gemini-3.8-flash` / `gemini-4-hydrogen` / `gemini-3.5-flash-lite`), Hugging Face Router (`openai/gpt-oss-120b:fastest`), OpenRouter (`openrouter/free`), OpenAI, Ollama (offline), Custom endpoint
 - 🧪 **Offline Unit Test Suite** (`vajra/tests/test_vajra.py`)
 
 ---

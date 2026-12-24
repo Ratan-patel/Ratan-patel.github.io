@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Ratan AI v2 — Advanced White-Hat Security Workbench</title>
-  <meta name="description" content="Ratan AI v2 — browser-based white-hat security workbench with multi-provider free auto-failover, SSE streaming, outbound secret redaction (OWASP ASI03), multi-session chats, and offline security utilities." />
+  <title>Ratan AI v2.2 — Advanced White-Hat Security Workbench</title>
+  <meta name="description" content="Ratan AI v2.2 — browser-based white-hat security workbench with Built-In Gemini 4 Hydrogen / 3.8 / 3.6 / 3.5 + Pollinations/LLM7 free auto-failover, SSE streaming, outbound secret redaction (OWASP ASI03), multi-session chats, and offline security utilities." />
   <style>
     :root {
       --bg: #04070e;
@@ -205,20 +205,34 @@
         <div class="field">
           <label for="cfg-provider">Provider</label>
           <select id="cfg-provider">
-            <option value="auto">Ratan Auto AI (Built-In Gemini 3.5 + Failover)</option>
+            <option value="auto">Ratan Auto AI (Built-In Gemini 4 Hydrogen / 3.8 / 3.5 + Failover)</option>
             <option value="free">Pollinations + LLM7 Free (No Key Needed)</option>
             <option value="llm7">LLM7 Free (gpt-oss:20b, No Key)</option>
-            <option value="groq">Groq (Fast Free Key — gpt-oss-120b)</option>
-            <option value="cerebras">Cerebras (Ultra-Fast — gpt-oss-120b)</option>
-            <option value="gemini">Google Gemini (gemini-3.5-flash-lite)</option>
-            <option value="openrouter">OpenRouter (openrouter/free router)</option>
+            <option value="groq">Groq (Fast Free Key — gpt-oss-120b / qwen3.8-27b)</option>
+            <option value="cerebras">Cerebras (Ultra-Fast — gpt-oss-120b / qwen-3.8-27b)</option>
+            <option value="gemini">Google Gemini (gemini-4-hydrogen / 3.8-flash / 3.5-flash-lite)</option>
+            <option value="openrouter">OpenRouter (openrouter/free — Nemotron 550B / Gemma 4 / GLM 5.3)</option>
             <option value="pollinations">Pollinations Keyed API</option>
             <option value="custom">Custom OpenAI-Compatible (Ollama/vLLM)</option>
           </select>
         </div>
         <div class="field">
           <label for="cfg-model">Model (optional override)</label>
-          <input id="cfg-model" type="text" placeholder="auto default" autocomplete="off" />
+          <input id="cfg-model" type="text" list="ratan-model-list" placeholder="auto default" autocomplete="off" />
+          <datalist id="ratan-model-list">
+            <option value="gemini-4-hydrogen"></option>
+            <option value="gemini-3.8-flash"></option>
+            <option value="gemini-3.6-flash"></option>
+            <option value="gemini-3.5-flash-lite"></option>
+            <option value="openrouter/free"></option>
+            <option value="nvidia/nemotron-3-ultra-550b-a55b:free"></option>
+            <option value="nvidia/nemotron-3.5-super-vl:free"></option>
+            <option value="z-ai/glm-5.3:free"></option>
+            <option value="google/gemma-4-31b-it:free"></option>
+            <option value="openai/gpt-oss-120b"></option>
+            <option value="qwen/qwen3.8-27b"></option>
+            <option value="gpt-oss-120b"></option>
+          </datalist>
         </div>
         <div class="field" id="custom-url-wrap" style="display:none;">
           <label for="cfg-base">Custom Base URL</label>
@@ -286,7 +300,7 @@
   <script>
     "use strict";
     const PROVIDERS = {
-      auto: { label: "Ratan Auto AI (Built-In)", kind: "vercel", url: "https://ratan-patel.vercel.app/api/chat", backupUrl: "https://free-super-agent-ratan.vercel.app/api/chat", model: "gemini-3.5-flash-lite", needsKey: false, isPublic: true },
+      auto: { label: "Ratan Auto AI (Built-In)", kind: "vercel", url: "https://ratan-patel.vercel.app/api/chat", backupUrl: "https://free-super-agent-ratan.vercel.app/api/chat", model: "gemini-4-hydrogen", needsKey: false, isPublic: true },
       free: { label: "Free Auto (Pollinations)", kind: "openai", url: "https://text.pollinations.ai/openai/v1/chat/completions", model: "openai", needsKey: false, isPublic: true },
       llm7: { label: "LLM7 Free", kind: "openai", url: "https://api.llm7.io/v1/chat/completions", model: "gpt-oss:20b", needsKey: false, isPublic: true },
       groq: { label: "Groq", kind: "openai", url: "https://api.groq.com/openai/v1/chat/completions", model: "openai/gpt-oss-120b", needsKey: true, isPublic: false },
@@ -548,7 +562,7 @@
       if (!s.messages.length) {
         const empty = document.createElement("div");
         empty.className = "empty";
-        empty.innerHTML = `<h2>Ratan AI v2 Workbench</h2>
+        empty.innerHTML = `<h2>Ratan AI v2.2 Workbench</h2>
           <p>Zero API key needed — auto-fails over across <strong>Pollinations + LLM7</strong> with real-time streaming, <strong>OWASP ASI03</strong> outbound secret redaction, and offline security utilities. Tap <strong>Provider</strong> to plug in Groq, Cerebras, Gemini 3.5 Flash-Lite, OpenRouter, or local Ollama.</p>`;
         const chips = document.createElement("div");
         chips.className = "chips";
