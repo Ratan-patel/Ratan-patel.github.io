@@ -5,8 +5,15 @@
     <link>https://ratan-patel.github.io/academy.html</link>
     <description>Independent private cybersecurity academy by Ratan Kumar Patel (CEH v12, ECC92840): 4 tracks (Diploma, Degree-Track, Master's-Level RS-MS 600, Research Fellowship RS-RES 700/800), 6 live browser labs, Authorized Dark-Web CTI lab, Theory Library &amp; open-source toolkits.</description>
     <language>en</language>
-    <lastBuildDate>Thu, 24 Dec 2026 16:25:00 +0000</lastBuildDate>
+    <lastBuildDate>Sat, 26 Dec 2026 11:30:00 +0000</lastBuildDate>
     <atom:link href="https://ratan-patel.github.io/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Ratan AI v2.2.0, Operation Vajra v2.9.1 &amp; Super Agent v2.5.1 — Ecosystem &amp; Swastik Equator Sync</title>
+      <link>https://ratan-patel.github.io/ratan-ai.html</link>
+      <guid>https://ratan-patel.github.io/#release-sync-2026-12-26</guid>
+      <pubDate>Sat, 26 Dec 2026 11:30:00 +0000</pubDate>
+      <description>Unified latest releases across Ratan Kumar Patel's portfolio, RatanSec Academy, and Swastik Equator: Ratan AI v2.2.0 Workbench, Operation Vajra v2.9.1, Super Agent v2.5.1, RATAN Agent v2.6.1, Security Lab v2.1.0, and All-In-One Suite ISO v2.8.0.</description>
+    </item>
     <item>
       <title>Swastik Equator — Enterprise Cybersecurity &amp; AI Defense Corporate Website</title>
       <link>https://swastik-equator.vercel.app/</link>

@@ -301,7 +301,7 @@
         <label class="fld" for="pHyp">Testable Hypothesis</label>
         <input id="pHyp" type="text" value="Strict XML/role delimiting plus human approval gates reduces tool-misuse ASR below 5% with <150ms latency">
         <label class="fld" for="pTool">Baseline Open-Source Tool / Range</label>
-        <input id="pTool" type="text" value="Operation Vajra v2.8.0 + garak + promptfoo">
+        <input id="pTool" type="text" value="Operation Vajra v2.9.1 + garak + promptfoo">
         <label class="fld" for="pMetrics">Evaluation Metrics</label>
         <input id="pMetrics" type="text" value="Attack Success Rate (ASR), False-Positive Refusal Rate, Median Latency, SARIF Coverage">
         <div class="cta-row" style="margin-top:14px">
@@ -324,6 +324,7 @@
       <a href="academy.html">Academy Portal</a>
       <a href="masters-curriculum.html">Master’s RS-MS 600</a>
       <a href="red-team-adversary-simulation.html">8-Wk Red Team Track</a>
+      <a href="https://swastik-equator.vercel.app/" target="_blank" rel="noopener">Swastik Equator ↗</a>
       <a href="acceptable-use.html">Acceptable Use</a>
     </div>
   </div>
@@ -333,13 +334,13 @@
 <script>
 (function(){
   const TOPICS = [
-    {id:"R1", domain:"AI Security & Agentic LLM Safety", title:"Multi-Turn Indirect Prompt-Injection Benchmarks for Tool-Calling Agents", hyp:"Structured tool-output quarantine reduces cross-turn hijacking ASR across synthetic recon tasks.", tool:"Operation Vajra v2.8.0 + promptfoo", metrics:"ASR, False Refusals, Token Overhead"},
-    {id:"R2", domain:"Supply-Chain, SBOM & DevSecOps Automation", title:"Automated SARIF 2.1.0 Correlation & False-Positive Deduplication Engine", hyp:"AST + CVSS context correlation cuts duplicate alerts from multi-scanner CI pipelines by ≥40%.", tool:"Super Agent v2.4.0 + trivy + semgrep", metrics:"Precision, Recall, Triage Time"},
+    {id:"R1", domain:"AI Security & Agentic LLM Safety", title:"Multi-Turn Indirect Prompt-Injection Benchmarks for Tool-Calling Agents", hyp:"Structured tool-output quarantine reduces cross-turn hijacking ASR across synthetic recon tasks.", tool:"Operation Vajra v2.9.1 + promptfoo", metrics:"ASR, False Refusals, Token Overhead"},
+    {id:"R2", domain:"Supply-Chain, SBOM & DevSecOps Automation", title:"Automated SARIF 2.1.0 Correlation & False-Positive Deduplication Engine", hyp:"AST + CVSS context correlation cuts duplicate alerts from multi-scanner CI pipelines by ≥40%.", tool:"Super Agent v2.5.1 + trivy + semgrep", metrics:"Precision, Recall, Triage Time"},
     {id:"R3", domain:"Operating Systems, Sandboxing & Fuzzing", title:"Configuration Drift & Hardening Regression Detection for Live Debian ISOs", hyp:"Automated sysctl/SSH baseline diffing catches unsafe image regressions before release publication.", tool:"Ratan OS v1.4.1 + vmctl v2.3.0", metrics:"Rule Coverage, Build Time, Drift Rate"},
-    {id:"R4", domain:"Authorized Dark-Web CTI & Threat Intelligence", title:"Passive Lookalike & Brand-Exposure Detection Across Authorized Public CT Logs", hyp:"Lightweight lexical + cert-timeline features prioritize real phishing infrastructure over benign mirrors.", tool:"VAJRA v2.8.0 + crt.sh + deepdarkcti", metrics:"ROC-AUC, Precision@20, Alert Noise"},
+    {id:"R4", domain:"Authorized Dark-Web CTI & Threat Intelligence", title:"Passive Lookalike & Brand-Exposure Detection Across Authorized Public CT Logs", hyp:"Lightweight lexical + cert-timeline features prioritize real phishing infrastructure over benign mirrors.", tool:"VAJRA v2.9.1 + crt.sh + deepdarkcti", metrics:"ROC-AUC, Precision@20, Alert Noise"},
     {id:"R5", domain:"AI Security & Agentic LLM Safety", title:"Guardrail Latency-vs-Recall Tradeoffs on Offline Mobile / Edge LLMs", hyp:"Tiered deterministic regex + compact classifier filtering beats single-pass LLM judges on Termux hardware.", tool:"RATAN CLI v2.5.0 + Security Lab v2.0", metrics:"F1 Score, p95 Latency, RAM Usage"},
-    {id:"R6", domain:"Web, API & Authorization Verification", title:"Synthetic BOLA/IDOR Multi-Tenant Test-Case Generation from OpenAPI Specs", hyp:"Differential cross-role replay using declared OpenAPI auth matrices flags authz gaps with low noise.", tool:"Super Agent v2.4.0 + OWASP ZAP", metrics:"True Positives, False Alarms, Endpoint Coverage"},
-    {id:"R7", domain:"Operating Systems, Sandboxing & Fuzzing", title:"Tamper-Evident Hash-Chained Audit Ledgers for Autonomous Security Agents", hyp:"Append-only SHA-256 chain verification detects single-record deletion or reordering in <5ms overhead.", tool:"Operation Vajra v2.8.0 + Agent Starter v2.3.0", metrics:"Verification Latency, Storage Cost, Tamper Recall"},
+    {id:"R6", domain:"Web, API & Authorization Verification", title:"Synthetic BOLA/IDOR Multi-Tenant Test-Case Generation from OpenAPI Specs", hyp:"Differential cross-role replay using declared OpenAPI auth matrices flags authz gaps with low noise.", tool:"Super Agent v2.5.1 + OWASP ZAP", metrics:"True Positives, False Alarms, Endpoint Coverage"},
+    {id:"R7", domain:"Operating Systems, Sandboxing & Fuzzing", title:"Tamper-Evident Hash-Chained Audit Ledgers for Autonomous Security Agents", hyp:"Append-only SHA-256 chain verification detects single-record deletion or reordering in <5ms overhead.", tool:"Operation Vajra v2.9.1 + Agent Starter v2.3.0", metrics:"Verification Latency, Storage Cost, Tamper Recall"},
     {id:"R8", domain:"Supply-Chain, SBOM & DevSecOps Automation", title:"Empirical Study of Secret-Masking Rules & High-Entropy False Positives", hyp:"Rule + entropy + variable-context scoring outperforms regex-only scanners on sample .env corpora.", tool:"RATAN CLI v2.5.0 (/audit-secrets)", metrics:"Precision, Recall, Masked-Key Accuracy"}
   ];
 

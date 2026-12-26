@@ -71,7 +71,7 @@ This site documents **Ratan Kumar Patel** (CEH v12, MS Cybersecurity & Informati
   4. Ethical Hacking, Adversary Emulation & CTI Research Fellowship (400-Level, ₹14,999 INR) — Full 4-phase research track & IMRaD proposal builder: https://ratan-patel.github.io/research-curriculum.html
 - Theory & Official Standards Library: https://ratan-patel.github.io/theory.html (8 deep units grounded in OWASP Top 10:2025, WSTG v4.2, API Top 10:2023, LLM Top 10, NIST SP 800-115 / 800-61 Rev. 3 / CSF 2.0 / AI RMF, FIRST CVSS v4.0, MITRE ATT&CK / ATLAS / CWE Top 25, IETF RFC 9293/9110/8446/9700, Tor rend-spec-v3, IT Act 2000/2008 & CERT-In 2022)
 - Admissions & Registration Portal (5-Stage Workflow): https://ratan-patel.github.io/admissions.html (full/50%-installment/deposit/scholarship fee calculator, RSA-2027 receipt ID + SHA-256 digest, WhatsApp/Email dossier submission, approval-code verification & UPI 9650053559@ybl)
-- Practicals: Interactive 3D cyber-globe hero & 3-hop Tor/Onion routing visualizer, Authorized Dark-Web CTI & OPSEC readiness lab (Ahmia, DeepDarkCTI, HIBP, DeHashed, Tails/Whonix isolation, IT Act 2000/2008), powered by @Ratan-patel GitHub projects (Operation Vajra v2.8.0, Super Agent v2.4.0, RATAN CLI v2.5.0, Ratan OS v1.4.1, vmctl v2.3.0, Security Lab v2.0, Agent Starter v2.3.0) with 6 live browser labs (CIDR/OSINT, Headers/CORS/CSP, JWT alg=none, Secret Scanner + .env masker, OWASP LLM01, CVSS v3.1 + SARIF 2.1.0), 32 security tools, 3 mini CTF challenges, interactive track advisor, 12-MCQ quiz, practice completion SVG certificate & WhatsApp/Email admissions form.
+- Practicals: Interactive 3D cyber-globe hero & 3-hop Tor/Onion routing visualizer, Authorized Dark-Web CTI & OPSEC readiness lab (Ahmia, DeepDarkCTI, HIBP, DeHashed, Tails/Whonix isolation, IT Act 2000/2008), powered by @Ratan-patel GitHub projects (Ratan AI v2.2.0, Operation Vajra v2.9.1, Super Agent v2.5.1, RATAN CLI v2.6.1, Ratan OS v1.4.1, vmctl v2.4.0, Security Lab v2.1.0, Agent Starter v2.4.0) with 6 live browser labs (CIDR/OSINT, Headers/CORS/CSP, JWT alg=none, Secret Scanner + .env masker, OWASP LLM01, CVSS v3.1 + SARIF 2.1.0), 32 security tools, 3 mini CTF challenges, interactive track advisor, 12-MCQ quiz, practice completion SVG certificate & WhatsApp/Email admissions form.
 
 ## Worldwide Cybersecurity Training & Mentorship
 - Landing Page: https://ratan-patel.github.io/training.html
@@ -84,28 +84,33 @@ This site documents **Ratan Kumar Patel** (CEH v12, MS Cybersecurity & Informati
   - Dark Web / Tor OSINT 1-on-1 Mentorship & Corporate/University Workshops
 - Ready Ad & Promotion Kit: marketing/WORLDWIDE_AD_KIT.md
 
+## Ratan AI v2.2.0 Workbench (Web + Android APK + ISO)
+- Landing: https://ratan-patel.github.io/ratan-ai.html
+- Release: https://github.com/Ratan-patel/Ratan-patel.github.io/releases/tag/ratan-ai-v2.2.0
+- What: Browser & Android white-hat AI security workbench with multi-provider auto-failover, SSE streaming, outbound secret redaction (OWASP ASI03), and offline security utilities.
+
 ## Unified Downloads Hub
 - URL: https://ratan-patel.github.io/downloads.html
-- Includes direct GitHub Releases & source archive downloads for Android APKs, RatanSec OS VMs, Ratan OS Debian ISOs, `vmctl` v2.3.0, Operation Vajra v2.8.0, RATAN CLI v2.5.0, Super Agent v2.4.0, Agent Starter v2.3.0, Interactive Lab, and CV (PDF/PNG).
+- Includes direct GitHub Releases & source archive downloads for Android APKs, RatanSec OS VMs, Ratan OS Debian ISOs, All-In-One Suite ISO v2.8.0, `vmctl` v2.4.0, Ratan AI v2.2.0, Operation Vajra v2.9.1, RATAN CLI v2.6.1, Super Agent v2.5.1, Agent Starter v2.4.0, Security Lab v2.1.0, and CV (PDF/PNG).
 
-## Operation Vajra — VAJRA v2.8.0 (Termux & Linux AI Agent)
+## Operation Vajra — VAJRA v2.9.1 (Termux, Linux & Android AI Agent)
 - Landing: https://ratan-patel.github.io/vajra.html
 - Docs: vajra/README.md
-- What: Zero-dependency Python AI ethical hacking & Dark Web OSINT agent (48 tools across 9 phases incl. crtsh, torcrawl, deepdarkcti, breach-osint, 5 guided mission playbooks, passive HTTP/TLS probe, Nmap -oX XML correlator, persistent sessions, --bundle & /api/export/bundle ZIP, SHA-256 hash-chained audit ledger, SARIF 2.1.0 / JSON / HTML / Markdown reports, Web PWA).
+- What: Zero-dependency Python AI ethical hacking & Dark Web OSINT agent (48 tools across 9 phases incl. crtsh, torcrawl, deepdarkcti, breach-osint, 5 guided mission playbooks, passive HTTP/TLS probe, Nmap -oX XML correlator, persistent sessions, --bundle & /api/export/bundle ZIP, SHA-256 hash-chained audit ledger, SARIF 2.1.0 / JSON / HTML / Markdown reports, Web PWA, Built-In Free AI APK & ISO).
 - Backends: Groq, Gemini, Hugging Face, OpenRouter, OpenAI, Ollama (offline), Custom OpenAI-compatible endpoints.
 
-## Ratan Agent v2.5.0 (Terminal AI Agent for Termux + Ubuntu 26.04)
+## Ratan Agent v2.6.1 (Terminal AI Agent for Termux + Ubuntu 26.04)
 - Docs: ratan-agent/README.md
-- What: Terminal-first AI agent powered by Hugging Face Inference Providers and multi-provider presets (Groq, Gemini, OpenRouter, Ollama) with /grep regex search, /export-json, context utilization gauge, @file context attachment, RATAN.md memory, automatic backups + /undo, /diff, /stats, and Markdown session export.
+- What: Terminal-first AI agent powered by Hugging Face Inference Providers and multi-provider presets (Groq, Gemini, OpenRouter, Ollama) with /grep regex search, /export-json, context utilization gauge, @file context attachment, RATAN.md memory, automatic backups + /undo, /diff, /stats, Markdown session export, and Built-In Free AI APK.
 
 ## Interactive Security Lab
 - URL: https://ratan-patel.github.io/lab/index.html
 - What: Client-side JWT inspector, OWASP HTTP header grader, exact IPv4 CIDR calculator, WebCrypto SHA digest, and live DoH DNS resolver.
 
-## RatanSec Super Agent v2.4.0 (self-hosted AI security agent)
+## RatanSec Super Agent v2.5.1 (self-hosted AI security agent)
 - Landing: https://ratan-patel.github.io/ratansec-superagent.html
 - Docs: ratansec-os/superagent/README.md
-- What: AI agent (bring your own private API key) that executes 139 Kali tools across 12 sections, plus `/api/capabilities`, downloadable `/api/reports/{name}/html` & `/sarif`, and rebuilt native Android APK v2.4.0.
+- What: AI agent (bring your own private API key or Built-In Free AI APK) that executes 139 Kali tools across 12 sections, plus `/api/capabilities`, downloadable `/api/reports/{name}/html` & `/sarif`, OWASP ASI guards, and Android APK v2.5.1 + ISO.
 - Surfaces: web dashboard, mobile PWA (/mobile), CLI terminal (python -m superagent.cli), REST API.
 - Safety: mandatory authorization records (RoE), default-deny scope, hard blocks on cloud metadata,
   human approval for intrusive tools/shell, hash-chained audit + evidence bundle.
