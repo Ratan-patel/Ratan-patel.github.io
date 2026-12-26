@@ -143,6 +143,8 @@ def _in_networks(host: str, networks: tuple[str, ...]) -> bool:
     if not _is_ip(host):
         return False
     ip = ipaddress.ip_address(host)
+    if getattr(ip, "ipv4_mapped", None) is not None:
+        ip = ip.ipv4_mapped
     for net in networks:
         try:
             if ip in ipaddress.ip_network(net, strict=False):
@@ -158,6 +160,8 @@ def is_private(host: str) -> bool:
     if not _is_ip(host):
         return False
     ip = ipaddress.ip_address(host)
+    if getattr(ip, "ipv4_mapped", None) is not None:
+        ip = ip.ipv4_mapped
     return ip.is_private or ip.is_loopback
 
 

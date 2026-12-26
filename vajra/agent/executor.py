@@ -74,9 +74,12 @@ BLOCKED_HOSTS = {
 }
 BLOCKED_NETWORKS = (
     ipaddress.ip_network("169.254.0.0/16"),
+    ipaddress.ip_network("100.64.0.0/10"),
     ipaddress.ip_network("0.0.0.0/8"),
     ipaddress.ip_network("224.0.0.0/4"),
     ipaddress.ip_network("240.0.0.0/4"),
+    ipaddress.ip_network("fe80::/10"),
+    ipaddress.ip_network("fc00::/7"),
 )
 
 DESTRUCTIVE_PATTERNS = [
@@ -149,11 +152,13 @@ def extract_targets(cmd):
 
 
 def _is_blocked_target(target):
-    host = target.split("/")[0].lower().strip()
+    host = target.split("/")[0].lower().strip().strip("[]").rstrip(".")
     if host in BLOCKED_HOSTS:
         return True
     try:
         ip = ipaddress.ip_address(host)
+        if getattr(ip, "ipv4_mapped", None) is not None:
+            ip = ip.ipv4_mapped
         return any(ip in net for net in BLOCKED_NETWORKS)
     except ValueError:
         pass
@@ -254,7 +259,7 @@ def _last_chain_hash(chain_path):
 
 
 def audit(action, detail=""):
-    ts = datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")
+    ts = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     clean_detail = str(detail).replace("\n", " ")[:500]
     try:
         with open(_path("audit.log"), "a", encoding="utf-8") as f:
@@ -339,7 +344,7 @@ def finding_add(title, severity="info", target="", detail="", evidence="", remed
         sev = "info"
     entry = {
         "id": uuid.uuid4().hex[:8],
-        "ts": datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "ts": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "title": (title or "Untitled Finding").strip()[:160],
         "severity": sev,
         "target": (target or "").strip()[:200],
@@ -382,7 +387,7 @@ def session_save(name, history, meta=None):
     spath = os.path.join(_sessions_dir(), sname + ".json")
     payload = {
         "name": sname,
-        "updated": datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "updated": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "meta": meta or {},
         "history": list(history or []),
     }
@@ -540,6 +545,8 @@ def passive_http_probe(target, timeout=10, auto_record=False):
         ("x-frame-options", "X-Frame-Options missing (clickjacking risk unless frame-ancestors set)."),
         ("referrer-policy", "Referrer-Policy missing."),
         ("permissions-policy", "Permissions-Policy missing."),
+        ("cross-origin-opener-policy", "COOP missing (weaker cross-origin isolation)."),
+        ("cross-origin-resource-policy", "CORP missing (cross-origin read risk)."),
     ]
     missing = [{"header": h, "detail": msg} for h, msg in sec_checks if h not in hdrs]
     present = [h for h, _ in sec_checks if h in hdrs]
@@ -571,7 +578,9 @@ def passive_http_probe(target, timeout=10, auto_record=False):
             remediation="Add recommended security headers at reverse proxy / application tier.",
         )
 
+    leaked_headers = {k: hdrs[k] for k in ("server", "x-powered-by", "x-aspnet-version") if k in hdrs}
     return {
+        "leaked_tech_headers": leaked_headers,
         "target": final_url,
         "status": status,
         "server": hdrs.get("server", ""),
@@ -718,15 +727,18 @@ def findings_csv():
     buf = io.StringIO()
     writer = csv.writer(buf)
     writer.writerow(["id", "severity", "title", "target", "detail", "remediation", "timestamp"])
+    def _csv_safe(val):
+        s = str(val or "")
+        return "'" + s if s and s[0] in ("=", "+", "-", "@", "\t", "\r") else s
     for f in finding_list():
         writer.writerow([
-            f.get("id", ""),
-            f.get("severity", ""),
-            f.get("title", ""),
-            f.get("target", ""),
-            f.get("detail", ""),
-            f.get("remediation", ""),
-            f.get("ts", f.get("timestamp", "")),
+            _csv_safe(f.get("id", "")),
+            _csv_safe(f.get("severity", "")),
+            _csv_safe(f.get("title", "")),
+            _csv_safe(f.get("target", "")),
+            _csv_safe(f.get("detail", "")),
+            _csv_safe(f.get("remediation", "")),
+            _csv_safe(f.get("ts", f.get("timestamp", ""))),
         ])
     return buf.getvalue()
 

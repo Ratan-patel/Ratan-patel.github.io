@@ -312,5 +312,20 @@ class TestOperationVajra(unittest.TestCase):
             srv.server_close()
 
 
+
+    def test_v210_ssrf_ipv6_mapped_and_csv_formula_guard(self):
+        from agent import executor
+        self.assertTrue(executor._is_blocked_target("::ffff:169.254.169.254"))
+        self.assertTrue(executor._is_blocked_target("100.64.0.1"))
+        self.assertTrue(executor._is_blocked_target("fe80::1"))
+        self.assertTrue(executor._is_blocked_target("metadata.google.internal."))
+        self.assertFalse(executor._is_blocked_target("example.com"))
+        executor.finding_clear()
+        executor.finding_add(title="=cmd|' /C calc'!A0", severity="high", target="https://example.com")
+        out = executor.findings_csv()
+        self.assertIn("'=cmd|", out)
+        self.assertNotIn(",=cmd|", out)
+
+
 if __name__ == "__main__":
     unittest.main()
