@@ -38,7 +38,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-VERSION = "2.5.0"
+VERSION = "2.7.0"
 APP_DIR_NAME = ".ratan"
 CONFIG_NAME = "config.json"
 
@@ -1443,6 +1443,53 @@ def scan_workspace_todos(rel_dir: str, cwd: str, max_hits: int = 40) -> list[dic
 # Subcommands
 # --------------------------------------------------------------------------
 
+def audit_pqc_workspace(rel_dir: str, cwd: str, max_hits: int = 40) -> list[dict]:
+    """Scan workspace files for quantum-vulnerable or legacy crypto identifiers."""
+    patterns = (
+        ("md5", re.compile(r"\bmd5\b", re.I)),
+        ("sha1", re.compile(r"\bsha-?1\b", re.I)),
+        ("tls-legacy", re.compile(r"\btlsv?1(?:\.[01])?(?!\.\d)\b", re.I)),
+        ("rsa-weak", re.compile(r"\brsa[-_ ]?(?:1024|2048)\b", re.I)),
+        ("rc4-3des", re.compile(r"\b(?:rc4|3des|des-cbc)\b", re.I)),
+    )
+    root = os.path.normpath(os.path.join(cwd, rel_dir))
+    hits: list[dict] = []
+    if not os.path.isdir(root):
+        return hits
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames[:] = [d for d in dirnames if d not in (".git", "node_modules", "__pycache__", "build", ".gradle")]
+        for fn in filenames:
+            if not fn.endswith((".py", ".js", ".ts", ".conf", ".yaml", ".yml", ".json", ".sh", ".env", ".txt")):
+                continue
+            fpath = os.path.join(dirpath, fn)
+            rel = os.path.relpath(fpath, cwd)
+            try:
+                with open(fpath, "r", encoding="utf-8", errors="ignore") as fh:
+                    for ln, line in enumerate(fh, 1):
+                        for rule, rx in patterns:
+                            if rx.search(line):
+                                hits.append({"file": rel, "line": ln, "rule": rule})
+                                if len(hits) >= max_hits:
+                                    return hits
+            except OSError:
+                pass
+    return hits
+
+
+def audit_mcp_2026_text(text: str) -> dict:
+    """Check an MCP config snippet against MCP 2026-07-28 stateless security controls."""
+    issues = []
+    if re.search(r"Mcp-Session-Id", text, re.I):
+        issues.append("legacy Mcp-Session-Id (removed in 2026-07-28)")
+    if not re.search(r"oauth\s*2\.1|pkce", text, re.I):
+        issues.append("missing OAuth 2.1 + PKCE")
+    if not re.search(r"\biss\b|rfc\s*9207", text, re.I):
+        issues.append("missing RFC 9207 'iss' validation")
+    if not re.search(r"Mcp-Method|Mcp-Name", text, re.I):
+        issues.append("missing Mcp-Method / Mcp-Name headers")
+    return {"spec": "MCP 2026-07-28", "compliant": not issues, "issues": issues}
+
+
 def cmd_version(args=None) -> int:
     env = detect_environment()
     if getattr(args, "json", False):
@@ -1830,6 +1877,22 @@ def _slash_command(agent: Agent, line: str, session: str):
             print(green(f"{stats['files']} files, {stats['lines']} lines:"))
             for ext, info in stats["by_ext"].items():
                 print(f"  {ext:10s}  {info['files']:4d} files  {info['lines']:7d} lines")
+    elif cmd == "/pqc":
+        hits = audit_pqc_workspace(rest[0] if rest else ".", agent.cwd)
+        if not hits:
+            print(green("clean: no legacy/quantum-vulnerable crypto markers matched."))
+        else:
+            print(yellow(f"found {len(hits)} PQC/crypto marker(s):"))
+            for h in hits[:30]:
+                print(f"  - {h['file']}:{h['line']} [{h['rule']}]")
+    elif cmd in ("/mcp-audit", "/mcp"):
+        target = rest[0] if rest else ""
+        if target and os.path.isfile(os.path.join(agent.cwd, target)):
+            txt = open(os.path.join(agent.cwd, target), encoding="utf-8", errors="ignore").read()
+        else:
+            txt = " ".join(rest)
+        res = audit_mcp_2026_text(txt)
+        print(green("MCP 2026-07-28 COMPLIANT") if res["compliant"] else yellow("MCP 2026-07-28 issues: " + "; ".join(res["issues"])))
     elif cmd == "/todo":
         hits = scan_workspace_todos(rest[0] if rest else ".", agent.cwd)
         if not hits:

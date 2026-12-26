@@ -15,7 +15,7 @@ from pathlib import Path
 
 APP_NAME = "RatanSec Super Agent"
 APP_TAGLINE = "Authorised AI security agent — terminal + mobile console"
-VERSION = "2.4.0"
+VERSION = "2.6.0"
 
 HOME_DIR = Path(__file__).resolve().parent.parent
 
