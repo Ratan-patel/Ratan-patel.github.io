@@ -713,4 +713,111 @@
     });
   }, { threshold: 0.08 });
   $$(".reveal").forEach((el) => io.observe(el));
+
+  /* -------- Interactive PQC, MCP 2026 & CycloneDX 1.6 CBOM Lab -------- */
+  let labTab = "pqc";
+  let lastCbom = "";
+  const LAB_META = {
+    pqc: {
+      label: "Paste TLS / SSH / crypto config snippet (local PQC check):",
+      sample: "ssl_protocols TLSv1.1 TLSv1.3;\nssl_ciphers RC4-SHA:AES-256-GCM;\n# Try adding: X25519MLKEM768 ML-DSA-65"
+    },
+    mcp: {
+      label: "Paste MCP headers / config JSON (MCP 2026-07-28 stateless audit):",
+      sample: 'Mcp-Session-Id: legacy-123\nauth: implicit\nMcp-Method: tools/call\nallow_all: true'
+    },
+    cbom: {
+      label: "Comma-separated cryptographic algorithms for CycloneDX 1.6 CBOM:",
+      sample: "X25519MLKEM768, ML-DSA-65, AES-256-GCM, SHA-384, RSA-2048"
+    }
+  };
+  const labInput = $("#labInput");
+  const labLabel = $("#labLabel");
+  const labOut = $("#labOutput");
+  const btnDlCbom = $("#btnDownloadCbom");
+
+  $$("[data-labtab]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      $$("[data-labtab]").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      labTab = btn.dataset.labtab;
+      if (labLabel) labLabel.textContent = LAB_META[labTab].label;
+      if (labInput) labInput.placeholder = LAB_META[labTab].sample;
+      if (btnDlCbom) btnDlCbom.style.display = "none";
+      if (labOut) labOut.textContent = "Click 'Load Sample' or paste your config, then run analysis.";
+    });
+  });
+
+  $("#btnLabSample")?.addEventListener("click", () => {
+    if (labInput) labInput.value = LAB_META[labTab].sample;
+  });
+
+  $("#btnRunLab")?.addEventListener("click", () => {
+    const raw = (labInput?.value || LAB_META[labTab].sample).trim();
+    if (btnDlCbom) btnDlCbom.style.display = "none";
+    if (labTab === "pqc") {
+      const checks = [
+        ["MD5", /\bmd5\b/i, "CRITICAL", "Replace with SHA-256 / SHA-384"],
+        ["SHA-1", /\bsha-?1\b/i, "CRITICAL", "Replace with SHA-256 / SHA-384"],
+        ["RC4/3DES", /\b(?:rc4|3des|des-cbc)\b/i, "CRITICAL", "Replace with AES-256-GCM / ChaCha20-Poly1305"],
+        ["Legacy TLS (<1.2)", /\btlsv?1(?:\.[01])?(?!\.\d)\b/i, "CRITICAL", "Enforce TLS 1.3 with hybrid PQC"],
+        ["RSA-1024/2048", /\brsa[-_ ]?(?:1024|2048)\b/i, "HIGH", "Plan migration to FIPS 204 ML-DSA-65/87"],
+        ["Classic ECC/DH", /\b(?:ecdsa|ecdh|dhparam|dhe-rsa)\b/i, "HIGH", "Enable hybrid X25519MLKEM768 key exchange"]
+      ];
+      const hits = checks.filter((c) => c[1].test(raw));
+      const hybrid = /ml-?kem|x25519mlkem768|ml-?dsa|slh-?dsa/i.test(raw);
+      const score = Math.max(0, Math.min(100, 100 - hits.reduce((a, h) => a + (h[2] === "CRITICAL" ? 28 : 14), 0) + (hybrid ? 10 : 0)));
+      const lines = [
+        "NIST FIPS 203 (ML-KEM) / FIPS 204 (ML-DSA) READINESS",
+        `Score: ${score}/100 | Hybrid PQC Detected: ${hybrid ? "YES" : "NO"}`,
+        hits.length ? "\nFindings:\n" + hits.map((h) => ` - [${h[2]}] ${h[0]} -> ${h[3]}`).join("\n") : "\nNo quantum-vulnerable or legacy primitives matched."
+      ];
+      if (labOut) labOut.textContent = lines.join("\n");
+    } else if (labTab === "mcp") {
+      const issues = [];
+      if (/Mcp-Session-Id/i.test(raw)) issues.push("[HIGH] MCP-2026-STATELESS-01: Remove legacy Mcp-Session-Id; authenticate every stateless request.");
+      if (!/oauth\s*2\.1|pkce/i.test(raw)) issues.push("[HIGH] MCP-2026-AUTH-02: Missing OAuth 2.1 + PKCE marker.");
+      if (!/\biss\b|rfc\s*9207/i.test(raw)) issues.push("[MEDIUM] MCP-2026-MIXUP-03: Missing RFC 9207 'iss' issuer validation.");
+      if (!/Mcp-Method|Mcp-Name/i.test(raw)) issues.push("[MEDIUM] MCP-2026-GATEWAY-04: Add Mcp-Method / Mcp-Name gateway policy headers.");
+      if (/implicit|password\s+grant/i.test(raw)) issues.push("[CRITICAL] MCP-2026-LEGACY-05: Deprecated OAuth implicit/password grant detected.");
+      if (/allow_all|\*|shell\s*[:=]\s*true/i.test(raw)) issues.push("[CRITICAL] MCP-2026-SCOPE-06: Over-broad wildcard or unapproved shell scope.");
+      if (labOut) {
+        labOut.textContent = [
+          "MCP 2026-07-28 STATELESS SECURITY AUDIT",
+          `Status: ${issues.length === 0 ? "COMPLIANT" : `${issues.length} issue(s) found`}`,
+          issues.length ? "\n" + issues.map((i) => " - " + i).join("\n") : "\nNo policy violations detected."
+        ].join("\n");
+      }
+    } else {
+      const algs = raw.split(/[,\n]+/).map((s) => s.trim()).filter(Boolean).slice(0, 30);
+      const pqcRx = /ml-?kem|ml-?dsa|slh-?dsa|x25519mlkem/i;
+      const safeRx = /ml-?kem|ml-?dsa|slh-?dsa|x25519mlkem|aes-?256|sha-?(?:256|384|512)|chacha20/i;
+      const obj = {
+        bomFormat: "CycloneDX",
+        specVersion: "1.6",
+        version: 1,
+        metadata: {
+          timestamp: new Date().toISOString(),
+          component: { type: "application", name: "swastik-equator-client-asset" }
+        },
+        components: algs.map((name, i) => ({
+          type: "cryptographic-asset",
+          "bom-ref": `crypto-${i + 1}`,
+          name,
+          cryptoProperties: {
+            assetType: "algorithm",
+            algorithmProperties: { nistQuantumSecurityLevel: pqcRx.test(name) ? 3 : safeRx.test(name) ? 1 : 0 }
+          },
+          properties: [{ name: "swastik:quantum-safe", value: String(safeRx.test(name)) }]
+        }))
+      };
+      lastCbom = JSON.stringify(obj, null, 2);
+      if (labOut) labOut.textContent = lastCbom;
+      if (btnDlCbom) btnDlCbom.style.display = "inline-flex";
+    }
+  });
+
+  btnDlCbom?.addEventListener("click", () => {
+    if (lastCbom) downloadFile("swastik-equator-cbom.json", lastCbom, "application/json");
+  });
 })();

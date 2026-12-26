@@ -608,6 +608,19 @@ class TestSecurityAndTreeHelpers(unittest.TestCase):
             self.assertEqual(todos[0]["tag"], "TODO")
             self.assertEqual(todos[1]["tag"], "SECURITY")
 
+    def test_pqc_and_mcp_2026_helpers(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            cfg = os.path.join(td, "nginx.conf")
+            with open(cfg, "w", encoding="utf-8") as fh:
+                fh.write("ssl_protocols TLSv1.1 TLSv1.3;\n# md5 legacy\n")
+            hits = ratan.audit_pqc_workspace(".", td)
+            rules = {h["rule"] for h in hits}
+            self.assertIn("tls-legacy", rules)
+            self.assertIn("md5", rules)
+        self.assertFalse(ratan.audit_mcp_2026_text("Mcp-Session-Id: x")["compliant"])
+        self.assertTrue(ratan.audit_mcp_2026_text("OAuth 2.1 PKCE iss RFC 9207 Mcp-Method Mcp-Name")["compliant"])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

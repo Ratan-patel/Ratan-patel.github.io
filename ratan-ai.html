@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Ratan AI v2.2 — Advanced White-Hat Security Workbench</title>
-  <meta name="description" content="Ratan AI v2.2 — browser-based white-hat security workbench with Built-In Gemini 4 Hydrogen / 3.8 / 3.6 / 3.5 + Pollinations/LLM7 free auto-failover, SSE streaming, outbound secret redaction (OWASP ASI03), multi-session chats, and offline security utilities." />
+  <title>Ratan AI v2.3 — Advanced White-Hat Security Workbench</title>
+  <meta name="description" content="Ratan AI v2.3 — browser-based white-hat security workbench with Built-In Gemini 4 Hydrogen / 3.8 / 3.5 failover, MCP 2026-07-28 audit, PQC ML-KEM analyzer, OWASP ASI01-ASI10 mode, and ASI03 secret redaction." />
   <style>
     :root {
       --bg: #04070e;
@@ -228,6 +228,10 @@
             <option value="nvidia/nemotron-3-ultra-550b-a55b:free"></option>
             <option value="nvidia/nemotron-3.5-super-vl:free"></option>
             <option value="z-ai/glm-5.3:free"></option>
+            <option value="scaledown/toolcall:free"></option>
+            <option value="prime-intellect/intellect-4:free"></option>
+            <option value="nvidia/nemotron-3.5-lightning:free"></option>
+            <option value="recursive/flint-v1.1:free"></option>
             <option value="google/gemma-4-31b-it:free"></option>
             <option value="openai/gpt-oss-120b"></option>
             <option value="qwen/qwen3.8-27b"></option>
@@ -266,6 +270,8 @@
           <button type="button" class="tool-tab" data-tool="jwt">JWT Inspector</button>
           <button type="button" class="tool-tab" data-tool="headers">Header Grader</button>
           <button type="button" class="tool-tab" data-tool="b64">Base64 / URL</button>
+          <button type="button" class="tool-tab" data-tool="pqc">PQC ML-KEM</button>
+          <button type="button" class="tool-tab" data-tool="mcp">MCP 2026 Audit</button>
           <span style="margin-left:auto;font-size:11px;color:var(--mint);align-self:center;">100% offline — nothing leaves your device</span>
         </div>
         <div class="field">
@@ -625,7 +631,7 @@
 
     async function callTarget(target, messages, mode, useStream, signal, onDelta) {
       if (target.kind === "vercel") {
-        const vMode = mode === "code" || mode === "whitehat" || mode === "agentic" || mode === "ir" ? "security" : "general";
+        const vMode = mode === "agentic" ? "agentic" : (mode === "code" || mode === "whitehat" || mode === "ir" ? "security" : "general");
         const res = await fetch(target.url, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -846,6 +852,29 @@
         try { res += "Base64 Encode:\n" + btoa(input) + "\n\n"; } catch (_) {}
         try { res += "URL Decode:\n" + decodeURIComponent(input); } catch (_) {}
         out.textContent = res.trim() || "Could not decode/encode input.";
+      } else if (activeTool === "pqc") {
+        const checks = [
+          ["MD5", /\bmd5\b/i, "CRITICAL", "SHA-256/384"],
+          ["SHA-1", /\bsha-?1\b/i, "CRITICAL", "SHA-256/384"],
+          ["RC4/3DES", /\b(?:rc4|3des|des-cbc)\b/i, "CRITICAL", "AES-256-GCM"],
+          ["TLS < 1.2", /\btlsv?1(?:\.[01])?(?!\.\d)\b/i, "CRITICAL", "TLS 1.3 + hybrid PQC"],
+          ["RSA-1024/2048", /\brsa[-_ ]?(?:1024|2048)\b/i, "HIGH", "ML-DSA-65/87 (FIPS 204)"],
+          ["Classic ECC/DH", /\b(?:ecdsa|ecdh|dhparam|dhe-rsa)\b/i, "HIGH", "X25519MLKEM768 (FIPS 203)"]
+        ];
+        const hits = checks.filter((c) => c[1].test(input));
+        const hybrid = /ml-?kem|x25519mlkem768|ml-?dsa|slh-?dsa/i.test(input);
+        const score = Math.max(0, Math.min(100, 100 - hits.reduce((a, h) => a + (h[2] === "CRITICAL" ? 28 : 14), 0) + (hybrid ? 10 : 0)));
+        out.textContent = `PQC Readiness (FIPS 203/204): ${score}/100 | Hybrid PQC=${hybrid ? "YES" : "NO"}\n` +
+          (hits.length ? hits.map((h) => `[${h[2]}] ${h[0]} -> ${h[3]}`).join("\n") : "No legacy/quantum-vulnerable crypto detected.");
+      } else if (activeTool === "mcp") {
+        const issues = [];
+        if (/Mcp-Session-Id/i.test(input)) issues.push("[HIGH] Legacy Mcp-Session-Id (removed in MCP 2026-07-28).");
+        if (!/oauth\s*2\.1|pkce/i.test(input)) issues.push("[HIGH] Missing OAuth 2.1 + PKCE marker.");
+        if (!/\biss\b|rfc\s*9207/i.test(input)) issues.push("[MEDIUM] Missing RFC 9207 'iss' check.");
+        if (!/Mcp-Method|Mcp-Name/i.test(input)) issues.push("[MEDIUM] Missing Mcp-Method / Mcp-Name routing headers.");
+        if (/implicit|password\s+grant/i.test(input)) issues.push("[CRITICAL] Deprecated implicit/password grant.");
+        if (/allow_all|\*|shell\s*[:=]\s*true/i.test(input)) issues.push("[CRITICAL] Over-broad wildcard or shell scope.");
+        out.textContent = `MCP 2026-07-28 Stateless Audit: ${issues.length ? issues.length + " issue(s)" : "COMPLIANT"}\n` + issues.join("\n");
       }
     }
 

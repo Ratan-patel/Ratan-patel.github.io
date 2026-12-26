@@ -18,7 +18,7 @@ from agent import executor, missions, registry                 # noqa: E402
 from agent.chat import VajraSession                              # noqa: E402
 from agent.llm import DEFAULTS, FAST_MODELS, LLM, VajraError     # noqa: E402
 
-VERSION = "2.8.0"
+VERSION = "2.10.0"
 
 BANNER = r"""
 \033[1;35m██╗   ██╗ █████╗ ████████╗ █████╗ \033[0m
@@ -507,6 +507,30 @@ def main():
     repl()
 
 
+def audit_pqc_and_mcp_2026(text):
+    """Quick defensive check for PQC readiness (FIPS 203/204) and MCP 2026-07-28."""
+    import re
+    pqc_weak = []
+    for name, rx in (
+        ("md5", r"\bmd5\b"),
+        ("sha1", r"\bsha-?1\b"),
+        ("tls-legacy", r"\btlsv?1(?:\.[01])?(?!\.\d)\b"),
+        ("rsa-2048", r"\brsa[-_ ]?(?:1024|2048)\b"),
+    ):
+        if re.search(rx, text, re.I):
+            pqc_weak.append(name)
+    mcp_issues = []
+    if re.search(r"Mcp-Session-Id", text, re.I):
+        mcp_issues.append("legacy-session-header")
+    if re.search(r"implicit|password\s+grant", text, re.I):
+        mcp_issues.append("deprecated-oauth-flow")
+    return {
+        "pqc_weak": pqc_weak,
+        "pqc_hybrid": bool(re.search(r"ml-?kem|x25519mlkem768|ml-?dsa", text, re.I)),
+        "mcp_issues": mcp_issues,
+    }
+
+
 def selftest():
     import tempfile
     prev_home = os.environ.get("VAJRA_HOME")
@@ -547,6 +571,8 @@ def selftest():
         check("Session save/load", lambda: (len(loaded.get("history") or []) == 1, ""))
         nmap_res = executor.import_nmap_xml_string("<nmaprun><host><address addr='127.0.0.1'/><ports><port protocol='tcp' portid='22'><state state='open'/><service name='ssh'/></port></ports></host></nmaprun>")
         check("Nmap XML parser", lambda: (nmap_res["findings_added"] >= 1, ""))
+        pqc_res = audit_pqc_and_mcp_2026("TLSv1.3 X25519MLKEM768 Mcp-Session-Id: old")
+        check("PQC + MCP 2026 check", lambda: (pqc_res["pqc_hybrid"] and not pqc_res["pqc_weak"] and "legacy-session-header" in pqc_res["mcp_issues"], ""))
     finally:
         if prev_home is None:
             os.environ.pop("VAJRA_HOME", None)

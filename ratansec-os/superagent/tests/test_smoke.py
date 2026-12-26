@@ -140,6 +140,14 @@ def main() -> int:
     sarif_doc = sa_report.build_sarif("demo.md", "- CRITICAL: Open unauthenticated admin panel\n- MEDIUM: Missing HSTS")
     check(sarif_doc.get("version") == "2.1.0" and len(sarif_doc["runs"][0]["results"]) == 2, "SARIF 2.1.0 export valid")
 
+    from superagent import standards_2026
+    check(standards_2026.audit_mcp_2026("Mcp-Session-Id: x allow_all=true")["verdict"] == "critical", "MCP 2026-07-28 critical flag")
+    check(standards_2026.audit_mcp_2026("OAuth 2.1 PKCE iss RFC 9207 Mcp-Method Mcp-Name")["verdict"] == "compliant", "MCP 2026-07-28 compliant")
+    check(standards_2026.audit_pqc_snippet("TLSv1.3 X25519MLKEM768 ML-DSA-65")["status"] == "pqc-ready", "PQC FIPS 203/204 ready")
+    check(standards_2026.audit_pqc_snippet("TLSv1.1 rsa-2048 md5")["status"] == "critical", "PQC weak flagged")
+    cbom_doc = standards_2026.build_cyclonedx_cbom("superagent", ["X25519MLKEM768", "AES-256-GCM"])
+    check(cbom_doc["bomFormat"] == "CycloneDX" and cbom_doc["specVersion"] == "1.6", "CycloneDX 1.6 CBOM valid")
+
     print("\n[7] api app boot (no network)")
     try:
         from superagent.webui import app
