@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 # GitHub Codespaces auto-start for BOTH RatanSec OS v2.7 (8000) & Operation Vajra v2.11.0 (8080).
+# Direct login enabled inside private loopback Codespaces (GitHub OAuth already gates forwarded ports).
+# Set RATANSEC_KEEP_PASSWORD=1 if you explicitly want APP_PASSWORD / VAJRA_TOKEN kept enabled.
 set -uo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -32,41 +34,84 @@ if [ -f "$HOME/.bashrc" ] && ! grep -q 'HOME/.local/bin' "$HOME/.bashrc"; then
   printf '\nexport PATH="$HOME/.local/bin:$PATH"\n' >> "$HOME/.bashrc"
 fi
 
-# 2) Prepare RatanSec OS .env (random password if missing)
+# 2) Prepare RatanSec OS .env — direct login (no password) & Free Auto AI on loopback 127.0.0.1
 cd "$OS_DIR" || exit 1
 if [ ! -f .env ]; then
-  bash setup.sh --no-tools --no-start >/tmp/ratansec-setup.log 2>&1 || true
+  bash setup.sh --no-tools --no-start --no-password >/tmp/ratansec-setup.log 2>&1 || true
 fi
 mkdir -p data/reports
+
+# Ensure existing Codespace .env also switches to passwordless loopback + Free Auto AI
+if [ "${RATANSEC_KEEP_PASSWORD:-0}" != "1" ]; then
+  python3 - "$OS_DIR/.env" <<'ENV_PATCH_EOF'
+import os
+import sys
+from pathlib import Path
+
+env_path = Path(sys.argv[1])
+updates = {
+    "APP_PASSWORD": "",
+    "SUPERAGENT_API_TOKEN": "",
+    "SUPERAGENT_MOBILE_TOKEN": "",
+    "FREE_AI_FALLBACK": "1",
+    "SUPERAGENT_FREE_AI": "1",
+    "HOST": "127.0.0.1",
+    "PORT": "8000",
+}
+lines = env_path.read_text(encoding="utf-8").splitlines() if env_path.exists() else []
+seen = set()
+out = []
+for line in lines:
+    stripped = line.strip()
+    if stripped and not stripped.startswith("#") and "=" in stripped:
+        key = stripped.split("=", 1)[0].strip()
+        if key in updates:
+            out.append(f"{key}={updates[key]}")
+            seen.add(key)
+            continue
+    out.append(line)
+for key, val in updates.items():
+    if key not in seen:
+        out.append(f"{key}={val}")
+env_path.write_text("\n".join(out) + "\n", encoding="utf-8")
+os.chmod(env_path, 0o600)
+ENV_PATCH_EOF
+fi
 
 # 3) Stop previous instances cleanly if running
 pkill -f "app.webui" >/dev/null 2>&1 || true
 pkill -f "vajra/server.py" >/dev/null 2>&1 || true
 sleep 1
 
-# 4) Start RatanSec OS v2.7 on loopback 127.0.0.1:8000
-nohup env HOST=127.0.0.1 PORT=8000 bash "$OS_DIR/start.sh" >/tmp/ratansec.log 2>&1 &
+# 4) Start RatanSec OS v2.7 on loopback 127.0.0.1:8000 (Direct Login — no password)
+if [ "${RATANSEC_KEEP_PASSWORD:-0}" != "1" ]; then
+  nohup env HOST=127.0.0.1 PORT=8000 APP_PASSWORD="" FREE_AI_FALLBACK=1 bash "$OS_DIR/start.sh" >/tmp/ratansec.log 2>&1 &
+else
+  nohup env HOST=127.0.0.1 PORT=8000 bash "$OS_DIR/start.sh" >/tmp/ratansec.log 2>&1 &
+fi
 
-# 5) Start Operation Vajra v2.11.0 Web UI on loopback 127.0.0.1:8080
+# 5) Start Operation Vajra v2.11.0 Web UI on loopback 127.0.0.1:8080 (Direct Login — no token/password)
 if [ -f "$VAJRA_DIR/server.py" ]; then
-  nohup python3 "$VAJRA_DIR/server.py" --host 127.0.0.1 --port 8080 >/tmp/vajra.log 2>&1 &
+  if [ "${RATANSEC_KEEP_PASSWORD:-0}" != "1" ]; then
+    nohup env VAJRA_TOKEN="" python3 "$VAJRA_DIR/server.py" --host 127.0.0.1 --port 8080 >/tmp/vajra.log 2>&1 &
+  else
+    nohup python3 "$VAJRA_DIR/server.py" --host 127.0.0.1 --port 8080 >/tmp/vajra.log 2>&1 &
+  fi
 fi
 sleep 3
 
-PASS="$(grep -E '^APP_PASSWORD=' "$OS_DIR/.env" 2>/dev/null | cut -d= -f2-)"
-if grep -qE '^OPENROUTER_API_KEY=.+' "$OS_DIR/.env" 2>/dev/null; then
-  AI="${GRN}ON${N}"
-else
-  AI="Free keyless AI in Vajra; for RatanSec OS add OPENROUTER_API_KEY in ratansec-os/.env"
+AUTH_LABEL="${GRN}OFF — Direct Login (Codespace private 127.0.0.1)${N}"
+if [ "${RATANSEC_KEEP_PASSWORD:-0}" = "1" ]; then
+  AUTH_LABEL="${YLW}ON (RATANSEC_KEEP_PASSWORD=1)${N}"
 fi
 
 VAJRA_STATUS="${YLW}starting — check /tmp/vajra.log${N}"
 if curl -fsS http://127.0.0.1:8080/healthz >/dev/null 2>&1; then
-  VAJRA_STATUS="${GRN}READY (127.0.0.1:8080)${N}"
+  VAJRA_STATUS="${GRN}READY (127.0.0.1:8080 — no password/token)${N}"
 fi
 OS_STATUS="${YLW}starting — check /tmp/ratansec.log${N}"
 if curl -fsS http://127.0.0.1:8000/ >/dev/null 2>&1; then
-  OS_STATUS="${GRN}READY (127.0.0.1:8000)${N}"
+  OS_STATUS="${GRN}READY (127.0.0.1:8000 — no password)${N}"
 fi
 
 printf '\n'
@@ -75,8 +120,8 @@ printf '  %s║%s  %sOperation Vajra v2.11.0 + RatanSec OS v2.7 CLOUD LAB%s     
 printf '  %s╚══════════════════════════════════════════════════════════════╝%s\n' "$CY" "$N"
 printf '   %sOperation Vajra UI:%s  Port 8080 — %s\n' "$GRN" "$N" "$VAJRA_STATUS"
 printf '   %sRatanSec OS UI:%s      Port 8000 — %s\n' "$GRN" "$N" "$OS_STATUS"
-printf '   %sRatanSec Password:%s   %s\n' "$GRN" "$N" "${PASS:-(empty — auth off)}"
-printf '   %sAI Mode:%s             %s\n' "$GRN" "$N" "$AI"
+printf '   %sAuth Mode:%s           %s\n' "$GRN" "$N" "$AUTH_LABEL"
+printf '   %sAI Mode:%s             %sFree Auto AI ON (zero API key needed)%s\n' "$GRN" "$N" "$GRN" "$N"
 printf '   %sCLI Shortcuts:%s       vajra --tools | vajra --selftest | ratan-agent --help | superagent\n' "$GRN" "$N"
 printf '   %sLogs:%s                /tmp/vajra.log  &  /tmp/ratansec.log\n' "$DIM" "$N"
 printf '   %sNote:%s                Authorized testing targets only (/scope add <target>).\n\n' "$DIM" "$N"
