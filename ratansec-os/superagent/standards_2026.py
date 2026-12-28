@@ -43,12 +43,13 @@ def audit_pqc_snippet(config_text: str) -> dict[str, Any]:
     return {"standard": "NIST FIPS 203/204", "hybrid_pqc": hybrid, "score": score, "status": status, "vulnerable": vulns}
 
 
-def build_cyclonedx_cbom(app_name: str, algorithms: list[str]) -> dict[str, Any]:
+def build_cyclonedx_cbom(app_name: str, algorithms: list[str], spec_version: str = "1.7") -> dict[str, Any]:
     pqc_rx = re.compile(r"ml-?kem|ml-?dsa|slh-?dsa|x25519mlkem", re.I)
     safe_rx = re.compile(r"ml-?kem|ml-?dsa|slh-?dsa|x25519mlkem|aes-?256|sha-?(?:256|384|512)|chacha20", re.I)
+    ver = spec_version if spec_version in ("1.6", "1.7") else "1.7"
     return {
         "bomFormat": "CycloneDX",
-        "specVersion": "1.6",
+        "specVersion": ver,
         "version": 1,
         "metadata": {
             "timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
@@ -66,4 +67,86 @@ def build_cyclonedx_cbom(app_name: str, algorithms: list[str]) -> dict[str, Any]
             }
             for i, alg in enumerate(algorithms, start=1)
         ],
+    }
+
+
+def triage_cvss_epss_kev(cvss: float, epss_pct: float, in_cisa_kev: bool = False, exposed: bool = False) -> dict[str, Any]:
+    c = max(0.0, min(10.0, float(cvss)))
+    e = max(0.0, min(100.0, float(epss_pct)))
+    composite = min(100, round(c * 4.5 + e * 0.4 + (25 if in_cisa_kev else 0) + (10 if exposed else 0)))
+    if in_cisa_kev or (c >= 9.0 and e >= 20.0) or composite >= 80:
+        priority, sla_hours = "P0-Immediate", 24
+    elif c >= 7.0 or e >= 10.0 or composite >= 55:
+        priority, sla_hours = "P1-7d", 168
+    elif c >= 4.0 or e >= 1.0 or composite >= 30:
+        priority, sla_hours = "P2-30d", 720
+    else:
+        priority, sla_hours = "P3-Backlog", 2160
+    return {
+        "standard": "CVSS v4.0 + EPSS v4 + CISA KEV",
+        "cvss": c,
+        "epss_percent": e,
+        "in_cisa_kev": bool(in_cisa_kev),
+        "composite_score": composite,
+        "priority": priority,
+        "sla_hours": sla_hours,
+        "eu_cra_art14_required": bool(in_cisa_kev and (exposed or c >= 7.0)),
+    }
+
+
+def build_openvex(product: str, cve: str, status: str = "not_affected", justification: str = "vulnerable_code_not_in_execute_path") -> dict[str, Any]:
+    safe_cve = re.sub(r"[^A-Z0-9-]", "", str(cve).upper()) or "CVE-2026-0000"
+    safe_prod = re.sub(r"[^a-z0-9._-]+", "-", str(product).lower()).strip("-") or "superagent"
+    stmt: dict[str, Any] = {
+        "vulnerability": {"name": safe_cve},
+        "products": [{"@id": f"pkg:generic/{safe_prod}"}],
+        "status": status,
+    }
+    if status == "not_affected":
+        stmt["justification"] = justification
+    return {
+        "@context": "https://openvex.dev/ns/v0.2.0",
+        "@id": f"https://ratan-patel.github.io/vex/{safe_cve.lower()}",
+        "author": "RatanSec Super Agent",
+        "timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+        "version": 1,
+        "statements": [stmt],
+    }
+
+
+def build_sigma_v2(title: str, indicator: str, attack_tag: str = "attack.ta0005", level: str = "high") -> str:
+    clean_title = re.sub(r"[\r\n:]+", " ", str(title)).strip()[:120] or "Detection Rule"
+    clean_ind = re.sub(r'[\r\n"]+', " ", str(indicator)).strip()[:200]
+    tag = re.sub(r"[^a-z0-9._-]", "", str(attack_tag).lower()) or "attack.ta0005"
+    today = datetime.now(timezone.utc).strftime("%Y/%m/%d")
+    return "\n".join([
+        f"title: {clean_title}",
+        "status: experimental",
+        f"date: {today}",
+        "tags:",
+        f"  - {tag}",
+        "logsource:",
+        "  category: ai_gateway",
+        "detection:",
+        "  selection:",
+        f'    message|contains: "{clean_ind}"',
+        "  condition: selection",
+        f"level: {level}",
+    ])
+
+
+def audit_owasp_top10_2025(config_text: str) -> dict[str, Any]:
+    txt = str(config_text or "")
+    rules = (
+        ("A01:2025", "Broken Access Control / SSRF", "critical", r"169\.254\.169\.254|allow_all\s*[:=]\s*true"),
+        ("A02:2025", "Security Misconfiguration", "high", r"debug\s*[:=]\s*true|tls\s*1\.[01](?!\.\d)"),
+        ("A03:2025", "Software Supply Chain Failures", "high", r"http://registry|curl\s+[^|\n]+\|\s*(?:sh|bash)"),
+        ("A04:2025", "Cryptographic Failures", "critical", r"\b(?:md5|sha-?1|rc4|3des)\b"),
+        ("A10:2025", "Mishandling of Exceptional Conditions", "medium", r"except\s*:\s*pass|fail[-_ ]?open"),
+    )
+    findings = [{"id": rid, "category": cat, "severity": sev} for rid, cat, sev, rx in rules if re.search(rx, txt, re.I)]
+    return {
+        "standard": "OWASP Top 10:2025 / ASVS 5.0",
+        "findings": findings,
+        "status": "critical" if any(f["severity"] == "critical" for f in findings) else ("review" if findings else "pass"),
     }

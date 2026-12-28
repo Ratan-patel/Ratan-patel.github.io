@@ -598,6 +598,67 @@ _add(_t("proxychains-wrap", "utility", "proxychains4", "proxychains4",
        "Kisi command ko proxy ke through — manual mode.",
        flags={"config": "path"}, valued=("config", "target")))
 
+# ---- 13. MODERN 2025/2026 APPSEC, SUPPLY-CHAIN, CLOUD & AI RED-TEAM -------
+_add(_t("opengrep", "vuln", "opengrep", "opengrep",
+       "Modern fast SAST static code analyzer (OpenGrep community Semgrep fork) with SARIF output.",
+       flags={"config": "auto/rules", "sarif": ""}, valued=("config", "target"), offline=True,
+       install_hint="curl -fsSL https://raw.githubusercontent.com/opengrep/opengrep/main/install.sh | bash"))
+_add(_t("caido", "web", "caido-cli", "caido",
+       "Modern Rust-based HTTP/S web security proxy alternative to Burp Suite.",
+       flags={"listen": "127.0.0.1:8080"}, valued=("listen",), offline=True,
+       install_hint="https://caido.io/download"))
+_add(_t("syft", "vuln", "syft", "syft",
+       "Anchore SBOM generator producing CycloneDX 1.7 / SPDX software inventories.",
+       flags={"output": "cyclonedx-json"}, valued=("output", "target"), offline=True))
+_add(_t("grype", "vuln", "grype", "grype",
+       "Anchore CVE scanner for container images, dirs, and CycloneDX SBOMs.",
+       flags={"fail_on": "high", "output": "sarif"}, valued=("fail_on", "output", "target"), offline=True))
+_add(_t("osv-scanner", "vuln", "osv-scanner", "osv-scanner",
+       "Google OSV vulnerability scanner for lockfiles and SBOMs.",
+       flags={"format": "sarif"}, valued=("format", "target"), offline=True))
+_add(_t("cosign", "reporting", "cosign", "cosign",
+       "Sigstore keyless signature verification for containers and release artifacts.",
+       flags={"verify": ""}, valued=("target",), offline=True))
+_add(_t("slsa-verifier", "reporting", "slsa-verifier", "slsa-verifier",
+       "Verify SLSA v1.2 build provenance attestations on release binaries.",
+       valued=("target",), offline=True))
+_add(_t("scorecard", "vuln", "scorecard", "scorecard",
+       "OpenSSF Scorecard repository supply-chain security hygiene audit.",
+       flags={"repo": "owner/repo", "format": "json"}, valued=("repo", "format"), offline=True))
+_add(_t("kubescape", "vuln", "kubescape", "kubescape",
+       "Kubernetes NSA/CISA & CIS posture scanner for manifests and clusters.",
+       flags={"format": "sarif"}, valued=("format", "target"), offline=True))
+_add(_t("prowler", "vuln", "prowler", "prowler",
+       "Multi-cloud CSPM audit (AWS/Azure/GCP/Kubernetes) with compliance mapping.",
+       flags={"provider": "aws/azure/gcp/kubernetes"}, valued=("provider",), intrusive=True))
+_add(_t("checkov", "vuln", "checkov", "checkov",
+       "Static IaC scanner for Terraform, Dockerfile, Helm & Kubernetes YAML.",
+       flags={"directory": ".", "output": "sarif"}, valued=("directory", "output"), offline=True))
+_add(_t("garak", "vuln", "garak", "garak",
+       "NVIDIA LLM vulnerability scanner (prompt injection, jailbreak, data leak probes).",
+       flags={"model_type": "rest", "probes": "promptinject"}, valued=("model_type", "probes"), intrusive=True))
+_add(_t("promptfoo", "vuln", "promptfoo", "promptfoo",
+       "Automated OWASP LLM & Agentic ASI01-ASI10 evaluation harness.",
+       flags={"config": "promptfooconfig.yaml"}, valued=("config",), offline=True))
+_add(_t("sigma-cli", "reporting", "sigma", "sigma-cli",
+       "Validate and compile Sigma v2 detection rules mapped to MITRE ATT&CK v20 / ATLAS.",
+       flags={"target": "splunk/sentinel/opensearch"}, valued=("target",), offline=True))
+_add(_t("bloodhound-ce", "info-access", "bloodhound-cli", "bloodhound-ce",
+       "BloodHound CE attack-path graph analysis for authorized AD & Entra ID assessments.",
+       valued=("target",), intrusive=True))
+_add(_t("interactsh-client", "web", "interactsh-client", "interactsh",
+       "ProjectDiscovery authorized out-of-band callback listener for SSRF/blind verification.",
+       valued=("target",), intrusive=True))
+_add(_t("naabu", "recon", "naabu", "naabu",
+       "ProjectDiscovery fast SYN/CONNECT port discovery scanner.",
+       flags={"top_ports": "100", "rate": "200"}, valued=("top_ports", "rate", "target"), intrusive=True))
+_add(_t("tlsx", "web", "tlsx", "tlsx",
+       "ProjectDiscovery fast TLS certificate, cipher & hybrid PQC readiness probe.",
+       flags={"san": "", "cn": "", "json": ""}, valued=("target",)))
+_add(_t("alterx", "recon", "alterx", "alterx",
+       "ProjectDiscovery smart subdomain permutation wordlist generator.",
+       valued=("target",), offline=True))
+
 
 # ---------------------------------------------------------------------------
 # Scan profiles (direct, AI-free) — section-based presets

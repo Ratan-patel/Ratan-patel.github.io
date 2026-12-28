@@ -18,7 +18,7 @@ from agent import executor, missions, registry                 # noqa: E402
 from agent.chat import VajraSession                              # noqa: E402
 from agent.llm import DEFAULTS, FAST_MODELS, LLM, VajraError     # noqa: E402
 
-VERSION = "2.10.0"
+VERSION = "2.11.0"
 
 BANNER = r"""
 \033[1;35m██╗   ██╗ █████╗ ████████╗ █████╗ \033[0m
@@ -27,7 +27,7 @@ BANNER = r"""
 \033[1;35m╚██╗ ██╔╝██╔══██║   ██║   ██╔══██║\033[0m
 \033[1;35m ╚████╔╝ ██║  ██║   ██║   ██║  ██║\033[0m
 \033[1;35m  ╚═══╝  ╚═╝  ╚═╝   ╚═╝   ╚═╝  ╚═╝\033[0m
-  \033[1;32m⚡ OPERATION VAJRA v2.6 — AI Ethical Hacking & Dark Web OSINT Agent ⚡\033[0m
+  \033[1;32m⚡ OPERATION VAJRA v2.11 — AI Ethical Hacking & Dark Web OSINT Agent ⚡\033[0m
   \033[2mAuthorized testing only. Scope: /scope add <target> | Missions: /mission\033[0m
 """
 
@@ -508,7 +508,7 @@ def main():
 
 
 def audit_pqc_and_mcp_2026(text):
-    """Quick defensive check for PQC readiness (FIPS 203/204) and MCP 2026-07-28."""
+    """Quick defensive check for PQC readiness (FIPS 203/204/205) and MCP 2026-07-28."""
     import re
     pqc_weak = []
     for name, rx in (
@@ -526,9 +526,59 @@ def audit_pqc_and_mcp_2026(text):
         mcp_issues.append("deprecated-oauth-flow")
     return {
         "pqc_weak": pqc_weak,
-        "pqc_hybrid": bool(re.search(r"ml-?kem|x25519mlkem768|ml-?dsa", text, re.I)),
+        "pqc_hybrid": bool(re.search(r"ml-?kem|x25519mlkem768|ml-?dsa|slh-?dsa", text, re.I)),
+        "slh_dsa": bool(re.search(r"slh-?dsa|sphincs\+?", text, re.I)),
         "mcp_issues": mcp_issues,
+        "standards": ["FIPS 203/204/205", "MCP 2026-07-28", "MITRE ATT&CK v20"],
     }
+
+
+def triage_cvss_epss_kev(cvss, epss_pct, in_cisa_kev=False):
+    c = max(0.0, min(10.0, float(cvss)))
+    e = max(0.0, min(100.0, float(epss_pct)))
+    if in_cisa_kev or (c >= 9.0 and e >= 20.0):
+        priority, sla_hours = "P0-Immediate", 24
+    elif c >= 7.0 or e >= 10.0:
+        priority, sla_hours = "P1-7d", 168
+    elif c >= 4.0 or e >= 1.0:
+        priority, sla_hours = "P2-30d", 720
+    else:
+        priority, sla_hours = "P3-Backlog", 2160
+    return {"cvss": c, "epss_percent": e, "in_cisa_kev": bool(in_cisa_kev), "priority": priority, "sla_hours": sla_hours, "eu_cra_24h": bool(in_cisa_kev)}
+
+
+def generate_openvex(product, cve, status="not_affected"):
+    import datetime, re
+    safe_cve = re.sub(r"[^A-Z0-9-]", "", str(cve).upper()) or "CVE-2026-0000"
+    safe_prod = re.sub(r"[^a-z0-9._-]+", "-", str(product).lower()).strip("-") or "target"
+    return {
+        "@context": "https://openvex.dev/ns/v0.2.0",
+        "@id": "https://ratan-patel.github.io/vex/" + safe_cve.lower(),
+        "author": "Operation Vajra v2.11",
+        "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat().replace("+00:00", "Z"),
+        "version": 1,
+        "statements": [{"vulnerability": {"name": safe_cve}, "products": [{"@id": "pkg:generic/" + safe_prod}], "status": status}],
+    }
+
+
+def generate_sigma_v2(title, indicator, attack_tag="attack.ta0005"):
+    import re
+    clean_title = re.sub(r"[\r\n:]+", " ", str(title)).strip()[:120] or "Detection Rule"
+    clean_ind = re.sub(r'[\r\n"]+', " ", str(indicator)).strip()[:200]
+    tag = re.sub(r"[^a-z0-9._-]", "", str(attack_tag).lower()) or "attack.ta0005"
+    return "\n".join([
+        "title: " + clean_title,
+        "status: experimental",
+        "tags:",
+        "  - " + tag,
+        "logsource:",
+        "  category: security_telemetry",
+        "detection:",
+        "  selection:",
+        '    message|contains: "' + clean_ind + '"',
+        "  condition: selection",
+        "level: high",
+    ])
 
 
 def selftest():
@@ -571,8 +621,13 @@ def selftest():
         check("Session save/load", lambda: (len(loaded.get("history") or []) == 1, ""))
         nmap_res = executor.import_nmap_xml_string("<nmaprun><host><address addr='127.0.0.1'/><ports><port protocol='tcp' portid='22'><state state='open'/><service name='ssh'/></port></ports></host></nmaprun>")
         check("Nmap XML parser", lambda: (nmap_res["findings_added"] >= 1, ""))
-        pqc_res = audit_pqc_and_mcp_2026("TLSv1.3 X25519MLKEM768 Mcp-Session-Id: old")
-        check("PQC + MCP 2026 check", lambda: (pqc_res["pqc_hybrid"] and not pqc_res["pqc_weak"] and "legacy-session-header" in pqc_res["mcp_issues"], ""))
+        pqc_res = audit_pqc_and_mcp_2026("TLSv1.3 X25519MLKEM768 SLH-DSA Mcp-Session-Id: old")
+        check("PQC FIPS 203/204/205 + MCP 2026 check", lambda: (pqc_res["pqc_hybrid"] and pqc_res["slh_dsa"] and not pqc_res["pqc_weak"] and "legacy-session-header" in pqc_res["mcp_issues"], ""))
+        check("EPSS/KEV + OpenVEX + Sigma v2 helpers", lambda: (
+            triage_cvss_epss_kev(9.0, 50.0, True)["priority"] == "P0-Immediate"
+            and generate_openvex("api", "CVE-2026-1010")["@context"] == "https://openvex.dev/ns/v0.2.0"
+            and "attack.ta0112" in generate_sigma_v2("Defense Impairment", "stop-audit", "attack.ta0112"), ""
+        ))
     finally:
         if prev_home is None:
             os.environ.pop("VAJRA_HOME", None)

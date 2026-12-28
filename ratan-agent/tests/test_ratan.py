@@ -621,6 +621,18 @@ class TestSecurityAndTreeHelpers(unittest.TestCase):
         self.assertFalse(ratan.audit_mcp_2026_text("Mcp-Session-Id: x")["compliant"])
         self.assertTrue(ratan.audit_mcp_2026_text("OAuth 2.1 PKCE iss RFC 9207 Mcp-Method Mcp-Name")["compliant"])
 
+    def test_v28_triage_dns_openvex_sigma(self):
+        res = ratan.triage_cve_risk(9.2, 35.0, True)
+        self.assertEqual(res["priority"], "P0-Immediate")
+        self.assertTrue(res["eu_cra_24h"])
+        dns = ratan.audit_email_dns_text("v=spf1 -all v=DMARC1; p=reject v=DKIM1 v=STSv1")
+        self.assertEqual(dns["score"], 100)
+        self.assertIn("spf-plus-all-critical", ratan.audit_email_dns_text("v=spf1 +all")["issues"])
+        vex = ratan.build_openvex_doc("ratan-agent", "CVE-2026-2222", "not_affected")
+        self.assertEqual(vex["@context"], "https://openvex.dev/ns/v0.2.0")
+        sig = ratan.build_sigma_v2_rule("Stealth Tamper", "disable audit", "attack.ta0112")
+        self.assertIn("attack.ta0112", sig)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

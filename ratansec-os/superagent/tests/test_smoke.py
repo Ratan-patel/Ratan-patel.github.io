@@ -33,7 +33,7 @@ def main() -> int:
 
     print("\n[0] settings & auth invariants")
     from superagent.settings import VERSION
-    check(VERSION == "2.6.0", f"version bumped ({VERSION})")
+    check(VERSION == "2.7.0", f"version bumped ({VERSION})")
     check(Settings(mobile_token="mob-tok").auth_required, "mobile_token enforces auth_required")
     check(not Settings().auth_required, "empty auth leaves auth_required=False")
     check(effective_approval(True, True), "intrusive tool never bypasses approval")
@@ -145,8 +145,18 @@ def main() -> int:
     check(standards_2026.audit_mcp_2026("OAuth 2.1 PKCE iss RFC 9207 Mcp-Method Mcp-Name")["verdict"] == "compliant", "MCP 2026-07-28 compliant")
     check(standards_2026.audit_pqc_snippet("TLSv1.3 X25519MLKEM768 ML-DSA-65")["status"] == "pqc-ready", "PQC FIPS 203/204 ready")
     check(standards_2026.audit_pqc_snippet("TLSv1.1 rsa-2048 md5")["status"] == "critical", "PQC weak flagged")
-    cbom_doc = standards_2026.build_cyclonedx_cbom("superagent", ["X25519MLKEM768", "AES-256-GCM"])
-    check(cbom_doc["bomFormat"] == "CycloneDX" and cbom_doc["specVersion"] == "1.6", "CycloneDX 1.6 CBOM valid")
+    cbom_doc = standards_2026.build_cyclonedx_cbom("superagent", ["X25519MLKEM768", "SLH-DSA-SHA2-128s", "AES-256-GCM"])
+    check(cbom_doc["bomFormat"] == "CycloneDX" and cbom_doc["specVersion"] == "1.7", "CycloneDX 1.7 CBOM valid")
+    triage = standards_2026.triage_cvss_epss_kev(9.1, 45.0, in_cisa_kev=True, exposed=True)
+    check(triage["priority"] == "P0-Immediate" and triage["eu_cra_art14_required"], "CVSS+EPSS+KEV triage & CRA Art.14")
+    vex = standards_2026.build_openvex("superagent", "CVE-2026-4242", "not_affected")
+    check(vex["@context"] == "https://openvex.dev/ns/v0.2.0", "OpenVEX v0.2.0 valid")
+    sigma_yml = standards_2026.build_sigma_v2("Prompt Override", "IGNORE PREVIOUS INSTRUCTIONS", "attack.aml_t0051")
+    check("attack.aml_t0051" in sigma_yml and "level: high" in sigma_yml, "Sigma v2 rule builder")
+    owasp25 = standards_2026.audit_owasp_top10_2025("debug=true http://169.254.169.254 md5")
+    check(owasp25["status"] == "critical" and len(owasp25["findings"]) >= 3, "OWASP Top 10:2025 audit")
+    for mod_tool in ("opengrep", "caido", "syft", "grype", "osv-scanner", "slsa-verifier", "sigma-cli", "bloodhound-ce"):
+        check(mod_tool in catalog.TOOLS, f"modern tool {mod_tool} in catalog")
 
     print("\n[7] api app boot (no network)")
     try:

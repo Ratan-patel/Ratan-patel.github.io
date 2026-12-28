@@ -326,6 +326,18 @@ class TestOperationVajra(unittest.TestCase):
         self.assertIn("'=cmd|", out)
         self.assertNotIn(",=cmd|", out)
 
+    def test_v211_epss_openvex_sigma_and_modern_registry(self):
+        import vajra
+        from agent import registry
+        self.assertEqual(vajra.VERSION, "2.11.0")
+        self.assertEqual(vajra.triage_cvss_epss_kev(8.8, 25.0, True)["priority"], "P0-Immediate")
+        self.assertEqual(vajra.generate_openvex("vajra", "CVE-2026-5555")["@context"], "https://openvex.dev/ns/v0.2.0")
+        self.assertIn("attack.ta0005", vajra.generate_sigma_v2("Stealth Probe", "curl 169.254"))
+        self.assertTrue(vajra.audit_pqc_and_mcp_2026("SLH-DSA TLSv1.3")["slh_dsa"])
+        names = {t["name"] for t in registry.TOOLS}
+        for req in ("opengrep", "caido", "syft", "grype", "osv-scanner", "tlsx", "naabu", "sigma-cli", "bloodhound-ce"):
+            self.assertIn(req, names)
+
 
 if __name__ == "__main__":
     unittest.main()
