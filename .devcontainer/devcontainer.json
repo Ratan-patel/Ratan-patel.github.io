@@ -1,20 +1,33 @@
 {
-  "name": "RatanSec OS (AI pentest environment)",
+  "name": "Operation Vajra v2.11 + RatanSec OS v2.7 (AI Cloud Lab)",
   "image": "mcr.microsoft.com/devcontainers/python:3.12",
+  "hostRequirements": {
+    "cpus": 2,
+    "memory": "4gb",
+    "storage": "32gb"
+  },
   "postCreateCommand": "bash ratansec-os/scripts/install-tools.sh || true",
   "postStartCommand": "bash ratansec-os/scripts/codespace-start.sh",
-  "forwardPorts": [8000],
+  "forwardPorts": [
+    8080,
+    8000
+  ],
   "portsAttributes": {
-    "8000": {
-      "label": "RatanSec OS Dashboard",
+    "8080": {
+      "label": "Operation Vajra v2.11 Web UI",
       "onAutoForward": "openPreview",
+      "visibility": "private"
+    },
+    "8000": {
+      "label": "RatanSec OS v2.7 Dashboard",
+      "onAutoForward": "notify",
       "visibility": "private"
     }
   },
   "customizations": {
     "vscode": {
       "settings": {
-        "terminal.integrated.cwd": "${containerWorkspaceFolder}/ratansec-os"
+        "terminal.integrated.cwd": "${containerWorkspaceFolder}"
       },
       "extensions": []
     }

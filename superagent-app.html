@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>RatanSec Super Agent v2.6 — Standalone Web App</title>
-  <meta name="description" content="RatanSec Super Agent v2.6 Web Edition — RoE-enforced AI security console with built-in free AI failover, tool catalog, human approvals queue, CycloneDX 1.6 CBOM, and optional live backend pairing." />
+  <title>RatanSec Super Agent v2.7 — Standalone Web App</title>
+  <meta name="description" content="RatanSec Super Agent v2.7 Web Edition — RoE-enforced AI security console with built-in free AI failover, tool catalog, human approvals queue, CycloneDX 1.7 CBOM, and optional live backend pairing." />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <link rel="canonical" href="https://ratan-patel.github.io/superagent-app.html" />
   <script src="./web-app-core.js" defer></script>
@@ -45,7 +45,7 @@
 <body>
   <header>
     <div>
-      <h1>🛡️ RatanSec Super Agent v2.6 — Web App</h1>
+      <h1>🛡️ RatanSec Super Agent v2.7 — Web App</h1>
       <small>RoE-Enforced AI Security Console · 139-Tool Blueprint, Approvals, PQC/MCP 2026 &amp; Live Server Pairing</small>
     </div>
     <div class="row">
@@ -99,7 +99,7 @@
   <footer>
     <div id="sa-ai-cfg" style="margin-bottom:8px"></div>
     <form class="composer" id="sa-form">
-      <textarea id="sa-prompt" placeholder="Ask Super Agent v2.6 (Built-In Free AI active — no API key needed)..."></textarea>
+      <textarea id="sa-prompt" placeholder="Ask Super Agent v2.7 (Built-In Free AI active — no API key needed)..."></textarea>
       <button class="primary" type="submit" id="sa-send">Send ➤</button>
     </form>
   </footer>
@@ -108,7 +108,7 @@
   window.addEventListener("DOMContentLoaded", () => {
     const C = window.RatanWebCore;
     const $ = (id) => document.getElementById(id);
-    const SYS = "You are RatanSec Super Agent v2.6 (Web Edition) created by Ratan Kumar Patel. Focus on RoE-enforced authorized VAPT, OWASP ASI01-ASI10, MCP 2026-07-28, PQC ML-KEM/ML-DSA, CycloneDX 1.6 CBOM, cloud zero-trust, and defensive remediation. Match Hinglish or English.";
+    const SYS = "You are RatanSec Super Agent v2.7 (Web Edition) created by Ratan Kumar Patel. Focus on RoE-enforced authorized VAPT, OWASP ASI01-ASI10, MCP 2026-07-28, PQC ML-KEM/ML-DSA, CycloneDX 1.7 CBOM, cloud zero-trust, and defensive remediation. Match Hinglish or English.";
     const CATS = [
       ["1. Recon & Attack Surface", "subfinder, amass, httpx, dnsx, katana, waybackurls, whois, crt.sh"],
       ["2. Network & TLS", "nmap, rustscan, masscan (lab), testssl.sh, sslscan, ssh-audit"],
@@ -116,11 +116,11 @@
       ["4. Auth & Session", "oauth2-audit, oidc-check, cookie-flags, csrf-check, saml-review"],
       ["5. Cloud & Containers", "trivy, kube-bench, scoutsuite, prowler, checkov, hadolint, dockle"],
       ["6. AI / LLM / MCP 2026", "prompt-injection audit, ASI01-ASI10 checklist, MCP tool-poisoning scan"],
-      ["7. PQC & Crypto CBOM", "CycloneDX 1.6 CBOM, ML-KEM/ML-DSA checks, OpenSSH/OpenSSL KEX audit"],
+      ["7. PQC & Crypto CBOM", "CycloneDX 1.7 CBOM, ML-KEM/ML-DSA checks, OpenSSH/OpenSSL KEX audit"],
       ["8. OSINT & CTI", "dehashed (auth), ahmia, deepdarkcti, leak triage, pgp-verify"],
       ["9. Forensics & Reporting", "audit.jsonl hash-chain, SARIF 2.1.0, CVSS v4.0, HTML/MD/CSV exports"]
     ];
-    let chat = C.loadStore("sa_web_chat", [{ role: "assistant", content: "🛡️ **RatanSec Super Agent v2.6 Web App** ready! Built-in free AI + ASI03 guard active. Ask a security task, browse the tool catalog, queue approvals, or pair a live backend.", meta: "Super Agent · Local Ready" }]);
+    let chat = C.loadStore("sa_web_chat", [{ role: "assistant", content: "🛡️ **RatanSec Super Agent v2.7 Web App** ready! Built-in free AI + ASI03 guard active. Ask a security task, browse the tool catalog, queue approvals, or pair a live backend.", meta: "Super Agent · Local Ready" }]);
     let approvals = C.loadStore("sa_web_approvals", [{ id: "APPR-001", action: "testssl.sh https://lab.example", risk: "low", status: "pending", note: "Requires written scope confirmation" }]);
 
     const tabs = [...document.querySelectorAll(".tab")];
@@ -189,7 +189,7 @@
       approvals.unshift({ id: `APPR-${String(approvals.length + 1).padStart(3, "0")}`, action: "nuclei -u https://lab.example -tags misconfig (dry-run)", risk: "medium", status: "pending", note: "Simulated human-in-the-loop approval gate" });
       C.saveStore("sa_web_approvals", approvals); renderApprovals();
     });
-    $("btn-exp-appr-sarif").addEventListener("click", () => C.safeDownload("superagent-audit.sarif.json", JSON.stringify(C.buildSarif("RatanSec Super Agent Web", "2.6.0", approvals.map((a) => ({ id: a.id, title: a.action, severity: a.risk, detail: `Status: ${a.status} — ${a.note}` }))), null, 2)));
+    $("btn-exp-appr-sarif").addEventListener("click", () => C.safeDownload("superagent-audit.sarif.json", JSON.stringify(C.buildSarif("RatanSec Super Agent Web", "2.7.0", approvals.map((a) => ({ id: a.id, title: a.action, severity: a.risk, detail: `Status: ${a.status} — ${a.note}` }))), null, 2)));
     $("btn-pair").addEventListener("click", () => {
       const base = $("sa-url").value.trim().replace(/\/+$/, "").replace(/\/mobile(\.html)?$/i, "");
       if (!/^https?:\/\//i.test(base)) { $("pair-out").textContent = "Enter a valid https:// or http:// URL."; return; }

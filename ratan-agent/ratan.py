@@ -38,7 +38,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-VERSION = "2.7.0"
+VERSION = "2.8.0"
 APP_DIR_NAME = ".ratan"
 CONFIG_NAME = "config.json"
 
@@ -1443,6 +1443,82 @@ def scan_workspace_todos(rel_dir: str, cwd: str, max_hits: int = 40) -> list[dic
 # Subcommands
 # --------------------------------------------------------------------------
 
+def triage_cve_risk(cvss: float, epss_pct: float, in_cisa_kev: bool = False) -> dict:
+    """Prioritize CVE remediation using CVSS v4.0 severity, EPSS v4 (%), and CISA KEV."""
+    c = max(0.0, min(10.0, float(cvss)))
+    e = max(0.0, min(100.0, float(epss_pct)))
+    if in_cisa_kev or (c >= 9.0 and e >= 20.0):
+        priority, sla_hours = "P0-Immediate", 24
+    elif c >= 7.0 or e >= 10.0:
+        priority, sla_hours = "P1-7d", 168
+    elif c >= 4.0 or e >= 1.0:
+        priority, sla_hours = "P2-30d", 720
+    else:
+        priority, sla_hours = "P3-Backlog", 2160
+    return {"cvss": c, "epss_percent": e, "in_cisa_kev": bool(in_cisa_kev), "priority": priority, "sla_hours": sla_hours, "eu_cra_24h": bool(in_cisa_kev)}
+
+
+def audit_email_dns_text(text: str) -> dict:
+    """Audit SPF, DKIM, DMARC, MTA-STS, and CAA DNS snippets."""
+    t = str(text or "")
+    spf = bool(re.search(r"v=spf1\b", t, re.I))
+    spf_plus = bool(re.search(r"\+all\b", t, re.I))
+    spf_hard = bool(re.search(r"-all\b", t, re.I))
+    dmarc = bool(re.search(r"v=dmarc1\b", t, re.I))
+    dmarc_enf = bool(re.search(r"p=(?:reject|quarantine)\b", t, re.I))
+    dkim = bool(re.search(r"v=dkim1\b|_domainkey", t, re.I))
+    mta_sts = bool(re.search(r"v=STSv1\b|_mta-sts", t, re.I))
+    issues = []
+    if not spf:
+        issues.append("missing-spf")
+    elif spf_plus:
+        issues.append("spf-plus-all-critical")
+    elif not spf_hard:
+        issues.append("spf-softfail")
+    if not dmarc:
+        issues.append("missing-dmarc")
+    elif not dmarc_enf:
+        issues.append("dmarc-none")
+    if not dkim:
+        issues.append("missing-dkim")
+    if not mta_sts:
+        issues.append("missing-mta-sts")
+    score = max(0, 100 - (0 if spf else 25) - (35 if spf_plus else (0 if spf_hard else 10)) - (0 if dmarc else 25) - (0 if dmarc_enf else 15) - (0 if dkim else 15) - (0 if mta_sts else 10))
+    return {"score": score, "issues": issues}
+
+
+def build_openvex_doc(product: str, cve: str, status: str = "not_affected") -> dict:
+    safe_cve = re.sub(r"[^A-Z0-9-]", "", str(cve).upper()) or "CVE-2026-0000"
+    safe_prod = re.sub(r"[^a-z0-9._-]+", "-", str(product).lower()).strip("-") or "workspace"
+    return {
+        "@context": "https://openvex.dev/ns/v0.2.0",
+        "@id": f"https://ratan-patel.github.io/vex/{safe_cve.lower()}",
+        "author": f"ratan-cli/{VERSION}",
+        "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "version": 1,
+        "statements": [{"vulnerability": {"name": safe_cve}, "products": [{"@id": f"pkg:generic/{safe_prod}"}], "status": status}],
+    }
+
+
+def build_sigma_v2_rule(title: str, indicator: str, attack_tag: str = "attack.ta0005") -> str:
+    ct = re.sub(r"[\r\n:]+", " ", str(title)).strip()[:120] or "Detection Rule"
+    ci = re.sub(r'[\r\n"]+', " ", str(indicator)).strip()[:200]
+    tg = re.sub(r"[^a-z0-9._-]", "", str(attack_tag).lower()) or "attack.ta0005"
+    return "\n".join([
+        f"title: {ct}",
+        "status: experimental",
+        "tags:",
+        f"  - {tg}",
+        "logsource:",
+        "  category: security_telemetry",
+        "detection:",
+        "  selection:",
+        f'    message|contains: "{ci}"',
+        "  condition: selection",
+        "level: high",
+    ])
+
+
 def audit_pqc_workspace(rel_dir: str, cwd: str, max_hits: int = 40) -> list[dict]:
     """Scan workspace files for quantum-vulnerable or legacy crypto identifiers."""
     patterns = (
@@ -1813,7 +1889,9 @@ HELP_TEXT = f"""{bold('Ratan')} - terminal AI agent (Hugging Face & multi-provid
 {bold('IN CHAT')}
   /help /model [id] /models [q] /preset [name] /tools /yes /clear /sysinfo /doctor
   /save [name] /load <name> /export [file.md] /export-json [file.json] /grep <rx> [dir]
-  /tree [dir]  /audit-secrets [dir]  /loc [dir]  /todo [dir]
+  /tree [dir]  /audit-secrets [dir]  /pqc [dir]  /mcp-audit <txt|file>  /loc [dir]  /todo [dir]
+  /cve-triage <cvss> <epss> [kev]  /dns-audit <txt|file>  /sigma <title> <ind> [tag]
+  /openvex <product> <cve> [status]  /eu-cra [exploited]
   /sessions /undo /diff /stats /cwd <dir> /exit
   @file.py         attach a workspace file inline in your prompt
   !<command>       run a shell command directly, e.g.  !ls -la
@@ -1997,6 +2075,35 @@ def _slash_command(agent: Agent, line: str, session: str):
                     return True
         res = audit_mcp_2026_text(txt)
         print(green("MCP 2026-07-28 COMPLIANT") if res["compliant"] else yellow("MCP 2026-07-28 issues: " + "; ".join(res["issues"])))
+    elif cmd == "/cve-triage":
+        if len(rest) < 2:
+            print(red("usage: /cve-triage <cvss 0-10> <epss 0-100> [kev]"))
+        else:
+            kev = len(rest) >= 3 and rest[2].lower() in ("1", "true", "kev", "yes")
+            print(json.dumps(triage_cve_risk(float(rest[0]), float(rest[1]), kev), indent=2))
+    elif cmd == "/dns-audit":
+        target = rest[0] if rest else ""
+        txt = open(os.path.join(agent.cwd, target), encoding="utf-8", errors="ignore").read() if target and os.path.isfile(os.path.join(agent.cwd, target)) else " ".join(rest)
+        print(json.dumps(audit_email_dns_text(txt), indent=2))
+    elif cmd == "/sigma":
+        if len(rest) < 2:
+            print(red("usage: /sigma <title> <indicator> [attack.tag]"))
+        else:
+            print(build_sigma_v2_rule(rest[0], rest[1], rest[2] if len(rest) > 2 else "attack.ta0005"))
+    elif cmd == "/openvex":
+        if len(rest) < 2:
+            print(red("usage: /openvex <product> <CVE-ID> [status]"))
+        else:
+            print(json.dumps(build_openvex_doc(rest[0], rest[1], rest[2] if len(rest) > 2 else "not_affected"), indent=2))
+    elif cmd == "/eu-cra":
+        exploited = bool(rest and rest[0].lower() in ("1", "true", "yes", "exploited"))
+        print(json.dumps({
+            "regulation": "EU CRA Article 14 (active Sep 11, 2026)",
+            "actively_exploited": exploited,
+            "early_warning_hours": 24 if exploited else None,
+            "full_notification_hours": 72 if exploited else None,
+            "checklist": ["CycloneDX 1.7 SBOM", "OpenVEX v0.2.0", "RFC 9116 /.well-known/security.txt"],
+        }, indent=2))
     elif cmd == "/todo":
         hits = scan_workspace_todos(rest[0] if rest else ".", agent.cwd)
         if not hits:

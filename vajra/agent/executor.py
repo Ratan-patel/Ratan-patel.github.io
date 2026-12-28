@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-VAJRA v2.10.0 (Operation Vajra) — Safe Command Executor, Scope Guard,
+VAJRA v2.11.0 (Operation Vajra) — Safe Command Executor, Scope Guard,
 SHA-256 Hash-Chained Audit Ledger, Findings Store, Session Store,
 Passive HTTP/TLS Probe, Nmap XML Correlator, and Report Generator.
 """
@@ -655,7 +655,7 @@ def passive_http_probe(target, timeout=10, auto_record=False):
         raise
 
     audit("passive_probe", raw)
-    req = urllib.request.Request(raw, method="GET", headers={"User-Agent": "OperationVajra/2.10.0"})
+    req = urllib.request.Request(raw, method="GET", headers={"User-Agent": "OperationVajra/2.11.0"})
     opener = urllib.request.build_opener(_SafeRedirectHandler(scope))
     status = 0
     hdrs = {}
@@ -766,8 +766,8 @@ def _build_sarif(findings, scope, chain):
         "runs": [{
             "tool": {
                 "driver": {
-                    "name": "Operation Vajra (VAJRA v2.10)",
-                    "version": "2.10.0",
+                    "name": "Operation Vajra (VAJRA v2.11)",
+                    "version": "2.11.0",
                     "informationUri": "https://ratan-patel.github.io/vajra.html",
                     "rules": rules,
                 }
@@ -822,7 +822,7 @@ def metrics_summary():
         sev[s if s in sev else "info"] += 1
     tools = registry.all_with_status()
     return {
-        "version": "2.10.0",
+        "version": "2.11.0",
         "tools_total": len(tools),
         "tools_installed": sum(1 for t in tools if t["installed"]),
         "missions_total": len(missions.list_missions()),
@@ -881,7 +881,7 @@ def doctor_summary():
     tools = registry.all_with_status()
     installed = [t["name"] for t in tools if t["installed"]]
     return {
-        "version": "2.10.0",
+        "version": "2.11.0",
         "home": vajra_home(),
         "audit": verify_audit(),
         "scope_count": len(scope_list()),
@@ -921,7 +921,7 @@ def generate_report(fmt="md"):
     if fmt == "json":
         path = _path("report_%s.json" % now.strftime("%Y%m%d_%H%M%S"))
         payload = {
-            "tool": "Operation Vajra v2.10.0",
+            "tool": "Operation Vajra v2.11.0",
             "generated": now.strftime("%Y-%m-%dT%H:%M:%S"),
             "scope": scope,
             "audit": chain,

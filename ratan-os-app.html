@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Ratan OS v1.7 &amp; vmctl v2.7 — Standalone Web Hub</title>
-  <meta name="description" content="Ratan OS v1.7 & vmctl v2.7 Web Edition — browser AI Linux/security assistant, ratan-audit paste-to-audit with SARIF 2.1.0 & CycloneDX 1.6 CBOM, tool collections, vmctl builder, and one-click GitHub Codespaces QEMU+noVNC cloud VM launcher." />
+  <meta name="description" content="Ratan OS v1.7 & vmctl v2.7 Web Edition — browser AI Linux/security assistant, ratan-audit paste-to-audit with SARIF 2.1.0 & CycloneDX 1.7 CBOM, tool collections, vmctl builder, and one-click GitHub Codespaces QEMU+noVNC cloud VM launcher." />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <link rel="canonical" href="https://ratan-patel.github.io/ratan-os-app.html" />
   <script src="./web-app-core.js" defer></script>
@@ -126,7 +126,7 @@ mlkem768x25519-sha256</textarea>
   window.addEventListener("DOMContentLoaded", () => {
     const C = window.RatanWebCore;
     const $ = (id) => document.getElementById(id);
-    const SYS = "You are Ratan OS v1.7 (ratan-ai Web Edition) by Ratan Kumar Patel. Help with Debian Trixie hardening, SSH/PQC (mlkem768x25519-sha256), ufw/nftables, CycloneDX 1.6 CBOM, defensive auditing, and authorized lab workflows. Match Hinglish or English.";
+    const SYS = "You are Ratan OS v1.7 (ratan-ai Web Edition) by Ratan Kumar Patel. Help with Debian Trixie hardening, SSH/PQC (mlkem768x25519-sha256), ufw/nftables, CycloneDX 1.7 CBOM, defensive auditing, and authorized lab workflows. Match Hinglish or English.";
     let chat = C.loadStore("ratan_os_web_chat", [{ role: "assistant", content: "💿 **Ratan OS v1.7 & vmctl v2.7 Web Hub** ready! Ask Linux/security questions right here with Built-In Free AI, audit host logs in **ratan-audit v1.7 Online**, or click **Launch Real Cloud VM (noVNC)** for a full browser VM via GitHub Codespaces." }]);
     let lastFindings = [];
     let lastMd = "";

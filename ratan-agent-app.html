@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>RATAN Terminal Agent v2.7 — Standalone Web App</title>
-  <meta name="description" content="RATAN Terminal Agent v2.7 Web Edition — browser-based cybersecurity terminal AI agent with built-in free AI failover, slash commands (/pqc, /mcp, /secret, /export), and session memory." />
+  <title>RATAN Terminal Agent v2.8 — Standalone Web App</title>
+  <meta name="description" content="RATAN Terminal Agent v2.8 Web Edition — browser-based cybersecurity terminal AI agent with built-in free AI failover, slash commands (/pqc, /mcp, /secret, /export), and session memory." />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <link rel="canonical" href="https://ratan-patel.github.io/ratan-agent-app.html" />
   <script src="./web-app-core.js" defer></script>
@@ -39,7 +39,7 @@
 <body>
   <header>
     <div>
-      <h1>$ RATAN Terminal Agent v2.7 — Web App</h1>
+      <h1>$ RATAN Terminal Agent v2.8 — Web App</h1>
       <small>Standalone terminal AI agent · built-in free AI failover + slash commands (<code>/help</code>, <code>/pqc</code>, <code>/mcp</code>, <code>/secret</code>)</small>
     </div>
     <div class="row">
@@ -80,7 +80,7 @@
     const C = window.RatanWebCore;
     const $ = (id) => document.getElementById(id);
     const getAiCfg = C.mountAiSettings($("cli-ai-cfg"), "ratan_cli_web_ai_cfg");
-    const SYS = "You are RATAN Terminal Agent v2.7 (Web Edition) created by Ratan Kumar Patel. Respond concisely like a senior cybersecurity & Linux CLI copilot. Match Hinglish or English. Authorized defensive testing & education only.";
+    const SYS = "You are RATAN Terminal Agent v2.8 (Web Edition) created by Ratan Kumar Patel. Respond concisely like a senior cybersecurity & Linux CLI copilot. Match Hinglish or English. Authorized defensive testing & education only.";
     let mode = "security";
     let history = C.loadStore("ratan_cli_web_hist", []);
     let histIdx = history.length;
@@ -100,7 +100,7 @@
     }
 
     if (transcript.length === 0) {
-      add("sys", "RATAN Terminal Agent v2.7 (Standalone Web App)\nType any question for Built-In Free AI (ASI03 guard ON) or run /help for local security commands.\nNote: Shell execution on your local OS stays in Python ratan.py — web edition runs AI + PQC/MCP/secret audits safely.");
+      add("sys", "RATAN Terminal Agent v2.8 (Standalone Web App)\nType any question for Built-In Free AI (ASI03 guard ON) or run /help for local security commands.\nNote: Shell execution on your local OS stays in Python ratan.py — web edition runs AI + PQC/MCP/secret audits safely.");
     } else {
       transcript.forEach((m) => add(m.role === "user" ? "user" : "bot", m.role === "user" ? `> ${m.content}` : m.content, m.role !== "user"));
     }
@@ -165,7 +165,7 @@
         return;
       }
       if (input === "/export") {
-        const md = "# RATAN Terminal Agent v2.7 Transcript\n\n" + transcript.map((m) => `### ${m.role.toUpperCase()} (${m.ts})\n\n${m.content}`).join("\n\n");
+        const md = "# RATAN Terminal Agent v2.8 Transcript\n\n" + transcript.map((m) => `### ${m.role.toUpperCase()} (${m.ts})\n\n${m.content}`).join("\n\n");
         C.safeDownload("ratan-agent-transcript.md", md, "text/markdown");
         add("sys", "Downloaded ratan-agent-transcript.md");
         return;

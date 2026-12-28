@@ -255,7 +255,7 @@ class TestOperationVajra(unittest.TestCase):
 
         # 5. Doctor summary, metrics, ZIP evidence bundle & server endpoints
         doc = executor.doctor_summary()
-        self.assertEqual(doc["version"], "2.10.0")
+        self.assertEqual(doc["version"], "2.11.0")
         self.assertGreaterEqual(doc["tools_total"], 48)
         srv = vajra_server.create_server(host="127.0.0.1", port=0, token="doc-tok")
         sport = srv.server_address[1]
@@ -274,7 +274,7 @@ class TestOperationVajra(unittest.TestCase):
             )
             with urllib.request.urlopen(mreq) as resp:
                 mdata = json.loads(resp.read().decode("utf-8"))
-                self.assertEqual(mdata["version"], "2.10.0")
+                self.assertEqual(mdata["version"], "2.11.0")
                 self.assertIn("findings_by_severity", mdata)
             mdreq = urllib.request.Request(
                 f"http://127.0.0.1:{sport}/api/metrics?fmt=md",
@@ -282,7 +282,7 @@ class TestOperationVajra(unittest.TestCase):
             )
             with urllib.request.urlopen(mdreq) as resp:
                 self.assertIn("text/markdown", resp.headers.get("Content-Type", ""))
-                self.assertIn("Operation Vajra v2.10.0", resp.read().decode("utf-8"))
+                self.assertIn("Operation Vajra v2.11.0", resp.read().decode("utf-8"))
             creq = urllib.request.Request(
                 f"http://127.0.0.1:{sport}/api/export/csv",
                 headers={"X-Vajra-Token": "doc-tok"},
@@ -325,6 +325,18 @@ class TestOperationVajra(unittest.TestCase):
         out = executor.findings_csv()
         self.assertIn("'=cmd|", out)
         self.assertNotIn(",=cmd|", out)
+
+    def test_v211_epss_openvex_sigma_and_modern_registry(self):
+        import vajra
+        from agent import registry
+        self.assertEqual(vajra.VERSION, "2.11.0")
+        self.assertEqual(vajra.triage_cvss_epss_kev(8.8, 25.0, True)["priority"], "P0-Immediate")
+        self.assertEqual(vajra.generate_openvex("vajra", "CVE-2026-5555")["@context"], "https://openvex.dev/ns/v0.2.0")
+        self.assertIn("attack.ta0005", vajra.generate_sigma_v2("Stealth Probe", "curl 169.254"))
+        self.assertTrue(vajra.audit_pqc_and_mcp_2026("SLH-DSA TLSv1.3")["slh_dsa"])
+        names = {t["name"] for t in registry.TOOLS}
+        for req in ("opengrep", "caido", "syft", "grype", "osv-scanner", "tlsx", "naabu", "sigma-cli", "bloodhound-ce"):
+            self.assertIn(req, names)
 
 
 if __name__ == "__main__":

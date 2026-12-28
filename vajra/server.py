@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-VAJRA v2.10.0 (Operation Vajra) — Web UI & Mobile PWA Server (Zero pip dependencies).
+VAJRA v2.11.0 (Operation Vajra) — Web UI & Mobile PWA Server (Zero pip dependencies).
 """
 
 import hmac
@@ -23,7 +23,7 @@ from agent import executor, missions, registry      # noqa: E402
 from agent.chat import VajraSession                  # noqa: E402
 from agent.llm import DEFAULTS, LLM, VajraError      # noqa: E402
 
-VERSION = "2.10.0"
+VERSION = "2.11.0"
 WEB_DIR = os.path.join(HERE, "web")
 LOCK = threading.Lock()
 RATE_LOCK = threading.Lock()
