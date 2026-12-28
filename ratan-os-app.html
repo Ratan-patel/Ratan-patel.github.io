@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ratan OS v1.7 &amp; vmctl v2.7 — Standalone Web Hub</title>
+  <meta name="description" content="Ratan OS v1.7 & vmctl v2.7 Web Edition — browser AI Linux/security assistant, ratan-audit paste-to-audit with SARIF 2.1.0 & CycloneDX 1.6 CBOM, tool collections, vmctl builder, and one-click GitHub Codespaces QEMU+noVNC cloud VM launcher." />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <link rel="canonical" href="https://ratan-patel.github.io/ratan-os-app.html" />
+  <script src="./web-app-core.js" defer></script>
+  <style>
+    :root { --bg:#04070e; --side:#070d18; --panel:#0b1322; --panel2:#101b30; --line:#1c2e4e; --txt:#edf3ff; --dim:#93a8cc; --amber:#ffba49; --mint:#37f2a1; --cyan:#22d3ee; --red:#ff6b86; --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+    * { box-sizing:border-box; }
+    html,body { margin:0; height:100%; background:var(--bg); color:var(--txt); font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+    body { display:flex; flex-direction:column; height:100dvh; overflow:hidden; }
+    header { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 16px; background:var(--side); border-bottom:1px solid var(--line); flex-wrap:wrap; }
+    header h1 { margin:0; font-size:1.05rem; }
+    header small { display:block; font-size:.72rem; color:var(--dim); }
+    .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    .navlink, button, a.btn, input, textarea, select { font:inherit; font-size:.8rem; border-radius:8px; border:1px solid var(--line); background:var(--panel2); color:var(--txt); padding:6px 10px; text-decoration:none; }
+    button, a.btn { cursor:pointer; font-weight:600; display:inline-flex; align-items:center; gap:6px; }
+    button.primary, a.btn.primary { background:var(--amber); color:#1f1302; border-color:transparent; }
+    .tabs { display:flex; gap:6px; padding:8px 14px; background:#08101f; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+    .tab.active { background:#2a1f09; border-color:var(--amber); color:var(--amber); }
+    .view { display:none; flex:1; overflow-y:auto; padding:14px; }
+    .view.active { display:flex; flex-direction:column; gap:10px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:10px; }
+    .card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px; font-size:.82rem; }
+    .card h3 { margin:0 0 5px; font-size:.9rem; color:var(--amber); }
+    .out { background:#050a14; border:1px solid var(--line); border-radius:8px; padding:10px; font-family:var(--mono); font-size:.78rem; white-space:pre-wrap; }
+    .msg { max-width:860px; padding:10px 13px; border-radius:12px; border:1px solid var(--line); background:var(--panel); font-size:.86rem; }
+    .msg.user { align-self:flex-end; background:#231b0b; border-color:#594112; }
+    .md-pre { background:#040810; border:1px solid var(--line); padding:9px; border-radius:8px; overflow:auto; font-family:var(--mono); font-size:.78rem; }
+    .md-code { background:#091529; padding:1px 5px; border-radius:5px; font-family:var(--mono); font-size:.8em; }
+    .md-p { margin:0 0 8px; }
+    footer { padding:10px 14px; background:var(--side); border-top:1px solid var(--line); }
+    .composer { display:flex; gap:8px; }
+    .composer textarea { flex:1; min-height:42px; max-height:140px; }
+    input, textarea, select { width:100%; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>💿 Ratan OS v1.7 &amp; vmctl v2.7 — Web Hub</h1>
+      <small>Online AI Linux Assistant · <code>ratan-audit</code> Analyzer · Tool Collections · One-Click Cloud VM (Codespaces)</small>
+    </div>
+    <div class="row">
+      <a class="btn primary" href="https://github.com/codespaces/new?hide_repo_select=true&amp;ref=main&amp;repo=Ratan-patel/ratan-os-vm" target="_blank" rel="noopener noreferrer">☁ Launch Real Cloud VM (noVNC)</a>
+      <a class="navlink" href="ratan-ai.html">Ratan AI</a>
+      <a class="navlink" href="online.html">Hub</a>
+    </div>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <button class="tab active" data-tab="ai" role="tab" aria-selected="true">ratan-ai Assistant</button>
+    <button class="tab" data-tab="audit" role="tab" aria-selected="false">ratan-audit v1.7 Online</button>
+    <button class="tab" data-tab="collections" role="tab" aria-selected="false">Tool Collections</button>
+    <button class="tab" data-tab="vm" role="tab" aria-selected="false">vmctl v2.7 Cloud VM</button>
+  </div>
+
+  <section class="view active" id="v-ai"></section>
+
+  <section class="view" id="v-audit">
+    <div class="card">
+      <h3>Paste Linux Audit Output (<code>sshd -T</code>, <code>ss -tulpen</code>, <code>apt list --upgradable</code>, <code>ssh -Q kex</code>)</h3>
+      <textarea id="aud-in" rows="7">== SSH config ==
+permitrootlogin no
+passwordauthentication yes
+x11forwarding yes
+maxauthtries 6
+== Listening sockets ==
+tcp LISTEN 0 4096 127.0.0.53:53 0.0.0.0:*
+tcp LISTEN 0 128 0.0.0.0:22 0.0.0.0:*
+== Package updates ==
+openssl/stable 3.0.15 amd64 [upgradable from: 3.0.13]
+== Crypto / PQC readiness ==
+mlkem768x25519-sha256</textarea>
+      <div class="row" style="margin-top:8px">
+        <button class="primary" id="btn-aud-run" type="button">Score &amp; Audit</button>
+        <button id="btn-aud-sarif" type="button">Download SARIF 2.1.0</button>
+        <button id="btn-aud-md" type="button">Download Markdown</button>
+      </div>
+      <div class="out" id="aud-out" style="margin-top:8px">Click "Score &amp; Audit" to evaluate host posture.</div>
+    </div>
+  </section>
+
+  <section class="view" id="v-collections">
+    <div class="grid">
+      <div class="card"><h3>Recon &amp; Discovery</h3><p>nmap, arp-scan, traceroute, mtr, lsof</p></div>
+      <div class="card"><h3>Web &amp; API Testing</h3><p>sqlmap, ffuf, gobuster, whatweb, sslscan</p></div>
+      <div class="card"><h3>Packet &amp; Forensics</h3><p>tcpdump, tshark</p></div>
+      <div class="card"><h3>Host Hardening &amp; Audit</h3><p>lynis, debsecan, ufw, rkhunter, chkrootkit, ratan-audit v1.7.0</p></div>
+      <div class="card"><h3>Offline Local AI</h3><p>Qwen3-4B Q4_K_M via CPU llama.cpp (<code>ratan-ai</code>) — private 0700 state dir, CWE-426 safe</p></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-vm">
+    <div class="card">
+      <h3>Run Full Linux Security Desktop Online (GitHub Codespaces + noVNC)</h3>
+      <p style="color:var(--dim)">A 3 GB Debian Live ISO cannot boot natively inside a plain HTML tab. Launch <strong>GitHub Codespaces</strong> below to run QEMU + noVNC directly inside your browser over the internet.</p>
+      <div class="row">
+        <a class="btn primary" href="https://github.com/codespaces/new?hide_repo_select=true&amp;ref=main&amp;repo=Ratan-patel/ratan-os-vm" target="_blank" rel="noopener noreferrer">Open Codespaces VM</a>
+        <a class="navlink" href="ratan-os-release.html">ISO Downloads &amp; SHA-256</a>
+      </div>
+      <label for="vm-act" style="display:block;font-size:.75rem;color:var(--dim);margin-top:10px">Safe Loopback Command Builder</label>
+      <select id="vm-act">
+        <option value="RATAN_VM_BIND_HOST=127.0.0.1 vmctl start alpine">start alpine (~60 MB quick lab)</option>
+        <option value="RATAN_VM_BIND_HOST=127.0.0.1 vmctl start ratansec">start ratansec (RatanSec OS qcow2)</option>
+        <option value="vmctl harden-check --sarif > vm-harden.sarif.json">harden-check --sarif (PQC + CIS audit)</option>
+        <option value="vmctl download toolkit ./downloads">download toolkit (v1.4.1 verified ZIP)</option>
+      </select>
+      <div class="out" id="vm-cmd-out" style="margin-top:8px">RATAN_VM_BIND_HOST=127.0.0.1 vmctl start alpine</div>
+    </div>
+  </section>
+
+  <footer>
+    <form class="composer" id="os-form">
+      <textarea id="os-prompt" placeholder="Ask ratan-ai (Linux hardening, SSH/PQC, firewall, Incident Response in Hinglish/English)..."></textarea>
+      <button class="primary" type="submit" id="os-send">Ask ➤</button>
+    </form>
+  </footer>
+
+  <script>
+  window.addEventListener("DOMContentLoaded", () => {
+    const C = window.RatanWebCore;
+    const $ = (id) => document.getElementById(id);
+    const SYS = "You are Ratan OS v1.7 (ratan-ai Web Edition) by Ratan Kumar Patel. Help with Debian Trixie hardening, SSH/PQC (mlkem768x25519-sha256), ufw/nftables, CycloneDX 1.6 CBOM, defensive auditing, and authorized lab workflows. Match Hinglish or English.";
+    let chat = C.loadStore("ratan_os_web_chat", [{ role: "assistant", content: "💿 **Ratan OS v1.7 & vmctl v2.7 Web Hub** ready! Ask Linux/security questions right here with Built-In Free AI, audit host logs in **ratan-audit v1.7 Online**, or click **Launch Real Cloud VM (noVNC)** for a full browser VM via GitHub Codespaces." }]);
+    let lastFindings = [];
+    let lastMd = "";
+
+    const tabs = [...document.querySelectorAll(".tab")];
+    tabs.forEach((t) => t.addEventListener("click", () => {
+      tabs.forEach((x) => { const on = x === t; x.classList.toggle("active", on); x.setAttribute("aria-selected", on ? "true" : "false"); $("v-" + x.dataset.tab).classList.toggle("active", on); });
+    }));
+    function renderChat() {
+      const box = $("v-ai"); C.clear(box);
+      chat.forEach((m) => { const d = C.el("div", "msg " + (m.role === "user" ? "user" : "bot")); const b = C.el("div"); C.renderMarkdown(b, m.content); d.appendChild(b); box.appendChild(d); });
+      box.scrollTop = box.scrollHeight;
+    }
+    async function send(raw) {
+      const t = String(raw || "").trim(); if (!t) return;
+      const g = C.redactSecrets(t);
+      chat.push({ role: "user", content: g.text }); renderChat(); $("os-send").disabled = true;
+      try {
+        const res = await C.askAI(chat.map((m) => ({ role: m.role, content: m.content })), SYS, { provider: "auto" }, "security");
+        chat.push({ role: "assistant", content: res.text });
+      } catch (e) { chat.push({ role: "assistant", content: `⚠️ AI call failed: ${e.message}` }); }
+      finally { $("os-send").disabled = false; C.saveStore("ratan_os_web_chat", chat.slice(-24)); renderChat(); }
+    }
+    function runAudit() {
+      const lines = $("aud-in").value.split(/\r?\n/);
+      let sec = "", score = 100, ext = 0, total = 0, upg = 0, pqc = false;
+      const f = [];
+      lines.forEach((raw) => {
+        const l = raw.trim();
+        if (l.startsWith("==")) { sec = l.toLowerCase(); return; }
+        const c = l.replace(/#.*$/, "").trim(); if (!c) return;
+        if (sec.includes("ssh")) {
+          if (/^permitrootlogin\s+yes$/i.test(c)) { score -= 25; f.push({ id: "RATAN-OS-SSH-ROOT-LOGIN", severity: "critical", title: "PermitRootLogin yes", detail: "Disable root SSH login." }); }
+          if (/^permitemptypasswords\s+yes$/i.test(c)) { score -= 25; f.push({ id: "RATAN-OS-SSH-EMPTY-PW", severity: "critical", title: "PermitEmptyPasswords yes", detail: "Set PermitEmptyPasswords no." }); }
+          if (/^passwordauthentication\s+yes$/i.test(c)) { score -= 10; f.push({ id: "RATAN-OS-SSH-PW-AUTH", severity: "medium", title: "PasswordAuthentication yes", detail: "Prefer SSH keys." }); }
+          if (/^x11forwarding\s+yes$/i.test(c)) { score -= 5; f.push({ id: "RATAN-OS-SSH-X11", severity: "medium", title: "X11Forwarding yes", detail: "Disable on servers." }); }
+          const m = c.match(/^maxauthtries\s+(\d+)$/i);
+          if (m && Number(m[1]) > 4) { score -= 5; f.push({ id: "RATAN-OS-SSH-MAXAUTH", severity: "medium", title: `MaxAuthTries ${m[1]}`, detail: "Lower MaxAuthTries to <= 4." }); }
+        }
+        if (sec.includes("listening") && /^(tcp|udp)\b/i.test(c)) {
+          total++;
+          const cols = c.split(/\s+/);
+          const local = cols[4] || "";
+          const host = local.startsWith("[") ? local.slice(1, local.indexOf("]")) : local.slice(0, local.lastIndexOf(":"));
+          if (host && host !== "::1" && !/^127\./.test(host)) ext++;
+        }
+        if (sec.includes("package") && /\[upgradable/i.test(c)) upg++;
+        if (sec.includes("crypto") && /\b(mlkem768x25519-sha256|sntrup761x25519-sha512)\b/i.test(c)) pqc = true;
+      });
+      if (ext) { score -= Math.min(15, ext * 5); f.push({ id: "RATAN-OS-EXT-LISTEN", severity: "medium", title: `${ext} external listener(s)`, detail: "Firewall non-loopback ports." }); }
+      if (upg) { score -= Math.min(15, upg * 3); f.push({ id: "RATAN-OS-UPDATES", severity: "medium", title: `${upg} upgradable package(s)`, detail: "Apply Debian security updates." }); }
+      score = Math.max(0, score);
+      lastFindings = f;
+      lastMd = `# ratan-audit v1.7.0 Report\n- Score: ${score}/100\n- Listeners: ${total} (${ext} external)\n- Upgradable: ${upg}\n- PQC KEX: ${pqc}\n\n` + f.map((x) => `- **[${x.severity.toUpperCase()}] ${x.id}**: ${x.title} — ${x.detail}`).join("\n");
+      $("aud-out").textContent = lastMd;
+    }
+    $("btn-aud-run").addEventListener("click", runAudit);
+    $("btn-aud-sarif").addEventListener("click", () => { if (!lastFindings.length) runAudit(); C.safeDownload("ratan-audit.sarif.json", JSON.stringify(C.buildSarif("ratan-audit Web", "1.7.0", lastFindings), null, 2)); });
+    $("btn-aud-md").addEventListener("click", () => { if (!lastMd) runAudit(); C.safeDownload("ratan-audit.md", lastMd, "text/markdown"); });
+    $("vm-act").addEventListener("change", () => { $("vm-cmd-out").textContent = $("vm-act").value; });
+    $("os-form").addEventListener("submit", (e) => { e.preventDefault(); const v = $("os-prompt").value; $("os-prompt").value = ""; send(v); });
+    renderChat();
+  });
+  </script>
+</body>
+</html>
