@@ -220,7 +220,7 @@ class MainActivity : AppCompatActivity() {
         val url = normalizeServer(raw)
         if (url.isEmpty()) return
         val token = prefs.getString("token", "") ?: ""
-        val full = if (token.isNotBlank()) "$url?token=${Uri.encode(token)}" else url
+        val full = if (token.isNotBlank()) "$url#token=${Uri.encode(token)}" else url
         webView.loadUrl(full)
     }
 

@@ -653,6 +653,8 @@ async function openReport(name) {
     </div><div class="md">${md(data.content)}</div>`;
   $("#btn-print").onclick = () => {
     const w = window.open("", "_blank");
+    if (!w) { toast("Popup blocked — allow popups to print.", "warn"); return; }
+    w.opener = null;
     w.document.write(`<html><head><title>${esc(name)}</title><style>
       body{font:13px/1.6 system-ui;max-width:820px;margin:32px auto;padding:0 20px;color:#111}
       pre{background:#f4f4f6;padding:10px;overflow:auto}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:4px 8px}

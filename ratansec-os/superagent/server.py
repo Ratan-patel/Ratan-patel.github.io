@@ -25,8 +25,12 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import os
 import re
+import secrets
+import threading
 import time
+from collections import OrderedDict
 from pathlib import Path
 from typing import Any
 from urllib.parse import quote as urlquote
@@ -34,21 +38,95 @@ from urllib.parse import quote as urlquote
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from pydantic import BaseModel, Field
 
-from . import agent, approvals, audit, catalog, records, report, runner, scope
+from . import agent, approvals, audit, catalog, records, report, runner, scope, standards_2026
 from .settings import APP_NAME, VERSION, quote, settings
 
 api = APIRouter(prefix="/api")
 
 COOKIE = "sa_session"
-_RATE: dict[str, list[float]] = {}
+_EPHEMERAL_SECRET = secrets.token_bytes(32)
+_SESSION_SALT = "superagent-session-v2"
+_SESSION_TTL_SECONDS = int(os.environ.get("SESSION_TTL_SECONDS", str(7 * 86400)) or 7 * 86400)
+_MAX_REVOKED_TOKENS = 4096
+_MAX_RATE_KEYS = 4096
+_REVOKED_TOKENS: OrderedDict[str, float] = OrderedDict()
+_REVOKED_LOCK = threading.Lock()
+_RATE: OrderedDict[str, list[float]] = OrderedDict()
+_RATE_LOCK = threading.Lock()
 
 
 # ---------------------------------------------------------------------------
 # Auth helpers
 # ---------------------------------------------------------------------------
+def _trust_proxy() -> bool:
+    return os.environ.get("TRUST_PROXY", "").strip().lower() in ("1", "true", "yes", "on")
+
+
+def _safe_eq(a: str, b: str) -> bool:
+    return hmac.compare_digest(str(a).encode("utf-8"), str(b).encode("utf-8"))
+
+
+def _session_secret() -> bytes:
+    return settings.app_password.encode("utf-8") if settings.app_password else _EPHEMERAL_SECRET
+
+
+def _prune_revoked_locked(now: float) -> None:
+    expired = [k for k, exp in _REVOKED_TOKENS.items() if exp <= now]
+    for k in expired:
+        _REVOKED_TOKENS.pop(k, None)
+    while len(_REVOKED_TOKENS) > _MAX_REVOKED_TOKENS:
+        _REVOKED_TOKENS.popitem(last=False)
+
+
+def _sign_session(exp: int, nonce: str) -> str:
+    msg = f"{_SESSION_SALT}:{exp}.{nonce}".encode("utf-8")
+    return hmac.new(_session_secret(), msg, hashlib.sha256).hexdigest()
+
+
 def _session_value() -> str:
-    secret = (settings.app_password or "no-password").encode()
-    return hmac.new(secret, b"superagent-session-v1", hashlib.sha256).hexdigest()
+    if not settings.app_password:
+        raise ValueError("APP_PASSWORD not configured")
+    exp = int(time.time()) + max(60, _SESSION_TTL_SECONDS)
+    nonce = secrets.token_hex(16)
+    return f"{exp}.{nonce}.{_sign_session(exp, nonce)}"
+
+
+def _verify_session(token: str) -> bool:
+    if not settings.app_password or not token:
+        return False
+    parts = token.split(".")
+    if len(parts) != 3:
+        return False
+    exp_s, nonce, sig = parts
+    if not exp_s.isdigit() or not nonce or not sig:
+        return False
+    exp = int(exp_s)
+    now = time.time()
+    if exp <= now:
+        return False
+    if not _safe_eq(sig, _sign_session(exp, nonce)):
+        return False
+    digest = hashlib.sha256(token.encode("utf-8")).hexdigest()
+    with _REVOKED_LOCK:
+        _prune_revoked_locked(now)
+        if digest in _REVOKED_TOKENS:
+            return False
+    return True
+
+
+def _revoke_session(token: str) -> None:
+    if not token:
+        return
+    parts = token.split(".")
+    exp = int(parts[0]) if len(parts) == 3 and parts[0].isdigit() else int(time.time()) + _SESSION_TTL_SECONDS
+    digest = hashlib.sha256(token.encode("utf-8")).hexdigest()
+    now = time.time()
+    with _REVOKED_LOCK:
+        _prune_revoked_locked(now)
+        _REVOKED_TOKENS[digest] = float(exp)
+        _REVOKED_TOKENS.move_to_end(digest)
+        while len(_REVOKED_TOKENS) > _MAX_REVOKED_TOKENS:
+            _REVOKED_TOKENS.popitem(last=False)
 
 
 def _token_ok(token: str) -> bool:
@@ -56,23 +134,42 @@ def _token_ok(token: str) -> bool:
     if not token:
         return False
     for candidate in (settings.api_token, settings.mobile_token):
-        if candidate and hmac.compare_digest(token, candidate):
+        if candidate and _safe_eq(token, candidate):
             return True
     return False
 
 
 def _client(request: Request) -> str:
-    fwd = request.headers.get("x-forwarded-for", "")
-    return (fwd.split(",")[0].strip() if fwd else (request.client.host if request.client else "unknown"))
+    if _trust_proxy():
+        fwd = request.headers.get("x-forwarded-for", "")
+        if fwd:
+            return fwd.split(",")[0].strip()
+    return request.client.host if request.client else "unknown"
+
+
+def _is_https(request: Request) -> bool:
+    if request.url.scheme == "https":
+        return True
+    if _trust_proxy():
+        proto = request.headers.get("x-forwarded-proto", "").split(",")[0].strip().lower()
+        return proto == "https"
+    return False
 
 
 def _rate(key: str, limit: int, window: int) -> None:
     now = time.time()
-    bucket = _RATE.setdefault(key, [])
-    bucket[:] = [t for t in bucket if now - t < window]
-    if len(bucket) >= limit:
-        raise HTTPException(status_code=429, detail="Rate limit — thoda ruk kar try karo.")
-    bucket.append(now)
+    with _RATE_LOCK:
+        existing = _RATE.get(key)
+        bucket = [t for t in existing if now - t < window] if existing else []
+        if len(bucket) >= limit:
+            _RATE[key] = bucket
+            _RATE.move_to_end(key)
+            raise HTTPException(status_code=429, detail="Rate limit — thoda ruk kar try karo.")
+        bucket.append(now)
+        _RATE[key] = bucket
+        _RATE.move_to_end(key)
+        while len(_RATE) > _MAX_RATE_KEYS:
+            _RATE.popitem(last=False)
 
 
 def require_auth(request: Request) -> str:
@@ -81,11 +178,11 @@ def require_auth(request: Request) -> str:
     header = request.headers.get("x-agent-token", "")
     auth = request.headers.get("authorization", "")
     bearer = auth[7:].strip() if auth.lower().startswith("bearer ") else ""
-    query = request.query_params.get("token", "")
-    for token in (header, bearer, query):
+    for token in (header, bearer):
         if _token_ok(token):
             return "api-token"
-    if request.cookies.get(COOKIE) == _session_value():
+    cookie = request.cookies.get(COOKIE, "")
+    if cookie and _verify_session(cookie):
         return "owner"
     raise HTTPException(status_code=401, detail="Login zaroori hai (password ya API token).")
 
@@ -153,6 +250,15 @@ class InstallBody(BaseModel):
     package: str = Field(..., max_length=80)
 
 
+class AuditTextBody(BaseModel):
+    text: str = Field(default="", max_length=200000)
+
+
+class CbomExportBody(BaseModel):
+    app_name: str = Field(default="superagent", max_length=120)
+    algorithms: list[str] = Field(default_factory=list, max_length=200)
+
+
 # ---------------------------------------------------------------------------
 # Auth / status
 # ---------------------------------------------------------------------------
@@ -161,16 +267,25 @@ def login(body: LoginBody, request: Request, response: Response) -> dict[str, An
     if not settings.auth_required:
         return {"ok": True, "auth_required": False}
     _rate(f"login:{_client(request)}", 10, 300)
-    if not settings.app_password or not hmac.compare_digest(body.password, settings.app_password):
+    if not settings.app_password or not _safe_eq(body.password, settings.app_password):
         audit.log("login_failed", actor=_client(request))
         raise HTTPException(status_code=401, detail="Password galat hai.")
-    response.set_cookie(COOKIE, _session_value(), httponly=True, samesite="lax", max_age=7 * 86400, path="/")
+    response.set_cookie(
+        COOKIE,
+        _session_value(),
+        httponly=True,
+        samesite="lax",
+        secure=_is_https(request),
+        max_age=_SESSION_TTL_SECONDS,
+        path="/",
+    )
     audit.log("login_ok", actor=_client(request))
     return {"ok": True, "auth_required": True}
 
 
 @api.post("/logout")
-def logout(response: Response) -> dict[str, Any]:
+def logout(request: Request, response: Response) -> dict[str, Any]:
+    _revoke_session(request.cookies.get(COOKIE, ""))
     response.delete_cookie(COOKIE, path="/")
     return {"ok": True}
 
@@ -631,7 +746,7 @@ def install(body: InstallBody, actor: str = Authenticated) -> dict[str, Any]:
     if not package or package.startswith("-") or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9.+_-]{0,79}", package):
         raise HTTPException(status_code=400, detail="Invalid package name.")
     cmd = runner.build_shell_command(
-        f"apt-get update && apt-get install -y --no-install-recommends {package}",
+        f"apt-get update && apt-get install -y --no-install-recommends -- {package}",
         actor=actor, timeout=900,
     )
 
@@ -652,3 +767,21 @@ def command_preview(tool: str, target: str = "", _a: str = Authenticated) -> dic
     except (runner.BuildError, ValueError) as exc:
         raise HTTPException(status_code=400, detail=str(exc))
     return {"display": quote(cmd.argv)}
+
+
+# ---------------------------------------------------------------------------
+# Dec 2026 Standards (MCP 2026-07-28, PQC FIPS 203/204, CycloneDX 1.6 CBOM)
+# ---------------------------------------------------------------------------
+@api.post("/audit/mcp-2026")
+def audit_mcp_2026_endpoint(body: AuditTextBody, _a: str = Authenticated) -> dict[str, Any]:
+    return standards_2026.audit_mcp_2026(body.text)
+
+
+@api.post("/audit/pqc")
+def audit_pqc_endpoint(body: AuditTextBody, _a: str = Authenticated) -> dict[str, Any]:
+    return standards_2026.audit_pqc_snippet(body.text)
+
+
+@api.post("/export/cbom")
+def export_cbom_endpoint(body: CbomExportBody, _a: str = Authenticated) -> dict[str, Any]:
+    return standards_2026.build_cyclonedx_cbom(body.app_name, body.algorithms)

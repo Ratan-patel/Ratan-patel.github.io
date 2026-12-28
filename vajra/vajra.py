@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-VAJRA v2.5 (Operation Vajra) — Advanced AI Ethical Hacking Agent for Termux & Linux.
+VAJRA v2.10.0 (Operation Vajra) — Advanced AI Ethical Hacking Agent for Termux & Linux.
 """
 
 import argparse
 import getpass
 import json
 import os
+import shutil
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -27,7 +28,7 @@ BANNER = r"""
 \033[1;35m╚██╗ ██╔╝██╔══██║   ██║   ██╔══██║\033[0m
 \033[1;35m ╚████╔╝ ██║  ██║   ██║   ██║  ██║\033[0m
 \033[1;35m  ╚═══╝  ╚═╝  ╚═╝   ╚═╝   ╚═╝  ╚═╝\033[0m
-  \033[1;32m⚡ OPERATION VAJRA v2.6 — AI Ethical Hacking & Dark Web OSINT Agent ⚡\033[0m
+  \033[1;32m⚡ OPERATION VAJRA v2.10.0 — AI Ethical Hacking & Dark Web OSINT Agent ⚡\033[0m
   \033[2mAuthorized testing only. Scope: /scope add <target> | Missions: /mission\033[0m
 """
 
@@ -193,6 +194,8 @@ HELP = """
   /verify        — audit SHA-256 chain verify karo
   /doctor        — system, scope, audit & installed tool status dekho
   /probe <url>   — built-in scope-guarded HTTP security headers + TLS check
+  /pqc <text>    — NIST FIPS 203/204 PQC crypto snippet audit
+  /mcp-audit <text> — MCP 2026-07-28 stateless security check
   /import-nmap <file.xml> — Nmap XML (-oX) se findings import karo
   /save [name]   — engagement session save karo (/load <name>, /sessions)
   /report [md|html|sarif|json] — security assessment report export karo
@@ -300,6 +303,27 @@ def repl():
                         print(col("c") + json.dumps(executor.passive_http_probe(parts[1], auto_record=True), indent=2) + col("0"))
                     except Exception as exc:
                         print(col("r") + "Probe failed: %s" % exc + col("0"))
+            elif cmd == "/pqc":
+                snippet = text[len(parts[0]):].strip()
+                if not snippet:
+                    print(col("y") + "Usage: /pqc <config-or-crypto-snippet>" + col("0"))
+                else:
+                    res = audit_pqc_and_mcp_2026(snippet)
+                    print(col("g" if not res["pqc_weak"] else "y") + json.dumps({
+                        "pqc_weak": res["pqc_weak"],
+                        "pqc_hybrid": res["pqc_hybrid"],
+                    }, indent=2) + col("0"))
+            elif cmd in ("/mcp-audit", "/mcp"):
+                snippet = text[len(parts[0]):].strip()
+                if not snippet:
+                    print(col("y") + "Usage: /mcp-audit <mcp-config-snippet>" + col("0"))
+                else:
+                    res = audit_pqc_and_mcp_2026(snippet)
+                    print(col("g" if not res["mcp_issues"] else "y") + json.dumps({
+                        "spec": "MCP 2026-07-28",
+                        "compliant": not res["mcp_issues"],
+                        "mcp_issues": res["mcp_issues"],
+                    }, indent=2) + col("0"))
             elif cmd == "/import-nmap":
                 if len(parts) < 2:
                     print(col("y") + "Usage: /import-nmap <scan.xml>" + col("0"))
@@ -414,7 +438,7 @@ def repl():
 def main():
     p = argparse.ArgumentParser(
         prog="vajra",
-        description="VAJRA v2.6 (Operation Vajra) — AI Ethical Hacking & Dark Web OSINT Agent",
+        description="VAJRA v2.10.0 (Operation Vajra) — AI Ethical Hacking & Dark Web OSINT Agent",
     )
     p.add_argument("prompt", nargs="*", help="one-shot sawal")
     p.add_argument("--setup", action="store_true", help="setup wizard")
@@ -507,26 +531,112 @@ def main():
     repl()
 
 
+def _strip_comments(text):
+    src = str(text or "")
+    out = []
+    i, n, in_str = 0, len(src), None
+    while i < n:
+        ch = src[i]
+        if in_str:
+            out.append(ch)
+            if ch == "\\" and i + 1 < n:
+                out.append(src[i + 1])
+                i += 2
+                continue
+            if ch == in_str:
+                in_str = None
+            i += 1
+            continue
+        if ch in ('"', "'"):
+            in_str = ch
+            out.append(ch)
+            i += 1
+            continue
+        if ch == "/" and i + 1 < n and src[i + 1] == "*":
+            end = src.find("*/", i + 2)
+            if end == -1:
+                break
+            out.append("\n" * src[i:end + 2].count("\n"))
+            i = end + 2
+            continue
+        if ch == "/" and i + 1 < n and src[i + 1] == "/":
+            if (src[i - 1] if i > 0 else "\n") != ":":
+                nl = src.find("\n", i + 2)
+                if nl == -1:
+                    break
+                i = nl
+                continue
+        if ch == "#" and (src[i - 1] if i > 0 else "\n") in ("\n", "\r", " ", "\t", ";"):
+            nl = src.find("\n", i + 1)
+            if nl == -1:
+                break
+            i = nl
+            continue
+        out.append(ch)
+        i += 1
+    return "".join(out)
+
+
 def audit_pqc_and_mcp_2026(text):
-    """Quick defensive check for PQC readiness (FIPS 203/204) and MCP 2026-07-28."""
+    """Defensive check for PQC readiness (FIPS 203/204) and MCP 2026-07-28."""
     import re
+    cleaned = _strip_comments(text)
+    neg_rx = re.compile(
+        r"(?:^|[\s,(;{])(?:no|not|without|never|disable[ds]?|disallow(?:ed)?|forbid(?:den|s)?|reject(?:ed|s)?|remove[ds]?|block(?:ed)?)\b"
+        r"[\s:=-]*(?:[A-Za-z0-9_.-]+\s+){0,2}$",
+        re.I,
+    )
+    dis_rx = re.compile(r"^\s*[:=]\s*['\"]?(?:false|0|no|off|none|null|disabled?)['\"]?(?:\s|$|[,;}])", re.I)
+
+    def _active(rx_pat):
+        for m in re.finditer(rx_pat, cleaned, re.I):
+            ls = cleaned.rfind("\n", 0, m.start()) + 1
+            pref = cleaned[ls:m.start()]
+            le = cleaned.find("\n", m.end())
+            tail = cleaned[m.end():] if le == -1 else cleaned[m.end():le]
+            if m.start() > ls and cleaned[m.start() - 1] in ("!", "-"):
+                bs = cleaned[m.start() - 2] if m.start() - 2 >= ls else " "
+                if bs in (" ", "\t", ",", ";", ":", "("):
+                    continue
+            if not neg_rx.search(pref) and not dis_rx.match(tail):
+                return True
+        return False
+
     pqc_weak = []
     for name, rx in (
         ("md5", r"\bmd5\b"),
         ("sha1", r"\bsha-?1\b"),
-        ("tls-legacy", r"\btlsv?1(?:\.[01])?(?!\.\d)\b"),
+        ("rc4-3des", r"\b(?:rc4|3des|des-cbc|tripledes|desede)\b"),
+        ("ssl-legacy", r"\bssl(?:v|\s+|[-_])?[23](?:\.0)?\b"),
+        ("tls-legacy", r"\btls(?:v|\s+|[-_])?1(?:\.[01])?(?!\.\d)\b"),
         ("rsa-2048", r"\brsa[-_ ]?(?:1024|2048)\b"),
+        ("rsa-3072-4096", r"\brsa[-_ ]?(?:3072|4096)\b"),
+        ("ecdsa-ecdh", r"(?<![A-Za-z0-9])(?:ecdsa|ecdh|dhparam|dhe-rsa|x25519(?!\s*ml-?kem)|ed25519|secp256r1|prime256v1|p-256)(?![A-Za-z0-9])"),
     ):
-        if re.search(rx, text, re.I):
+        if _active(rx):
             pqc_weak.append(name)
+
     mcp_issues = []
-    if re.search(r"Mcp-Session-Id", text, re.I):
+    if _active(r"\bMcp-Session-Id\b"):
         mcp_issues.append("legacy-session-header")
-    if re.search(r"implicit|password\s+grant", text, re.I):
+    if not (re.search(r"oauth\s*2\.1", cleaned, re.I) and re.search(r"\bpkce\b", cleaned, re.I)):
+        mcp_issues.append("missing-oauth2.1-pkce")
+    if not re.search(r"\biss\b|rfc\s*9207", cleaned, re.I):
+        mcp_issues.append("missing-rfc9207-iss")
+    if not (re.search(r"\bMcp-Method\b", cleaned, re.I) and re.search(r"\bMcp-Name\b", cleaned, re.I)):
+        mcp_issues.append("missing-mcp-routing-headers")
+    if _active(r"\b(?:implicit|password\s+grant)\b"):
         mcp_issues.append("deprecated-oauth-flow")
+    no_mime = re.sub(r"\*/\*", "", cleaned)
+    if (
+        _active(r"\ballow_all\b(?:\s*[:=]\s*['\"]?(?:true|1|yes)['\"]?)?")
+        or _active(r"\bshell\s*[:=]\s*['\"]?(?:true|1|yes)['\"]?")
+        or re.search(r"\b(?:scopes?|permissions?|allowed_origins?|access-control-allow-origin|tools?|resources?)\s*[:=]\s*['\"\[]?\s*\*(?!\/)", no_mime, re.I)
+    ):
+        mcp_issues.append("overbroad-scope-or-shell")
     return {
         "pqc_weak": pqc_weak,
-        "pqc_hybrid": bool(re.search(r"ml-?kem|x25519mlkem768|ml-?dsa", text, re.I)),
+        "pqc_hybrid": bool(re.search(r"ml-?kem|x25519mlkem768|ml-?dsa|slh-?dsa", cleaned, re.I)),
         "mcp_issues": mcp_issues,
     }
 
@@ -578,6 +688,7 @@ def selftest():
             os.environ.pop("VAJRA_HOME", None)
         else:
             os.environ["VAJRA_HOME"] = prev_home
+        shutil.rmtree(tmp, ignore_errors=True)
 
     print("=" * 50)
     if fails:

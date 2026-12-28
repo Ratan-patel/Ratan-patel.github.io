@@ -85,10 +85,15 @@ bash scripts/superagent.sh         # http://0.0.0.0:8000</div>
     }
   };
 
-  // deep-link / saved values prefill
+  // deep-link / saved values prefill (prefer #token= fragment so tokens are not sent to servers/logs)
   var params = new URLSearchParams(location.search);
+  var hashParams = new URLSearchParams((location.hash || "").replace(/^#/, ""));
   var initial = params.get("server") || store.get("server") || (NATIVE ? window.AndroidAgent.serverUrl() : "");
-  var initialToken = params.get("token") || store.get("token") || params.get("t") || "";
+  var hashToken = hashParams.get("token") || hashParams.get("t") || "";
+  if (hashToken && history.replaceState) {
+    history.replaceState(null, "", location.pathname + location.search);
+  }
+  var initialToken = hashToken || params.get("token") || store.get("token") || params.get("t") || "";
   if (initial) $("#server").value = initial;
   if (initialToken) $("#token").value = initialToken;
 
@@ -111,7 +116,7 @@ bash scripts/superagent.sh         # http://0.0.0.0:8000</div>
 
   function target(server, token) {
     var base = normalize(server) + "/mobile";
-    return token ? base + "?token=" + encodeURIComponent(token) : base;
+    return token ? base + "#token=" + encodeURIComponent(token) : base;
   }
 
   function go(server, token) {

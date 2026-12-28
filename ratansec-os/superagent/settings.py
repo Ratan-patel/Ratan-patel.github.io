@@ -70,12 +70,25 @@ def _env_list(name: str) -> list[str]:
 
 # Kabhi khud ko (ya cloud metadata ko) target nahi karna — even agar galti se
 # scope me aa jaye. Yeh hard block hai, override nahi hota.
-BLOCKED_NETWORKS = (
+ALWAYS_BLOCKED_NETWORKS = (
     "169.254.0.0/16",      # link-local + cloud metadata
-    "0.0.0.0/8",
+    "100.64.0.0/10",       # CGNAT (incl. Alibaba metadata)
+    "0.0.0.0/8",           # unspecified / "this host"
     "224.0.0.0/4",         # multicast
     "240.0.0.0/4",         # reserved
+    "fe80::/10",           # IPv6 link-local
+    "ff00::/8",            # IPv6 multicast
+    "::/128",              # IPv6 unspecified
 )
+PRIVATE_NETWORKS = (
+    "10.0.0.0/8",
+    "172.16.0.0/12",
+    "192.168.0.0/16",
+    "127.0.0.0/8",
+    "::1/128",
+    "fc00::/7",
+)
+BLOCKED_NETWORKS = ALWAYS_BLOCKED_NETWORKS
 BLOCKED_HOSTS = {
     "169.254.169.254", "169.254.170.2", "100.100.100.200",
     "metadata.google.internal", "metadata",

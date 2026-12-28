@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-VAJRA v2.5 (Operation Vajra) — Agent Brain.
+VAJRA v2.10.0 (Operation Vajra) — Agent Brain.
 Connects LLM tool calling (shell + passive_probe + record_finding) with Operation Vajra safety guards.
 """
 
@@ -14,7 +14,7 @@ from .llm import VajraError
 MAX_TOOL_CALLS = 8
 MAX_HISTORY = 40
 
-SYSTEM_PROMPT = """Tum VAJRA v2.5 (Operation Vajra) ho — Android phone ke Termux par chalne wala advanced AI ethical-hacking agent.
+SYSTEM_PROMPT = """Tum VAJRA v2.10.0 (Operation Vajra) ho — Android phone ke Termux par chalne wala advanced AI ethical-hacking agent.
 
 MISSION: Authorized security testing mein user ko full madad karna — labs, CTFs, unke khud ke assets, bug bounty in-scope targets, ya written permission wale engagements.
 
