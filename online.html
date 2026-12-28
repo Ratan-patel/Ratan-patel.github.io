@@ -7,8 +7,9 @@
   <meta name="description" content="Run Ratan Kumar Patel's cybersecurity suite online in your browser: OWASP Agentic AI (ASI01-ASI10), MCP 2026-07-28, PQC & CycloneDX 1.6 CBOM, ratan-audit analyzer, SSRF lab, WebCrypto SRI/JWT/ASI03 tools, and vmctl Codespaces launcher." />
   <meta name="author" content="Ratan Kumar Patel" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://free-super-agent-ratan.vercel.app https://ratan-patel.vercel.app https://text.pollinations.ai https://api.llm7.io https:; object-src 'none'; base-uri 'none'; form-action 'none';" />
   <link rel="canonical" href="https://ratan-patel.github.io/online.html" />
+  <script src="./web-app-core.js" defer></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -142,6 +143,15 @@
   <main id="main" class="wrap" tabindex="-1">
     <div class="notice">
       <strong>All browser-capable checks run locally inside this tab:</strong> OWASP Agentic AI (ASI01–ASI10), MCP 2026-07-28 + tool-poisoning scan, PQC &amp; CycloneDX 1.6 CBOM export, <code>ratan-audit</code> log analyzer + SARIF 2.1.0, SSRF/CIDR bypass tester, WebCrypto SHA-384 SRI, JWT inspector, ASI03 secret redactor, and <code>vmctl</code> Codespaces builder. No active network scanning is performed from the browser.
+    </div>
+
+    <div class="card" style="margin-bottom:14px">
+      <div id="hub-ai-cfg"></div>
+      <div class="btn-row" style="margin-top:8px">
+        <input id="hub-ai-q" type="text" placeholder="Ask Built-In Free AI (no API key needed — Gemini backend + auto-failover)..." style="flex:1;min-width:220px" />
+        <button class="btn primary" id="btn-hub-ai" type="button">Ask AI</button>
+      </div>
+      <div class="out" id="hub-ai-out" style="display:none;margin-top:8px"></div>
     </div>
 
     <div class="tablist" role="tablist" aria-label="Online cybersecurity tools">
@@ -790,6 +800,37 @@ curve25519-sha256</textarea>
       else if (cmd === "download toolkit") line = `vmctl download toolkit ${shQuote(arg || "./downloads")}`;
       else line = `vmctl ${cmd} ${shQuote(arg || "./image.iso")}`;
       $("vm-out").textContent = line;
+    });
+
+    // --- Live Built-In Free Backend AI Quick-Ask ---
+    window.addEventListener("DOMContentLoaded", () => {
+      const C = window.RatanWebCore;
+      if (!C) return;
+      const getAiCfg = C.mountAiSettings($("hub-ai-cfg"), "hub_web_ai_cfg");
+      const runHubAi = async () => {
+        const q = $("hub-ai-q").value.trim();
+        if (!q) return;
+        const out = $("hub-ai-out");
+        out.style.display = "block";
+        out.textContent = "Thinking via Built-In Free Backend AI…";
+        $("btn-hub-ai").disabled = true;
+        try {
+          const g = C.redactSecrets(q);
+          const res = await C.askAI(
+            [{ role: "user", content: g.text }],
+            "You are RatanSec AI Assistant. Give concise, accurate cybersecurity & defensive guidance matching Hinglish or English. Authorized testing only.",
+            getAiCfg(),
+            "security"
+          );
+          out.textContent = `[${res.via} · ${res.model} · ${res.latencyMs || 0}ms${g.count ? ` · ASI03 redacted ${g.count}` : ""}]\n\n${res.text}`;
+        } catch (e) {
+          out.textContent = "AI call failed: " + e.message;
+        } finally {
+          $("btn-hub-ai").disabled = false;
+        }
+      };
+      $("btn-hub-ai").addEventListener("click", runHubAi);
+      $("hub-ai-q").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); runHubAi(); } });
     });
   })();
   </script>

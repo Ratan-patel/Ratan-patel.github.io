@@ -71,15 +71,8 @@
       <div id="scope-res" style="font-size:.72rem;color:var(--cyan);margin-top:4px"></div>
     </div>
     <div>
-      <div class="section-title">AI Provider</div>
-      <select id="cfg-provider">
-        <option value="auto">Ratan Auto AI (Built-In Free)</option>
-        <option value="free">Pollinations Free</option>
-        <option value="llm7">LLM7 Free</option>
-        <option value="groq">Groq (BYOK)</option>
-        <option value="openrouter">OpenRouter (BYOK)</option>
-      </select>
-      <input id="cfg-key" type="password" placeholder="Optional API key (BYOK only)" style="margin-top:6px" />
+      <div class="section-title">AI Backend (Free / BYOK)</div>
+      <div id="vajra-ai-cfg"></div>
     </div>
   </aside>
 
@@ -198,6 +191,8 @@
       box.scrollTop = box.scrollHeight;
     }
 
+    const getAiCfg = C.mountAiSettings($("vajra-ai-cfg"), "vajra_web_ai_cfg");
+
     async function sendPrompt(raw) {
       const text = String(raw || "").trim();
       if (!text) return;
@@ -207,10 +202,9 @@
       $("status-badge").textContent = "Thinking…";
       $("btn-send").disabled = true;
       try {
-        const cfg = { provider: $("cfg-provider").value, apiKey: $("cfg-key").value.trim() };
-        const res = await C.askAI(chat.filter((m) => m.role === "user" || m.role === "assistant").map((m) => ({ role: m.role, content: m.content })), SYS, cfg, "security");
-        chat.push({ role: "assistant", content: res.text, meta: `${res.via} · ${res.model}` });
-        $("status-badge").textContent = `Ready (${res.via})`;
+        const res = await C.askAI(chat.filter((m) => m.role === "user" || m.role === "assistant").map((m) => ({ role: m.role, content: m.content })), SYS, getAiCfg(), "security");
+        chat.push({ role: "assistant", content: res.text, meta: `${res.via} · ${res.model} · ${res.latencyMs || 0}ms` });
+        $("status-badge").textContent = `Ready (${res.model})`;
       } catch (e) {
         chat.push({ role: "assistant", content: `⚠️ AI call failed: ${e.message}. Check internet or add a BYOK key on the left.`, meta: "Error" });
         $("status-badge").textContent = "Provider Error";

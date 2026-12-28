@@ -115,8 +115,9 @@ mlkem768x25519-sha256</textarea>
   </section>
 
   <footer>
+    <div id="os-ai-cfg" style="margin-bottom:8px"></div>
     <form class="composer" id="os-form">
-      <textarea id="os-prompt" placeholder="Ask ratan-ai (Linux hardening, SSH/PQC, firewall, Incident Response in Hinglish/English)..."></textarea>
+      <textarea id="os-prompt" placeholder="Ask ratan-ai (Built-In Free AI active — no API key needed)..."></textarea>
       <button class="primary" type="submit" id="os-send">Ask ➤</button>
     </form>
   </footer>
@@ -139,12 +140,13 @@ mlkem768x25519-sha256</textarea>
       chat.forEach((m) => { const d = C.el("div", "msg " + (m.role === "user" ? "user" : "bot")); const b = C.el("div"); C.renderMarkdown(b, m.content); d.appendChild(b); box.appendChild(d); });
       box.scrollTop = box.scrollHeight;
     }
+    const getAiCfg = C.mountAiSettings($("os-ai-cfg"), "ratan_os_web_ai_cfg");
     async function send(raw) {
       const t = String(raw || "").trim(); if (!t) return;
       const g = C.redactSecrets(t);
       chat.push({ role: "user", content: g.text }); renderChat(); $("os-send").disabled = true;
       try {
-        const res = await C.askAI(chat.map((m) => ({ role: m.role, content: m.content })), SYS, { provider: "auto" }, "security");
+        const res = await C.askAI(chat.map((m) => ({ role: m.role, content: m.content })), SYS, getAiCfg(), "security");
         chat.push({ role: "assistant", content: res.text });
       } catch (e) { chat.push({ role: "assistant", content: `⚠️ AI call failed: ${e.message}` }); }
       finally { $("os-send").disabled = false; C.saveStore("ratan_os_web_chat", chat.slice(-24)); renderChat(); }

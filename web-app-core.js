@@ -1,5 +1,7 @@
-/* RatanSec Shared Web App Core v1.0
- * Matches ratan-ai.html free zero-setup AI failover + ASI03 secret redaction + safe DOM helpers.
+/* RatanSec Shared Web App Core v1.1
+ * Zero-setup Built-In Free Backend AI (Gemini 3.5 Flash-Lite via live Vercel backends, CORS *, 659ms primary)
+ * + automatic failover (Pollinations/LLM7) + Retry-After cooldowns + optional BYOK API keys
+ * + ASI03 secret redaction + safe DOM helpers + CIDR scope & SARIF 2.1.0 builder.
  * Authorized cybersecurity, defensive education & lab use only.
  */
 (function (global) {
@@ -7,11 +9,11 @@
 
   const PROVIDERS = {
     auto: {
-      label: "Ratan Auto AI (Built-In)",
+      label: "Built-In Free AI (No Key)",
       kind: "vercel",
-      url: "https://ratan-patel.vercel.app/api/chat",
-      backupUrl: "https://free-super-agent-ratan.vercel.app/api/chat",
-      model: "gemini-4-hydrogen",
+      url: "https://free-super-agent-ratan.vercel.app/api/chat",
+      backupUrl: "https://ratan-patel.vercel.app/api/chat",
+      model: "gemini-3.5-flash-lite",
       needsKey: false
     },
     free: {
@@ -33,6 +35,13 @@
       kind: "openai",
       url: "https://api.groq.com/openai/v1/chat/completions",
       model: "openai/gpt-oss-120b",
+      needsKey: true
+    },
+    gemini: {
+      label: "Gemini API (BYOK)",
+      kind: "openai",
+      url: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+      model: "gemini-3.5-flash-lite",
       needsKey: true
     },
     openrouter: {
@@ -63,6 +72,9 @@
     ["BEARER_TOKEN", /(Bearer\s+)[A-Za-z0-9._-]{20,}/gi],
     ["DB_URL", /\b(?:postgres|postgresql|mysql|mongodb|redis)(?:\+\w+)?:\/\/[^\s"'`]+/gi]
   ];
+
+  // Track Retry-After / quota cooldowns per URL so rate-limited fallbacks are skipped cleanly.
+  const cooldowns = new Map();
 
   function redactSecrets(text) {
     let out = String(text || "");
@@ -185,35 +197,56 @@
   }
 
   function buildTargets(cfg) {
-    const p = PROVIDERS[cfg.provider] || PROVIDERS.auto;
-    if (cfg.provider === "custom") {
-      const base = (cfg.baseUrl || "http://127.0.0.1:11434/v1").replace(/\/+$/, "");
+    const c = cfg || { provider: "auto" };
+    const p = PROVIDERS[c.provider] || PROVIDERS.auto;
+    if (c.provider === "custom") {
+      const base = (c.baseUrl || "http://127.0.0.1:11434/v1").replace(/\/+$/, "");
       const url = base.endsWith("/chat/completions") ? base : `${base}/chat/completions`;
-      return [{ label: "Custom", kind: "openai", url, model: cfg.model || p.model, apiKey: cfg.apiKey || "" }];
+      return [{ label: "Custom / Ollama", kind: "openai", url, model: c.model || p.model, apiKey: c.apiKey || "" }];
     }
-    if (cfg.provider === "auto" || (p.needsKey && !cfg.apiKey)) {
+    if (c.provider === "auto" || (p.needsKey && !c.apiKey)) {
       return [
-        { label: "Ratan Auto (Primary)", kind: "vercel", url: PROVIDERS.auto.url, model: PROVIDERS.auto.model, apiKey: "" },
-        { label: "Ratan Auto (Backup)", kind: "vercel", url: PROVIDERS.auto.backupUrl, model: PROVIDERS.auto.model, apiKey: "" },
+        { label: "Ratan Free Backend (Fast Primary)", kind: "vercel", url: PROVIDERS.auto.url, model: PROVIDERS.auto.model, apiKey: "" },
+        { label: "Ratan Free Backend (Backup)", kind: "vercel", url: PROVIDERS.auto.backupUrl, model: PROVIDERS.auto.model, apiKey: "" },
         { label: PROVIDERS.free.label, kind: "openai", url: PROVIDERS.free.url, model: PROVIDERS.free.model, apiKey: "" },
         { label: PROVIDERS.llm7.label, kind: "openai", url: PROVIDERS.llm7.url, model: PROVIDERS.llm7.model, apiKey: "" }
       ];
     }
-    if (cfg.provider === "free") {
+    if (c.provider === "free") {
       return [
-        { label: PROVIDERS.free.label, kind: "openai", url: PROVIDERS.free.url, model: cfg.model || PROVIDERS.free.model, apiKey: "" },
+        { label: PROVIDERS.free.label, kind: "openai", url: PROVIDERS.free.url, model: c.model || PROVIDERS.free.model, apiKey: "" },
+        { label: "Ratan Free Backend (Fallback)", kind: "vercel", url: PROVIDERS.auto.url, model: PROVIDERS.auto.model, apiKey: "" },
         { label: PROVIDERS.llm7.label, kind: "openai", url: PROVIDERS.llm7.url, model: PROVIDERS.llm7.model, apiKey: "" }
       ];
     }
-    return [{ label: p.label, kind: "openai", url: p.url, model: cfg.model || p.model, apiKey: cfg.apiKey || "" }];
+    return [
+      { label: p.label, kind: p.kind || "openai", url: p.url, model: c.model || p.model, apiKey: c.apiKey || "" }
+    ];
+  }
+
+  function recordCooldown(url, res, errMsg) {
+    if (!res || (res.status !== 402 && res.status !== 429 && res.status !== 503)) return;
+    let secs = Number(res.headers && res.headers.get ? res.headers.get("retry-after") : 0);
+    if (!Number.isFinite(secs) || secs <= 0) {
+      const m = /retry (?:after|in)\s+(\d+)\s*s/i.exec(String(errMsg || ""));
+      secs = m ? Number(m[1]) : 30;
+    }
+    cooldowns.set(url, Date.now() + Math.min(secs, 300) * 1000);
   }
 
   async function askAI(messages, systemPrompt, cfg = { provider: "auto" }, mode = "security") {
-    const targets = buildTargets(cfg || { provider: "auto" });
+    const targets = buildTargets(cfg);
     const errors = [];
-    for (const target of targets) {
+    const now = Date.now();
+    // Try non-cooldown targets first; if all are in cooldown, try anyway.
+    const ordered = [
+      ...targets.filter((t) => (cooldowns.get(t.url) || 0) <= now),
+      ...targets.filter((t) => (cooldowns.get(t.url) || 0) > now)
+    ];
+    for (const target of ordered) {
       const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 20000);
+      const timer = setTimeout(() => ctrl.abort(), 22000);
+      const t0 = Date.now();
       try {
         if (target.kind === "vercel") {
           const res = await fetch(target.url, {
@@ -221,15 +254,29 @@
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               mode,
-              messages: [{ role: "user", parts: [{ type: "text", text: `[System Context]\n${systemPrompt}` }] }, ...messages.slice(-10).map((m) => ({ role: m.role, parts: [{ type: "text", text: m.content }] }))]
+              messages: [
+                { role: "user", parts: [{ type: "text", text: `[System Context]\n${systemPrompt}` }] },
+                ...messages.slice(-10).map((m) => ({ role: m.role, parts: [{ type: "text", text: m.content }] }))
+              ]
             }),
             signal: ctrl.signal
           });
           const data = await res.json().catch(() => ({}));
-          if (!res.ok) throw new Error((data && data.error) || `HTTP ${res.status}`);
+          if (!res.ok) {
+            const msg = (data && data.error) || `HTTP ${res.status}`;
+            recordCooldown(target.url, res, msg);
+            throw new Error(msg);
+          }
           const text = String((data && data.text) || "").trim();
           if (!text) throw new Error("Empty response");
-          return { text, model: (data && data.provider) || target.model, via: target.label };
+          cooldowns.delete(target.url);
+          return {
+            text,
+            model: (data && data.provider) || target.model,
+            via: target.label,
+            latencyMs: (data && data.latencyMs) || (Date.now() - t0),
+            redactedCount: (data && data.redactedCount) || 0
+          };
         }
         const headers = { "Content-Type": "application/json" };
         if (target.apiKey) headers.Authorization = `Bearer ${target.apiKey}`;
@@ -246,12 +293,17 @@
           signal: ctrl.signal
         });
         const data = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error((data && data.error && (data.error.message || data.error)) || `HTTP ${res.status}`);
+        if (!res.ok) {
+          const msg = (data && data.error && (data.error.message || data.error)) || `HTTP ${res.status}`;
+          recordCooldown(target.url, res, msg);
+          throw new Error(msg);
+        }
         const text = String((data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || "").trim();
         if (!text) throw new Error("Empty response");
-        return { text, model: data.model || target.model, via: target.label };
+        cooldowns.delete(target.url);
+        return { text, model: data.model || target.model, via: target.label, latencyMs: Date.now() - t0, redactedCount: 0 };
       } catch (err) {
-        errors.push(`${target.label}: ${err && err.name === "AbortError" ? "timeout (20s)" : err.message}`);
+        errors.push(`${target.label}: ${err && err.name === "AbortError" ? "timeout (22s)" : err.message}`);
       } finally {
         clearTimeout(timer);
       }
@@ -259,7 +311,71 @@
     throw new Error("All AI providers failed — " + errors.join(" | "));
   }
 
-  // Safe Markdown -> DOM renderer (fenced code blocks + inline code + bold + paragraphs; zero innerHTML XSS)
+  function loadAiCfg(storageKey = "ratan_shared_ai_cfg") {
+    const raw = loadStore(storageKey, {});
+    return {
+      provider: PROVIDERS[raw.provider] ? raw.provider : "auto",
+      apiKey: String(raw.apiKey || "").trim(),
+      model: String(raw.model || "").trim(),
+      baseUrl: String(raw.baseUrl || "").trim()
+    };
+  }
+
+  // Reusable BYOK + Built-In Free Backend AI settings widget (no innerHTML, zero XSS).
+  function mountAiSettings(container, storageKey = "ratan_shared_ai_cfg", onChange) {
+    if (!container) return () => loadAiCfg(storageKey);
+    clear(container);
+    const cfg = loadAiCfg(storageKey);
+    const details = el("details");
+    details.style.cssText = "border:1px solid #1d3153;border-radius:9px;padding:7px 10px;background:#070e1c;font-size:.78rem;";
+    const summary = el("summary", "", "⚙ AI Engine: Built-In Free Backend (No API Key Needed) — Optional BYOK");
+    summary.style.cssText = "cursor:pointer;font-weight:700;color:#37f2a1;";
+    details.appendChild(summary);
+
+    const grid = el("div");
+    grid.style.cssText = "display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:6px;margin-top:8px;";
+    const prov = el("select");
+    prov.setAttribute("aria-label", "AI provider");
+    Object.entries(PROVIDERS).forEach(([k, v]) => {
+      const opt = el("option", "", v.label);
+      opt.value = k;
+      if (k === cfg.provider) opt.selected = true;
+      prov.appendChild(opt);
+    });
+    const key = el("input");
+    key.type = "password";
+    key.placeholder = "Optional BYOK API Key (kept local)";
+    key.value = cfg.apiKey;
+    key.setAttribute("aria-label", "Optional API Key");
+    const model = el("input");
+    model.placeholder = "Optional model override";
+    model.value = cfg.model;
+    model.setAttribute("aria-label", "Optional model override");
+    const base = el("input");
+    base.placeholder = "Custom URL (Ollama / proxy)";
+    base.value = cfg.baseUrl;
+    base.setAttribute("aria-label", "Custom base URL");
+
+    const sync = () => {
+      const next = { provider: prov.value, apiKey: key.value.trim(), model: model.value.trim(), baseUrl: base.value.trim() };
+      saveStore(storageKey, next);
+      base.style.display = next.provider === "custom" ? "block" : "none";
+      const label = (PROVIDERS[next.provider] || PROVIDERS.auto).label;
+      summary.textContent = next.provider === "auto" || (PROVIDERS[next.provider] && PROVIDERS[next.provider].needsKey && !next.apiKey)
+        ? "⚙ AI Engine: Built-In Free Backend (No API Key Needed) — Optional BYOK"
+        : `⚙ AI Engine: ${label}${next.apiKey ? " (Key saved locally)" : ""}`;
+      if (typeof onChange === "function") onChange(next);
+    };
+    [prov, key, model, base].forEach((n) => n.addEventListener("change", sync));
+    key.addEventListener("input", sync);
+    grid.appendChild(prov); grid.appendChild(key); grid.appendChild(model); grid.appendChild(base);
+    details.appendChild(grid);
+    details.appendChild(el("div", "", "Default mode uses RatanSec's live no-key backend (free-super-agent-ratan.vercel.app → ratan-patel.vercel.app → Pollinations → LLM7). Optional BYOK keys stay in your browser localStorage only."));
+    container.appendChild(details);
+    sync();
+    return () => loadAiCfg(storageKey);
+  }
+
   function renderMarkdown(container, raw) {
     clear(container);
     const text = String(raw || "");
@@ -318,6 +434,8 @@
     checkTargetScope,
     buildSarif,
     askAI,
+    loadAiCfg,
+    mountAiSettings,
     renderMarkdown,
     csvSafeCell,
     stripComments,

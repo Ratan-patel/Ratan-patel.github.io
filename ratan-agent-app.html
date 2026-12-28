@@ -67,9 +67,10 @@
   </div>
 
   <footer>
+    <div id="cli-ai-cfg" style="margin-bottom:8px;font-family:system-ui,sans-serif"></div>
     <form id="cmd-form">
       <span class="ps1" id="ps1">ratan@web:~$</span>
-      <input id="cmd" autocomplete="off" placeholder="Type a prompt or /command (Up/Down for history)..." />
+      <input id="cmd" autocomplete="off" placeholder="Type a prompt (Built-In Free AI, no key needed) or /command..." />
       <button class="primary" type="submit" id="btn-run">Run</button>
     </form>
   </footer>
@@ -78,6 +79,7 @@
   window.addEventListener("DOMContentLoaded", () => {
     const C = window.RatanWebCore;
     const $ = (id) => document.getElementById(id);
+    const getAiCfg = C.mountAiSettings($("cli-ai-cfg"), "ratan_cli_web_ai_cfg");
     const SYS = "You are RATAN Terminal Agent v2.7 (Web Edition) created by Ratan Kumar Patel. Respond concisely like a senior cybersecurity & Linux CLI copilot. Match Hinglish or English. Authorized defensive testing & education only.";
     let mode = "security";
     let history = C.loadStore("ratan_cli_web_hist", []);
@@ -174,9 +176,11 @@
       $("btn-run").disabled = true;
       try {
         const msgs = transcript.slice(-12).map((m) => ({ role: m.role, content: m.content }));
-        const res = await C.askAI(msgs, SYS, { provider: $("prov").value }, mode);
+        const cfg = getAiCfg();
+        if (cfg.provider === "auto") cfg.provider = $("prov").value;
+        const res = await C.askAI(msgs, SYS, cfg, mode);
         saveLog("assistant", res.text);
-        add("bot", `[${res.via} · ${res.model}]\n${res.text}`, true);
+        add("bot", `[${res.via} · ${res.model} · ${res.latencyMs || 0}ms]\n${res.text}`, true);
       } catch (e) {
         add("err", `Error: ${e.message}`);
       } finally {

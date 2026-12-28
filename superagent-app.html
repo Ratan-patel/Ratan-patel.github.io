@@ -97,13 +97,9 @@
   </section>
 
   <footer>
+    <div id="sa-ai-cfg" style="margin-bottom:8px"></div>
     <form class="composer" id="sa-form">
-      <select id="sa-prov" style="width:170px">
-        <option value="auto">Ratan Auto Free</option>
-        <option value="free">Pollinations Free</option>
-        <option value="llm7">LLM7 Free</option>
-      </select>
-      <textarea id="sa-prompt" placeholder="Ask Super Agent v2.6 (e.g. 'Audit my MCP OAuth 2.1 design' or 'Prepare RoE plan')..."></textarea>
+      <textarea id="sa-prompt" placeholder="Ask Super Agent v2.6 (Built-In Free AI active — no API key needed)..."></textarea>
       <button class="primary" type="submit" id="sa-send">Send ➤</button>
     </form>
   </footer>
@@ -173,15 +169,16 @@
         list.appendChild(c);
       });
     }
+    const getAiCfg = C.mountAiSettings($("sa-ai-cfg"), "sa_web_ai_cfg");
     async function send(raw) {
       const text = String(raw || "").trim(); if (!text) return;
       const g = C.redactSecrets(text);
       chat.push({ role: "user", content: g.text, meta: g.count ? `You (ASI03 redacted ${g.count})` : "You" });
       renderChat(); $("sa-status").textContent = "Thinking…"; $("sa-send").disabled = true;
       try {
-        const res = await C.askAI(chat.map((m) => ({ role: m.role, content: m.content })), SYS, { provider: $("sa-prov").value }, "agentic");
-        chat.push({ role: "assistant", content: res.text, meta: `${res.via} · ${res.model}` });
-        $("sa-status").textContent = `Ready (${res.via})`;
+        const res = await C.askAI(chat.map((m) => ({ role: m.role, content: m.content })), SYS, getAiCfg(), "agentic");
+        chat.push({ role: "assistant", content: res.text, meta: `${res.via} · ${res.model} · ${res.latencyMs || 0}ms` });
+        $("sa-status").textContent = `Ready (${res.model})`;
       } catch (e) {
         chat.push({ role: "assistant", content: `⚠️ AI call failed: ${e.message}`, meta: "Error" });
         $("sa-status").textContent = "Error";
