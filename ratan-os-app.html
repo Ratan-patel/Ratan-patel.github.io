@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Ratan OS v1.7 &amp; vmctl v2.8 — Standalone Web Hub</title>
-  <meta name="description" content="Ratan OS v1.7 & vmctl v2.8 Web Edition — browser AI Linux/security assistant, ratan-audit paste-to-audit with SARIF 2.1.0 & CycloneDX 1.7 CBOM, tool collections, vmctl builder, and one-click GitHub Codespaces QEMU+noVNC cloud VM launcher." />
+  <title>Ratan OS v1.7 &amp; vmctl v3.0 — Standalone Web Hub</title>
+  <meta name="description" content="Ratan OS v1.7 & vmctl v3.0 Web Edition — browser AI Linux/security assistant, ratan-audit paste-to-audit with SARIF 2.1.0 & CycloneDX 1.7 CBOM, tool collections, vmctl builder, and one-click GitHub Codespaces QEMU+noVNC cloud VM launcher." />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <link rel="canonical" href="https://ratan-patel.github.io/ratan-os-app.html" />
   <script src="./web-app-core.js" defer></script>
@@ -42,7 +42,7 @@
 <body>
   <header>
     <div>
-      <h1>💿 Ratan OS v1.7 &amp; vmctl v2.8 — Web Hub</h1>
+      <h1>💿 Ratan OS v1.7 &amp; vmctl v3.0 — Web Hub</h1>
       <small>Online AI Linux Assistant · <code>ratan-audit</code> Analyzer · Tool Collections · One-Click Cloud VM (Codespaces)</small>
     </div>
     <div class="row">
@@ -56,7 +56,7 @@
     <button class="tab active" data-tab="ai" role="tab" aria-selected="true">ratan-ai Assistant</button>
     <button class="tab" data-tab="audit" role="tab" aria-selected="false">ratan-audit v1.7 Online</button>
     <button class="tab" data-tab="collections" role="tab" aria-selected="false">Tool Collections</button>
-    <button class="tab" data-tab="vm" role="tab" aria-selected="false">vmctl v2.8 Cloud VM</button>
+    <button class="tab" data-tab="vm" role="tab" aria-selected="false">vmctl v3.0 Cloud VM</button>
   </div>
 
   <section class="view active" id="v-ai"></section>
@@ -100,7 +100,7 @@ mlkem768x25519-sha256</textarea>
       <h3>Run Full Linux Security Desktop Online (GitHub Codespaces + noVNC)</h3>
       <p style="color:var(--dim)">Launch <strong>GitHub Codespaces (4-core / 16 GB)</strong> for a SHA-256 verified <strong>Ratan OS Lite GUI 7.3 Desktop (:6080 noVNC)</strong> paired with the <strong>passwordless VM Command Center (:8090)</strong>, or launch the <strong>Operation Vajra v2.11 + RatanSec OS v2.7 Lab (:8080 / :8000)</strong>.</p>
       <div class="row">
-        <a class="btn primary" href="https://codespaces.new/Ratan-patel/ratan-os-vm/tree/feat/cybersec-v2.7" target="_blank" rel="noopener noreferrer">Launch Turnkey VM (:6080 + Cockpit :8090)</a>
+        <a class="btn primary" href="https://codespaces.new/Ratan-patel/ratan-os-vm/tree/feat/cybersec-v2.7" target="_blank" rel="noopener noreferrer">Launch All-in-One Workstation v3.0 (:8090/:8080/:8000/:6080)</a>
         <a class="navlink" href="https://codespaces.new/Ratan-patel/Ratan-patel.github.io/tree/feat/cybersec-upgrade" target="_blank" rel="noopener noreferrer">Launch Vajra + RatanSec Lab (:8080 + :8000)</a>
         <a class="navlink" href="ratan-os-release.html">ISO Downloads &amp; SHA-256</a>
       </div>
@@ -132,7 +132,7 @@ mlkem768x25519-sha256</textarea>
     const C = window.RatanWebCore;
     const $ = (id) => document.getElementById(id);
     const SYS = "You are Ratan OS v1.7 (ratan-ai Web Edition) by Ratan Kumar Patel. Help with Debian Trixie hardening, SSH/PQC (mlkem768x25519-sha256), ufw/nftables, CycloneDX 1.7 CBOM, defensive auditing, and authorized lab workflows. Match Hinglish or English.";
-    let chat = C.loadStore("ratan_os_web_chat", [{ role: "assistant", content: "💿 **Ratan OS v1.7 & vmctl v2.8 Web Hub** ready! Ask Linux/security questions right here with Built-In Free AI, audit host logs in **ratan-audit v1.7 Online**, or click **Launch Real Cloud VM (noVNC)** for a full browser VM via GitHub Codespaces." }]);
+    let chat = C.loadStore("ratan_os_web_chat", [{ role: "assistant", content: "💿 **Ratan OS v1.7 & vmctl v3.0 Web Hub** ready! Ask Linux/security questions right here with Built-In Free AI, audit host logs in **ratan-audit v1.7 Online**, or click **Launch Real Cloud VM (noVNC)** for a full browser VM via GitHub Codespaces." }]);
     let lastFindings = [];
     let lastMd = "";
 
