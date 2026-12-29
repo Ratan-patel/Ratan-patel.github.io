@@ -28,10 +28,10 @@
    👉 **"Codespaces"** tab par click karo
 
 4. Click **"Create codespace on main"** *(all latest upgrades — Super Agent v2.7, Vajra v2.11, RATAN CLI v2.8, Ratan AI v2.4 & hardened Codespaces config — are already on `main`!)*.
-   - **Recommended Machine Type:**
-     - **2-core / 4 GB RAM** (free tier): runs Dashboard, Vajra, RATAN CLI & Ratan AI cleanly (`4gb-lite` profile).
-     - **4-core / 16 GB RAM** (pro tier): recommended for running Super Agent + Vajra + active scans together (`16gb-pro` profile).
-   - For the full **Ratan OS QEMU/noVNC Cloud VM**, open [`ratan-os-vm`](https://github.com/Ratan-patel/ratan-os-vm) → **Code → Codespaces → Create codespace on main**.
+   - **Recommended Machine Type (2 Devcontainer Profiles Included):**
+     - **Default (2-core / 4 GB RAM, free tier):** runs Dashboard, Vajra, RATAN CLI & Ratan AI cleanly (`4gb-lite`).
+     - **`RatanSec 16GB Pro` (4-core / 16 GB RAM, 32 GB disk):** click **`… → New with options… → Dev container configuration → RatanSec 16GB Pro`**. Auto-starts **Super Agent v2.7 (`8000`) + Operation Vajra v2.11 (`8080`) + Ratan AI v2.4 (`8090`)** together with QEMU/noVNC pre-installed (`ratan-workstation doctor | status | vm | stop`) and `8 GB` RAM headroom for **Ratan OS VM**!
+   - For the standalone **Ratan OS QEMU/noVNC Cloud VM**, open [`ratan-os-vm`](https://github.com/Ratan-patel/ratan-os-vm) → **`New with options… → Ratan OS 16GB Pro VM`**.
 
 5. ✅ **CHECK:** Screen par bada sa "**Setting up your codespace…**" likha aayega, progress bar chalega.
    *(Isme 1–3 minute lagte hain. Browser band mat karo. Agar 5 min se zyada ho jaye to page refresh kar do — setup background me chalta rehta hai.)*
