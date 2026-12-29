@@ -1,0 +1,43 @@
+{
+  "name": "Operation Vajra v2.11 — 16GB Pro Ethical Hacking & AI Red-Team",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+  "hostRequirements": {
+    "cpus": 4,
+    "memory": "16gb",
+    "storage": "32gb"
+  },
+  "containerEnv": {
+    "VAJRA_HOME": "/home/vscode/.vajra",
+    "VAJRA_BIND_HOST": "127.0.0.1",
+    "VAJRA_PORT": "8080"
+  },
+  "postCreateCommand": "bash vajra/scripts/codespace-start.sh --install-deps && sudo bash -c 'printf \"#!/usr/bin/env bash\\nexec python3 %s/vajra/vajra.py \\\"\\$@\\\"\\n\" \"$(pwd)\" > /usr/local/bin/vajra && chmod 0755 /usr/local/bin/vajra' || true",
+  "postStartCommand": "bash vajra/scripts/codespace-start.sh",
+  "forwardPorts": [8080, 8090],
+  "portsAttributes": {
+    "8080": {
+      "label": "Operation Vajra v2.11 Web Console",
+      "onAutoForward": "openPreview",
+      "visibility": "private"
+    },
+    "8090": {
+      "label": "Ratan AI v2.4 Workbench (Optional)",
+      "onAutoForward": "silent",
+      "visibility": "private"
+    }
+  },
+  "customizations": {
+    "vscode": {
+      "settings": {
+        "terminal.integrated.cwd": "${containerWorkspaceFolder}/vajra",
+        "terminal.integrated.defaultProfile.linux": "bash",
+        "files.eol": "\n"
+      },
+      "extensions": [
+        "ms-python.python",
+        "timonwong.shellcheck"
+      ]
+    }
+  },
+  "remoteUser": "vscode"
+}
