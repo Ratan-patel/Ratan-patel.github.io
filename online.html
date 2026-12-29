@@ -296,10 +296,11 @@ curve25519-sha256</textarea>
     </section>
 
     <section class="panel" role="tabpanel" id="p-vm" aria-labelledby="tab-vm" hidden>
-      <h2><code>vmctl v2.7.0</code> &amp; GitHub Codespaces Cloud VM Launcher</h2>
+      <h2><code>vmctl v2.8.0</code> &amp; GitHub Codespaces Cloud VM Launcher</h2>
       <p class="sub">Full QEMU + noVNC Linux VMs cannot execute raw x86_64 hypervisors inside a plain browser tab, so launch <code>ratan-os-vm</code> in <strong>GitHub Codespaces</strong> (real Linux container + browser noVNC desktop!) or build hardened loopback-safe commands below.</p>
       <div class="btn-row" style="margin-bottom:12px">
-        <a class="btn primary" href="https://github.com/codespaces/new?hide_repo_select=true&amp;ref=main&amp;repo=Ratan-patel/ratan-os-vm" target="_blank" rel="noopener noreferrer">Launch Cloud VM in GitHub Codespaces</a>
+        <a class="btn primary" href="https://codespaces.new/Ratan-patel/ratan-os-vm/tree/feat/cybersec-v2.7" target="_blank" rel="noopener noreferrer">Launch Turnkey VM (:6080 + Cockpit :8090)</a>
+        <a class="btn" href="https://codespaces.new/Ratan-patel/Ratan-patel.github.io/tree/feat/cybersec-upgrade" target="_blank" rel="noopener noreferrer">Vajra + RatanSec Lab (:8080 + :8000)</a>
         <a class="btn" href="https://github.com/Ratan-patel/ratan-os-vm" target="_blank" rel="noopener noreferrer">Open ratan-os-vm Repo</a>
         <a class="btn" href="https://ratan-patel.github.io/downloads.html" target="_blank" rel="noopener noreferrer">Ratan OS ISOs &amp; APKs</a>
       </div>
@@ -313,6 +314,10 @@ curve25519-sha256</textarea>
             <option value="download toolkit">download toolkit (v1.4.1 verified ZIP)</option>
             <option value="verify">verify image SHA-256</option>
             <option value="check-iso">check-iso (CD001 &amp; Joliet SVD)</option>
+            <option value="verify-sbom">verify-sbom (CycloneDX 1.6/1.7 &amp; OpenVEX)</option>
+            <option value="triage">triage (CVSS v4.0 + EPSS v4 + KEV)</option>
+            <option value="hardening-profile">hardening-profile (QEMU checklist)</option>
+            <option value="snapshot list">snapshot list (qcow2 snapshots)</option>
           </select>
         </div>
         <div>
@@ -391,7 +396,7 @@ curve25519-sha256</textarea>
       { name: "RatanSec Security Lab v2.1", status: "Browser-Live", cls: "b-live", desc: "Client-side WebCrypto cybersecurity lab — runs directly in browser.", url: "https://ratan-patel.github.io/lab/index.html", label: "Open Lab" },
       { name: "RatanSec Portfolio & Academy", status: "Browser-Live", cls: "b-live", desc: "Ratan-patel.github.io, Ratan-Kumar-patel- v2.1 & Ratan-patel profile README.", url: "https://ratan-patel.github.io/", label: "Open Portfolio" },
       { name: "agent-starter v2.8.0", status: "Cloudflare + Browser", cls: "b-hybrid", desc: "Live AI chat needs Cloudflare Workers deploy; all 4 security auditors (ASI, MCP, PQC, SARIF) & SSRF lab run here in Tabs 2–6!", url: "https://github.com/Ratan-patel/agent-starter", label: "View Repo" },
-      { name: "ratan-os-vm (vmctl v2.7.0)", status: "Cloud VM (Codespaces)", cls: "b-cloud", desc: "QEMU/KVM cannot run natively inside a browser tab — launch it in browser via GitHub Codespaces (QEMU + noVNC).", url: "https://github.com/codespaces/new?hide_repo_select=true&ref=main&repo=Ratan-patel/ratan-os-vm", label: "Open Codespaces" },
+      { name: "ratan-os-vm (vmctl v2.8.0)", status: "Cloud VM + Cockpit", cls: "b-cloud", desc: "Turnkey 4-core/8GB Codespace with SHA-256 verified Lite GUI 7.3 Desktop (noVNC :6080) & passwordless VM Command Center (:8090).", url: "https://codespaces.new/Ratan-patel/ratan-os-vm/tree/feat/cybersec-v2.7", label: "Launch Cloud VM" },
       { name: "ratan-os v1.7.0 Live ISO", status: "Analyzer Online · ISO Local", cls: "b-cloud", desc: "Full 3 GB Debian ISO + local Qwen3-4B cannot boot inside a tab. Paste host outputs in Tab 5 (ratan-audit Online) or boot in Codespaces.", url: "https://ratan-patel.github.io/ratan-os-release.html", label: "Release Hub" },
       { name: "Vajra v2.11 · SuperAgent v2.7 · RATAN CLI v2.8", status: "Web UI Online · Scans Local", cls: "b-hybrid", desc: "Browsers cannot open raw TCP sockets or run nmap/sqlmap/bash. Demo console + report/PQC/MCP tools run online; pair a self-hosted backend via #token= for live scans.", url: "https://ratan-patel.github.io/vajra.html", label: "Open Vajra Page" },
       { name: "Android APKs (4 apps)", status: "Native APK Only", cls: "b-no", desc: "APK binaries require Android OS — use their bundled HTML5 web consoles directly online instead.", url: "https://ratan-patel.github.io/downloads.html", label: "Downloads" },
@@ -790,7 +795,7 @@ curve25519-sha256</textarea>
       $("redact-out").textContent = `[ASI03 Guard: ${count} secret pattern(s) redacted]\n\n${s}`;
     });
 
-    // --- 8. vmctl v2.7.0 Builder ---
+    // --- 8. vmctl v2.8.0 Builder ---
     $("btn-vm-build").addEventListener("click", () => {
       const cmd = $("vm-cmd").value;
       const arg = $("vm-arg").value.trim();
@@ -798,6 +803,8 @@ curve25519-sha256</textarea>
       if (cmd.startsWith("start ")) line = `RATAN_VM_BIND_HOST=127.0.0.1 vmctl ${cmd}`;
       else if (cmd.startsWith("harden-check")) line = `vmctl ${cmd} > ratan-vm-harden.sarif.json`;
       else if (cmd === "download toolkit") line = `vmctl download toolkit ${shQuote(arg || "./downloads")}`;
+      else if (cmd === "triage") line = "vmctl triage 9.8 42.5 true";
+      else if (cmd === "hardening-profile" || cmd === "snapshot list") line = `vmctl ${cmd}`;
       else line = `vmctl ${cmd} ${shQuote(arg || "./image.iso")}`;
       $("vm-out").textContent = line;
     });
