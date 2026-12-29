@@ -1,35 +1,46 @@
 {
-  "name": "Operation Vajra v2.11 + RatanSec OS v2.7 (AI Cloud Lab)",
+  "name": "RatanSec AI & Ethical Hacking Suite (Codespaces VM)",
   "image": "mcr.microsoft.com/devcontainers/python:3.12",
   "hostRequirements": {
     "cpus": 4,
     "memory": "16gb",
     "storage": "32gb"
   },
-  "postCreateCommand": "bash ratansec-os/scripts/install-tools.sh || true",
+  "postCreateCommand": "bash ratansec-os/scripts/install-tools.sh && (test -d ratansec-os/.venv || bash ratansec-os/setup.sh --no-tools --no-start --no-password) || true",
   "postStartCommand": "bash ratansec-os/scripts/codespace-start.sh",
   "forwardPorts": [
+    8000,
     8080,
-    8000
+    8090
   ],
   "portsAttributes": {
-    "8080": {
-      "label": "Operation Vajra v2.11 Web UI",
+    "8000": {
+      "label": "RatanSec OS / Super Agent Dashboard (No Password)",
       "onAutoForward": "openPreview",
       "visibility": "private"
     },
-    "8000": {
-      "label": "RatanSec OS v2.7 Dashboard",
+    "8080": {
+      "label": "Operation Vajra v2.11 Web Console (No Password)",
       "onAutoForward": "notify",
+      "visibility": "private"
+    },
+    "8090": {
+      "label": "Ratan AI v2.4 Local Preview",
+      "onAutoForward": "silent",
       "visibility": "private"
     }
   },
   "customizations": {
     "vscode": {
       "settings": {
-        "terminal.integrated.cwd": "${containerWorkspaceFolder}"
+        "terminal.integrated.cwd": "${containerWorkspaceFolder}/ratansec-os",
+        "terminal.integrated.defaultProfile.linux": "bash",
+        "files.eol": "\n"
       },
-      "extensions": []
+      "extensions": [
+        "ms-python.python",
+        "timonwong.shellcheck"
+      ]
     }
   },
   "remoteUser": "vscode"

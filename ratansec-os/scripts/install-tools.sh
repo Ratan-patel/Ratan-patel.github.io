@@ -19,6 +19,7 @@ if command -v apt-get >/dev/null 2>&1 && [ "$(uname -o 2>/dev/null || echo Linux
   # Kali / Ubuntu / Debian / WSL
   $SUDO apt-get update -qq || warn "apt-get update fail — purane index se try kar raha hoon"
   $SUDO apt-get install -y --no-install-recommends \
+      python3-venv jq tmux shellcheck \
       nmap nikto whatweb sqlmap hydra whois dnsutils curl netcat-openbsd dirb \
     || warn "kuch packages install nahi hue (repos me naam alag ho sakta hai)"
   $SUDO apt-get install -y --no-install-recommends gobuster ffuf \

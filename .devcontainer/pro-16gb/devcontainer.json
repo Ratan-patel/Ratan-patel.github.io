@@ -1,0 +1,60 @@
+{
+  "name": "RatanSec 16GB Pro — Ratan OS + Vajra + Super Agent + Ratan AI",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+  "hostRequirements": {
+    "cpus": 4,
+    "memory": "16gb",
+    "storage": "32gb"
+  },
+  "containerEnv": {
+    "RATAN_MODE": "full",
+    "RATAN_VM_DIR": "/home/vscode/.local/share/ratan-vm",
+    "RATAN_VM_RAM": "8192M",
+    "RATAN_VM_CPUS": "4",
+    "RATAN_QEMU_SANDBOX": "on"
+  },
+  "postCreateCommand": "bash ratansec-os/scripts/install-tools.sh && sudo apt-get install -y -qq --no-install-recommends qemu-system-x86 qemu-utils websockify novnc || true; (test -d ratansec-os/.venv || bash ratansec-os/setup.sh --no-tools --no-start) || true; sudo install -m 0755 ratansec-os/scripts/workstation.sh /usr/local/bin/ratan-workstation || true",
+  "postStartCommand": "bash ratansec-os/scripts/codespace-start.sh --mode full",
+  "forwardPorts": [8000, 8080, 8090, 6080, 2222],
+  "portsAttributes": {
+    "8000": {
+      "label": "RatanSec Super Agent v2.7 (158 Tools)",
+      "onAutoForward": "openPreview",
+      "visibility": "private"
+    },
+    "8080": {
+      "label": "Operation Vajra v2.11 Web Console",
+      "onAutoForward": "notify",
+      "visibility": "private"
+    },
+    "8090": {
+      "label": "Ratan AI v2.4 Workbench",
+      "onAutoForward": "silent",
+      "visibility": "private"
+    },
+    "6080": {
+      "label": "Ratan OS Desktop (noVNC)",
+      "onAutoForward": "silent",
+      "visibility": "private"
+    },
+    "2222": {
+      "label": "Ratan OS VM SSH Forward",
+      "onAutoForward": "silent",
+      "visibility": "private"
+    }
+  },
+  "customizations": {
+    "vscode": {
+      "settings": {
+        "terminal.integrated.cwd": "${containerWorkspaceFolder}",
+        "terminal.integrated.defaultProfile.linux": "bash",
+        "files.eol": "\n"
+      },
+      "extensions": [
+        "ms-python.python",
+        "timonwong.shellcheck"
+      ]
+    }
+  },
+  "remoteUser": "vscode"
+}
