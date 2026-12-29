@@ -1,22 +1,42 @@
 {
-  "name": "RatanSec OS (AI pentest environment)",
+  "name": "RatanSec AI & Ethical Hacking Suite (Codespaces VM)",
   "image": "mcr.microsoft.com/devcontainers/python:3.12",
+  "hostRequirements": {
+    "cpus": 2,
+    "memory": "4gb",
+    "storage": "16gb"
+  },
   "postCreateCommand": "bash ratansec-os/scripts/install-tools.sh || true",
   "postStartCommand": "bash ratansec-os/scripts/codespace-start.sh",
-  "forwardPorts": [8000],
+  "forwardPorts": [8000, 8080, 8090],
   "portsAttributes": {
     "8000": {
-      "label": "RatanSec OS Dashboard",
+      "label": "RatanSec OS / Super Agent Dashboard",
       "onAutoForward": "openPreview",
+      "visibility": "private"
+    },
+    "8080": {
+      "label": "Operation Vajra Web Console",
+      "onAutoForward": "silent",
+      "visibility": "private"
+    },
+    "8090": {
+      "label": "Ratan AI v2.4 Local Preview",
+      "onAutoForward": "silent",
       "visibility": "private"
     }
   },
   "customizations": {
     "vscode": {
       "settings": {
-        "terminal.integrated.cwd": "${containerWorkspaceFolder}/ratansec-os"
+        "terminal.integrated.cwd": "${containerWorkspaceFolder}/ratansec-os",
+        "terminal.integrated.defaultProfile.linux": "bash",
+        "files.eol": "\n"
       },
-      "extensions": []
+      "extensions": [
+        "ms-python.python",
+        "timonwong.shellcheck"
+      ]
     }
   },
   "remoteUser": "vscode"

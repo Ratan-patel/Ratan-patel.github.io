@@ -27,13 +27,11 @@
 3. Us popup me 3 tabs dikhenge: `Local` · `Codespaces` · (kuch aur)
    👉 **"Codespaces"** tab par click karo
 
-4. Usme likha hoga: **"Create codespace on main"** — par humein **branch** chunna hai kyunki naya code abhi `main` me nahi aaya:
-   - Button ke aage **"…"** (three dots) par click karo
-   - Ek list khulegi — usme dhundo: **`arena/f71ea5d9-ratan-patel-github-io`**
-   - Us par click karo → button ban jayega: **"Create codespace on arena/f71ea5d9-ratan-patel-github-io"**
-   - Us button par click karo
-
-> 💡 **Aasan shortcut (optional):** tum chaaho to pehle PR merge kar do — GitHub par kholo **https://github.com/Ratan-patel/Ratan-patel.github.io/pull/14** → neeche **hara "Merge pull request"** button → **"Confirm merge"**. Uske baad step 4 me seedha **"Create codespace on main"** dabana kaafi hai.
+4. Click **"Create codespace on main"** *(all latest upgrades — Super Agent v2.7, Vajra v2.11, RATAN CLI v2.8, Ratan AI v2.4 & hardened Codespaces config — are already on `main`!)*.
+   - **Recommended Machine Type:**
+     - **2-core / 4 GB RAM** (free tier): runs Dashboard, Vajra, RATAN CLI & Ratan AI cleanly (`4gb-lite` profile).
+     - **4-core / 16 GB RAM** (pro tier): recommended for running Super Agent + Vajra + active scans together (`16gb-pro` profile).
+   - For the full **Ratan OS QEMU/noVNC Cloud VM**, open [`ratan-os-vm`](https://github.com/Ratan-patel/ratan-os-vm) → **Code → Codespaces → Create codespace on main**.
 
 5. ✅ **CHECK:** Screen par bada sa "**Setting up your codespace…**" likha aayega, progress bar chalega.
    *(Isme 1–3 minute lagte hain. Browser band mat karo. Agar 5 min se zyada ho jaye to page refresh kar do — setup background me chalta rehta hai.)*
@@ -70,10 +68,17 @@ Setup hote hi browser me **VS Code** jaisa screen khulega (GitHub ka "Codespaces
   ╔══════════════════════════════════════════════════════════╗
   ║  RatanSec OS READY — dashboard chal raha hai             ║
   ╚══════════════════════════════════════════════════════════╝
-     Dashboard:  Ports tab → port 8000 ke aage globe icon par click karo
+     Dashboard:  Ports tab → 8000 (Private) · 8080 Vajra · 8090 Ratan AI
      Password:   wVmvZVsmxATf        ← 👈 YE NOTE KAR LO (Notepad me likh lo)
-     AI:         OFF — key add karne ke liye: nano .env → OPENROUTER_API_KEY=sk-or-v1-...
+     AI:         ON (Built-In Free AI / Auto-Failover — no key required)
 ```
+
+> 💡 **Switch tools anytime (all ports stay `private`):**
+> - Super Agent v2.7 (158 tools): `bash ratansec-os/scripts/codespace-start.sh --mode superagent`
+> - Operation Vajra v2.11 (60 tools): `python3 vajra/vajra.py --server --host 127.0.0.1 --port 8080`
+> - Both together (`8000` + `8080`): `bash ratansec-os/scripts/codespace-start.sh --mode all`
+> - RATAN CLI Agent v2.8: `python3 ratan-agent/ratan.py chat`
+> - Ratan AI v2.4 Local UI (`8090`): `python3 -m http.server 8090 --bind 127.0.0.1 --directory .`
 
 ❌ **Banner 10 minute me bhi nahi aaya?** Terminal me click karo aur ye ek line paste karke Enter dabao:
 ```bash
