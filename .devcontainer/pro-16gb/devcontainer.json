@@ -1,5 +1,5 @@
 {
-  "name": "RatanSec 16GB Pro — Ratan OS + Vajra + Super Agent + Ratan AI",
+  "name": "RatanSec 16GB Pro \u2014 Ratan OS + Vajra + Super Agent + Ratan AI",
   "image": "mcr.microsoft.com/devcontainers/python:3.12",
   "hostRequirements": {
     "cpus": 4,
@@ -13,17 +13,23 @@
     "RATAN_VM_CPUS": "4",
     "RATAN_QEMU_SANDBOX": "on"
   },
-  "postCreateCommand": "bash ratansec-os/scripts/install-tools.sh && sudo apt-get install -y -qq --no-install-recommends qemu-system-x86 qemu-utils websockify novnc || true; (test -d ratansec-os/.venv || bash ratansec-os/setup.sh --no-tools --no-start) || true; sudo install -m 0755 ratansec-os/scripts/workstation.sh /usr/local/bin/ratan-workstation || true",
+  "postCreateCommand": "bash ratansec-os/scripts/install-tools.sh && sudo apt-get install -y -qq --no-install-recommends qemu-system-x86 qemu-utils websockify novnc bubblewrap || true; (test -d ratansec-os/.venv || bash ratansec-os/setup.sh --no-tools --no-start --no-password) || true; sudo install -m 0755 ratansec-os/scripts/workstation.sh /usr/local/bin/ratan-workstation || true",
   "postStartCommand": "bash ratansec-os/scripts/codespace-start.sh --mode full",
-  "forwardPorts": [8000, 8080, 8090, 6080, 2222],
+  "forwardPorts": [
+    8000,
+    8080,
+    8090,
+    6080,
+    2222
+  ],
   "portsAttributes": {
     "8000": {
-      "label": "RatanSec Super Agent v2.7 (158 Tools)",
+      "label": "RatanSec Super Agent v2.7 (158 Tools \u00b7 No Password)",
       "onAutoForward": "openPreview",
       "visibility": "private"
     },
     "8080": {
-      "label": "Operation Vajra v2.11 Web Console",
+      "label": "Operation Vajra v2.11 Web Console (No Password)",
       "onAutoForward": "notify",
       "visibility": "private"
     },
