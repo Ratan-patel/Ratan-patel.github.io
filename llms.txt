@@ -115,3 +115,17 @@ This site documents **Ratan Kumar Patel** (CEH v12, MS Cybersecurity & Informati
 - Safety: mandatory authorization records (RoE), default-deny scope, hard blocks on cloud metadata,
   human approval for intrusive tools/shell, hash-chained audit + evidence bundle.
 - Authorization templates: ratansec-os/docs/AUTHORIZATION_TEMPLATE.md, ratansec-os/docs/SAFETY_AND_LEGAL.md
+
+## 2026 Flagship Open-Source Suite & AI-Native Cloud Workstations (Updated 2026-12-29)
+- **RatanSec Online Command Center:** https://ratan-patel.github.io/online.html — Run OWASP Agentic AI (ASI01–ASI10), MCP 2026-07-28, PQC FIPS 203/204/205 & CycloneDX 1.7 CBOM, `ratan-audit` analyzer, SSRF lab, WebCrypto SRI/JWT/ASI03 tools, and Built-In Free AI right in the browser.
+- **Standalone Browser AI Web Apps (Zero API Key — Live Keyless Gemini Backend + BYOK):**
+  - Ratan AI v2.4 Workbench: https://ratan-patel.github.io/ratan-ai.html
+  - Operation Vajra v2.11.0 Web App (60 tools / 9 categories): https://ratan-patel.github.io/vajra-app.html
+  - RatanSec Super Agent v2.7.0 Web App (158 tools): https://ratan-patel.github.io/superagent-app.html
+  - RATAN Terminal Agent v2.8.0 Web App: https://ratan-patel.github.io/ratan-agent-app.html
+  - Ratan OS v1.7.0 & `vmctl v2.9.0` Web Hub: https://ratan-patel.github.io/ratan-os-app.html
+- **16GB Pro Cloud Workstations (GitHub Codespaces — Direct Loopback Login, No Password):**
+  - **Ratan OS Cloud VM v2.9.0 (`ratan-os-vm`):** https://github.com/Ratan-patel/ratan-os-vm — QEMU+noVNC (`:6080`), AI-Native `vm-cockpit.py` Command Center (`:8090`), Built-In Free AI Copilot with ASI03 secret redaction, `vmctl mlbom` (CycloneDX 1.7 AI/ML-BOM + CBOM), `vmctl ai-tools` (20 tools: Garak, Promptfoo, PyRIT, OpenGrep, Syft, Grype, OSV-Scanner, Cosign, SLSA v1.2, `bwrap`, Tetragon/Falco, Ollama), `vmctl mcp-audit` (MCP 2026-07-28 + OWASP ASI01–10), QEMU `-sandbox on` & `escape-check`.
+  - **RatanSec 16GB Pro Workstation (`pro-16gb`) & Vajra 16GB Pro (`vajra-16gb`):** https://github.com/Ratan-patel/Ratan-patel.github.io — Super Agent v2.7 (`:8000`) + Operation Vajra v2.11 (`:8080`) + Ratan AI v2.4 (`:8090`) + `ratan-workstation status|doctor|ai-check|mlbom|vm`.
+  - **Agent Starter v2.8.0 (Cloudflare Workers):** https://github.com/Ratan-patel/agent-starter — 39 verified tools (SQLite memory, SSRF guards, OWASP ASI01–10, MCP 2026-07-28, FIPS 203/204/205 PQC, OpenVEX, Sigma v2, SARIF 2.1.0).
+  - **Swastik Equator v2.1 (Corporate Security Site):** https://swastik-equator.vercel.app/ — Global VAPT, AI Red Teaming, EPSS/KEV triage, OpenVEX & Sigma v2 labs.
