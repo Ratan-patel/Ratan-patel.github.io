@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-VAJRA v2.5 (Operation Vajra) — Advanced AI Ethical Hacking Agent for Termux & Linux.
+VAJRA v2.11.0 (Operation Vajra) — Advanced AI Ethical Hacking Agent for Termux & Linux.
 """
 
 import argparse
@@ -414,7 +414,7 @@ def repl():
 def main():
     p = argparse.ArgumentParser(
         prog="vajra",
-        description="VAJRA v2.6 (Operation Vajra) — AI Ethical Hacking & Dark Web OSINT Agent",
+        description="VAJRA v%s (Operation Vajra) — AI Ethical Hacking & Dark Web OSINT Agent" % VERSION,
     )
     p.add_argument("prompt", nargs="*", help="one-shot sawal")
     p.add_argument("--setup", action="store_true", help="setup wizard")

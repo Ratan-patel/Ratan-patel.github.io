@@ -65,7 +65,23 @@ fi
 if [ "$MODE" = "vajra" ] || [ "$MODE" = "all" ]; then
   nohup python3 "${REPO_ROOT}/vajra/vajra.py" --server --host 127.0.0.1 --port 8080 >/tmp/vajra.log 2>&1 &
 fi
-sleep 3
+
+# 3b) Live HTTP health check (up to 12s) so startup failures are immediately visible.
+wait_http() {
+  local url="$1" logf="$2" label="$3"
+  local i=0
+  while [ "$i" -lt 12 ]; do
+    if curl -fsS --max-time 1 "$url" >/dev/null 2>&1; then
+      printf '   %sHealth:%s     %s LIVE (%s)\n' "$GRN" "$N" "$label" "$url"
+      return 0
+    fi
+    sleep 1
+    i=$((i + 1))
+  done
+  printf '   %sWarning:%s    %s did not answer yet (%s) — last log lines:\n' "$YLW" "$N" "$label" "$logf"
+  [ -f "$logf" ] && tail -n 10 "$logf" | sed 's/^/     /'
+  return 1
+}
 
 # 4) Inspect auth & AI status honestly (Built-In Free AI works without a key!).
 PASS="$(grep -E '^APP_PASSWORD=' .env 2>/dev/null | cut -d= -f2- || true)"
@@ -86,6 +102,12 @@ printf '   %sMode:%s       %s (%s)\n' "$GRN" "$N" "$MODE" "$DASH_LABEL"
 printf '   %sPorts:%s      8000 (Dashboard) · 8080 (Vajra) · 8090 (Ratan AI) — all %sprivate%s\n' "$GRN" "$N" "$YLW" "$N"
 printf '   %sPassword:%s   %s\n' "$GRN" "$N" "${PASS:-(not set — check ratansec-os/.env)}"
 printf '   %sAI:%s         %s\n' "$GRN" "$N" "$AI_STATUS"
+if [ "$MODE" = "dashboard" ] || [ "$MODE" = "superagent" ] || [ "$MODE" = "all" ]; then
+  wait_http "http://127.0.0.1:8000" "/tmp/ratansec.log" "Dashboard" || true
+fi
+if [ "$MODE" = "vajra" ] || [ "$MODE" = "all" ]; then
+  wait_http "http://127.0.0.1:8080" "/tmp/vajra.log" "Operation Vajra" || true
+fi
 printf '\n   %sQuick Launchers:%s\n' "$BOLD" "$N"
 printf '     • Super Agent v2.7 (158 tools): bash ratansec-os/scripts/codespace-start.sh --mode superagent\n'
 printf '     • Operation Vajra v2.11 (60)  : python3 ../vajra/vajra.py --server --host 127.0.0.1 --port 8080\n'

@@ -6,7 +6,7 @@
     "memory": "4gb",
     "storage": "16gb"
   },
-  "postCreateCommand": "bash ratansec-os/scripts/install-tools.sh || true",
+  "postCreateCommand": "bash ratansec-os/scripts/install-tools.sh && (test -d ratansec-os/.venv || bash ratansec-os/setup.sh --no-tools --no-start) || true",
   "postStartCommand": "bash ratansec-os/scripts/codespace-start.sh",
   "forwardPorts": [8000, 8080, 8090],
   "portsAttributes": {
