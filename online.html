@@ -130,6 +130,7 @@
       <p>Browser-native cybersecurity suite — 100% client-side, zero secrets uploaded, authorized defensive testing only</p>
     </div>
     <nav class="header-links" aria-label="Ecosystem links">
+      <a class="pill-link" href="workstations.html">Workstations</a>
       <a class="pill-link" href="ratan-ai.html">Ratan AI v2.4</a>
       <a class="pill-link" href="vajra-app.html">Vajra App</a>
       <a class="pill-link" href="superagent-app.html">SuperAgent App</a>
@@ -296,13 +297,14 @@ curve25519-sha256</textarea>
     </section>
 
     <section class="panel" role="tabpanel" id="p-vm" aria-labelledby="tab-vm" hidden>
-      <h2><code>vmctl v3.0.0</code> &amp; GitHub Codespaces Cloud VM Launcher</h2>
-      <p class="sub">Full QEMU + noVNC Linux VMs cannot execute raw x86_64 hypervisors inside a plain browser tab, so launch <code>ratan-os-vm</code> in <strong>GitHub Codespaces</strong> (real Linux container + browser noVNC desktop!) or build hardened loopback-safe commands below.</p>
+      <h2><code>vmctl v2.9.0</code> &amp; GitHub Codespaces Cloud VM Launcher</h2>
+      <p class="sub">Full QEMU + noVNC Linux VMs cannot execute raw x86_64 hypervisors inside a plain browser tab, so launch <code>ratan-os-vm</code>, <code>pro-16gb</code> or <code>vajra-16gb</code> in <strong>GitHub Codespaces</strong> directly from <code>main</code> (real Linux container + browser noVNC desktop, zero passwords on loopback).</p>
       <div class="btn-row" style="margin-bottom:12px">
-        <a class="btn primary" href="https://codespaces.new/Ratan-patel/ratan-os-vm/tree/feat/cybersec-v2.7" target="_blank" rel="noopener noreferrer">Launch All-in-One Workstation (:8090/:8080/:8000/:6080)</a>
-        <a class="btn" href="https://codespaces.new/Ratan-patel/Ratan-patel.github.io/tree/feat/cybersec-upgrade" target="_blank" rel="noopener noreferrer">Vajra + RatanSec Lab (:8080 + :8000)</a>
-        <a class="btn" href="https://github.com/Ratan-patel/ratan-os-vm" target="_blank" rel="noopener noreferrer">Open ratan-os-vm Repo</a>
-        <a class="btn" href="https://ratan-patel.github.io/downloads.html" target="_blank" rel="noopener noreferrer">Ratan OS ISOs &amp; APKs</a>
+        <a class="btn primary" href="https://github.com/codespaces/new?hide_repo_select=true&amp;ref=main&amp;repo=Ratan-patel/ratan-os-vm&amp;devcontainer_path=.devcontainer%2Fpro-16gb%2Fdevcontainer.json" target="_blank" rel="noopener noreferrer">Launch Ratan OS 16GB Pro VM (:8090/:6080/:8000)</a>
+        <a class="btn" href="https://github.com/codespaces/new?hide_repo_select=true&amp;ref=main&amp;repo=Ratan-patel/Ratan-patel.github.io&amp;devcontainer_path=.devcontainer%2Fpro-16gb%2Fdevcontainer.json" target="_blank" rel="noopener noreferrer">Super Agent + Vajra Lab (:8000/:8080)</a>
+        <a class="btn" href="https://github.com/codespaces/new?hide_repo_select=true&amp;ref=main&amp;repo=Ratan-patel/Ratan-patel.github.io&amp;devcontainer_path=.devcontainer%2Fvajra-16gb%2Fdevcontainer.json" target="_blank" rel="noopener noreferrer">Dedicated Vajra 16GB (:8080)</a>
+        <a class="btn" href="workstations.html">All Workstations Hub</a>
+        <a class="btn" href="https://github.com/Ratan-patel/ratan-os-vm" target="_blank" rel="noopener noreferrer">ratan-os-vm Repo</a>
       </div>
       <div class="split">
         <div>
@@ -396,11 +398,12 @@ curve25519-sha256</textarea>
       { name: "RatanSec Security Lab v2.1", status: "Browser-Live", cls: "b-live", desc: "Client-side WebCrypto cybersecurity lab — runs directly in browser.", url: "https://ratan-patel.github.io/lab/index.html", label: "Open Lab" },
       { name: "RatanSec Portfolio & Academy", status: "Browser-Live", cls: "b-live", desc: "Ratan-patel.github.io, Ratan-Kumar-patel- v2.1 & Ratan-patel profile README.", url: "https://ratan-patel.github.io/", label: "Open Portfolio" },
       { name: "agent-starter v2.8.0", status: "Cloudflare + Browser", cls: "b-hybrid", desc: "Live AI chat needs Cloudflare Workers deploy; all 4 security auditors (ASI, MCP, PQC, SARIF) & SSRF lab run here in Tabs 2–6!", url: "https://github.com/Ratan-patel/agent-starter", label: "View Repo" },
-      { name: "Unified Cloud Workstation v3.0 (ALL-IN-ONE)", status: "VM + Vajra + RatanSec", cls: "b-cloud", desc: "One 4-core/16GB passwordless Codespace running Ratan OS Lite GUI 7.3 (:6080), Operation Vajra v2.11 (:8080), RatanSec OS v2.7 (:8000) & Command Center (:8090).", url: "https://codespaces.new/Ratan-patel/ratan-os-vm/tree/feat/cybersec-v2.7", label: "Launch Unified Workstation" },
+      { name: "Unified Cloud Workstation v2.9.0 (ALL-IN-ONE)", status: "VM + Vajra + RatanSec", cls: "b-cloud", desc: "One 4-core/16GB passwordless Codespace on main running Ratan OS Cloud VM v2.9.0 (Lite GUI 7.3 :6080), Operation Vajra v2.11 (:8080), RatanSec Super Agent v2.7 (:8000) & Command Center (:8090).", url: "https://github.com/codespaces/new?hide_repo_select=true&ref=main&repo=Ratan-patel/ratan-os-vm&devcontainer_path=.devcontainer%2Fpro-16gb%2Fdevcontainer.json", label: "Launch 16GB Pro VM" },
+      { name: "All Workstations & Web Apps Hub", status: "1-Click Launcher", cls: "b-live", desc: "Launch all 6 keyless browser AI web apps and all 16GB Pro / 4GB GitHub Codespaces workstations from one page on ratan-patel.github.io.", url: "https://ratan-patel.github.io/workstations.html", label: "Open Workstations Hub" },
       { name: "ratan-os v1.7.0 Live ISO", status: "Analyzer Online · ISO Local", cls: "b-cloud", desc: "Full 3 GB Debian ISO + local Qwen3-4B cannot boot inside a tab. Paste host outputs in Tab 5 (ratan-audit Online) or boot in Codespaces.", url: "https://ratan-patel.github.io/ratan-os-release.html", label: "Release Hub" },
       { name: "Vajra v2.11 · SuperAgent v2.7 · RATAN CLI v2.8", status: "Web UI Online · Scans Local", cls: "b-hybrid", desc: "Browsers cannot open raw TCP sockets or run nmap/sqlmap/bash. Demo console + report/PQC/MCP tools run online; pair a self-hosted backend via #token= for live scans.", url: "https://ratan-patel.github.io/vajra.html", label: "Open Vajra Page" },
       { name: "Android APKs (4 apps)", status: "Native APK Only", cls: "b-no", desc: "APK binaries require Android OS — use their bundled HTML5 web consoles directly online instead.", url: "https://ratan-patel.github.io/downloads.html", label: "Downloads" },
-      { name: "free-super-agent-ratan v2.8 & ratan-portfolio-seo v2.1", status: "Browser-Live · PRs Open", cls: "b-live", desc: "Live keyless Gemini AI backend powers all standalone web apps (/api/chat). Hardened security headers, SSRF guards, and CI checks in PR #1 on both repos.", url: "https://free-super-agent-ratan.vercel.app/", label: "Open AI Backend" }
+      { name: "free-super-agent-ratan v2.8 & ratan-portfolio-seo v2.1", status: "Live & Merged", cls: "b-live", desc: "Live keyless Gemini AI backend powers all standalone web apps (/api/chat) with hardened security headers, SSRF guards, and CI checks merged into main.", url: "https://free-super-agent-ratan.vercel.app/", label: "Open AI Backend" }
     ];
     const mg = $("matrix-grid");
     PROJECTS.forEach((p) => {
