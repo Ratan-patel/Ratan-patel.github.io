@@ -25,8 +25,10 @@ from .security import (
     client_ip,
     enforce_rate,
     is_authenticated,
+    is_https_request,
     parse_target,
     require_auth,
+    revoke_session_token,
     session_cookie_value,
 )
 from .tools import PROFILES, all_tool_status, build_profile, profile_catalog, TOOLS, tool_status
@@ -117,6 +119,7 @@ def login(body: LoginBody, request: Request, response: Response) -> dict[str, An
         session_cookie_value(),
         httponly=True,
         samesite="strict",
+        secure=is_https_request(request),
         max_age=60 * 60 * 24 * 7,
     )
     audit.log("login_ok", actor=client_ip(request))
@@ -124,7 +127,8 @@ def login(body: LoginBody, request: Request, response: Response) -> dict[str, An
 
 
 @api.post("/logout")
-def logout(response: Response) -> dict[str, Any]:
+def logout(request: Request, response: Response) -> dict[str, Any]:
+    revoke_session_token(request.cookies.get(SESSION_COOKIE, ""))
     response.delete_cookie(SESSION_COOKIE)
     return {"ok": True}
 
@@ -391,12 +395,20 @@ def install(body: InstallBody, actor: str = Depends(require_auth)) -> dict[str, 
     from .executor import run_command
     from .tools import missing_packages
 
-    packages = [p for p in (body.packages or missing_packages()) if p.replace("-", "").replace(".", "").isalnum()]
+    import re
+
+    pkg_re = re.compile(r"^[A-Za-z0-9][A-Za-z0-9.+_-]{0,79}$")
+    raw_pkgs = body.packages if body.packages else missing_packages()
+    if body.packages:
+        bad = [p for p in raw_pkgs if not pkg_re.fullmatch(p.strip())]
+        if bad:
+            raise HTTPException(status_code=400, detail="Invalid package name(s).")
+    packages = [p.strip() for p in raw_pkgs if pkg_re.fullmatch(p.strip())]
     if not packages:
         return {"ok": True, "message": "Kuch install karne ki zarurat nahi — sab tools available hain."}
     argv = ["apt-get", "update"]
     result = run_command(argv, timeout=180)
-    argv2 = ["apt-get", "install", "-y", "--no-install-recommends"] + packages
+    argv2 = ["apt-get", "install", "-y", "--no-install-recommends", "--"] + packages
     result2 = run_command(argv2, timeout=600)
     audit.log("install", packages=packages, actor=actor, status=result2["status"])
     return {

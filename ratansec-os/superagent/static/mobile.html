@@ -172,9 +172,13 @@ const state = { session: "s-" + Math.random().toString(36).slice(2, 10), mode: "
 const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const NATIVE = !!(window.AndroidAgent && window.AndroidAgent.serverUrl);
 const qs = new URLSearchParams(location.search);
+const hashParams = new URLSearchParams((location.hash || "").replace(/^#/, ""));
 const DEMO_MODE = qs.get("demo") === "1";
-const urlToken = qs.get("token") || "";
-if (urlToken) { try { localStorage.setItem("sa_token", urlToken); } catch (_) {} }
+const urlToken = hashParams.get("token") || "";
+if (urlToken) {
+  try { localStorage.setItem("sa_token", urlToken); } catch (_) {}
+  if (history.replaceState) history.replaceState(null, "", location.pathname + location.search);
+}
 const token = urlToken || localStorage.getItem("sa_token") || "";
 
 function toast(msg, kind = "") {

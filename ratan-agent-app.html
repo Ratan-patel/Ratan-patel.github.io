@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RATAN Terminal Agent v2.8 — Standalone Web App</title>
+  <meta name="description" content="RATAN Terminal Agent v2.8 Web Edition — browser-based cybersecurity terminal AI agent with built-in free AI failover, slash commands (/pqc, /mcp, /secret, /export), and session memory." />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <link rel="canonical" href="https://ratan-patel.github.io/ratan-agent-app.html" />
+  <script src="./web-app-core.js" defer></script>
+  <style>
+    :root { --bg:#03060c; --bar:#070d18; --line:#182b47; --txt:#dff7e9; --dim:#83a89a; --mint:#37f2a1; --cyan:#22d3ee; --amber:#ffba49; --red:#ff6b86; --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+    * { box-sizing:border-box; }
+    html,body { margin:0; height:100%; background:var(--bg); color:var(--txt); font-family:var(--mono); }
+    body { display:flex; flex-direction:column; height:100dvh; overflow:hidden; }
+    header { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 14px; background:var(--bar); border-bottom:1px solid var(--line); flex-wrap:wrap; font-family:system-ui,sans-serif; }
+    header h1 { margin:0; font-size:1rem; }
+    header small { color:var(--dim); font-size:.72rem; display:block; }
+    .row { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+    .navlink, button, select { font:inherit; font-size:.76rem; padding:5px 10px; border-radius:7px; border:1px solid var(--line); background:#0c1729; color:var(--txt); text-decoration:none; cursor:pointer; }
+    button.primary { background:var(--mint); color:#04150e; border-color:transparent; font-weight:700; }
+    #term { flex:1; overflow-y:auto; padding:14px; display:flex; flex-direction:column; gap:10px; font-size:.84rem; line-height:1.5; }
+    .entry { white-space:pre-wrap; word-break:break-word; padding:8px 10px; border-left:2px solid var(--line); background:#060c17; border-radius:0 8px 8px 0; }
+    .entry.user { border-left-color:var(--cyan); color:#e6f6ff; }
+    .entry.bot { border-left-color:var(--mint); }
+    .entry.sys { border-left-color:var(--amber); color:#ffe6b3; }
+    .entry.err { border-left-color:var(--red); color:#ffb8c5; }
+    .md-pre { background:#02050a; border:1px solid var(--line); padding:8px; border-radius:6px; overflow:auto; }
+    .md-code { background:#0c192b; padding:1px 4px; border-radius:4px; }
+    .md-p { margin:0 0 6px; }
+    .chips { display:flex; gap:6px; flex-wrap:wrap; padding:6px 14px; background:#050b14; border-top:1px solid var(--line); }
+    .chip { font-size:.72rem; padding:4px 8px; }
+    footer { padding:10px 14px; background:var(--bar); border-top:1px solid var(--line); }
+    form { display:flex; gap:8px; align-items:center; }
+    .ps1 { color:var(--mint); font-weight:700; white-space:nowrap; }
+    input#cmd { flex:1; background:#02050a; color:var(--txt); border:1px solid var(--line); border-radius:8px; padding:9px 11px; font:inherit; font-size:.85rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>$ RATAN Terminal Agent v2.8 — Web App</h1>
+      <small>Standalone terminal AI agent · built-in free AI failover + slash commands (<code>/help</code>, <code>/pqc</code>, <code>/mcp</code>, <code>/secret</code>)</small>
+    </div>
+    <div class="row">
+      <select id="prov" aria-label="AI Provider">
+        <option value="auto">Ratan Auto Free</option>
+        <option value="free">Pollinations Free</option>
+        <option value="llm7">LLM7 Free</option>
+      </select>
+      <a class="navlink" href="ratan-ai.html">Ratan AI</a>
+      <a class="navlink" href="vajra-app.html">Vajra</a>
+      <a class="navlink" href="superagent-app.html">SuperAgent</a>
+      <a class="navlink" href="ratan-os-app.html">Ratan OS</a>
+    </div>
+  </header>
+
+  <main id="term" aria-live="polite"></main>
+
+  <div class="chips" aria-label="Quick commands">
+    <button class="chip" data-cmd="/help">/help</button>
+    <button class="chip" data-cmd="/pqc ssl_protocols TLSv1.3; KexAlgorithms X25519MLKEM768; SignatureAlgorithms ML-DSA-65">/pqc sample</button>
+    <button class="chip" data-cmd="/mcp oauth 2.1 pkce iss rfc 9207 Mcp-Method Mcp-Name no Mcp-Session-Id">/mcp sample</button>
+    <button class="chip" data-cmd="/secret key=sk-1234567890abcdef12345678">/secret demo</button>
+    <button class="chip" data-cmd="/export">/export</button>
+    <button class="chip" data-cmd="/clear">/clear</button>
+  </div>
+
+  <footer>
+    <div id="cli-ai-cfg" style="margin-bottom:8px;font-family:system-ui,sans-serif"></div>
+    <form id="cmd-form">
+      <span class="ps1" id="ps1">ratan@web:~$</span>
+      <input id="cmd" autocomplete="off" placeholder="Type a prompt (Built-In Free AI, no key needed) or /command..." />
+      <button class="primary" type="submit" id="btn-run">Run</button>
+    </form>
+  </footer>
+
+  <script>
+  window.addEventListener("DOMContentLoaded", () => {
+    const C = window.RatanWebCore;
+    const $ = (id) => document.getElementById(id);
+    const getAiCfg = C.mountAiSettings($("cli-ai-cfg"), "ratan_cli_web_ai_cfg");
+    const SYS = "You are RATAN Terminal Agent v2.8 (Web Edition) created by Ratan Kumar Patel. Respond concisely like a senior cybersecurity & Linux CLI copilot. Match Hinglish or English. Authorized defensive testing & education only.";
+    let mode = "security";
+    let history = C.loadStore("ratan_cli_web_hist", []);
+    let histIdx = history.length;
+    let transcript = C.loadStore("ratan_cli_web_log", []);
+
+    const term = $("term");
+    function add(kind, text, isMd = false) {
+      const d = C.el("div", "entry " + kind);
+      if (isMd) C.renderMarkdown(d, text);
+      else d.textContent = text;
+      term.appendChild(d);
+      term.scrollTop = term.scrollHeight;
+    }
+    function saveLog(role, content) {
+      transcript.push({ role, content, ts: new Date().toISOString() });
+      C.saveStore("ratan_cli_web_log", transcript.slice(-40));
+    }
+
+    if (transcript.length === 0) {
+      add("sys", "RATAN Terminal Agent v2.8 (Standalone Web App)\nType any question for Built-In Free AI (ASI03 guard ON) or run /help for local security commands.\nNote: Shell execution on your local OS stays in Python ratan.py — web edition runs AI + PQC/MCP/secret audits safely.");
+    } else {
+      transcript.forEach((m) => add(m.role === "user" ? "user" : "bot", m.role === "user" ? `> ${m.content}` : m.content, m.role !== "user"));
+    }
+
+    async function handle(raw) {
+      const input = String(raw || "").trim();
+      if (!input) return;
+      history.push(input); history = history.slice(-60); histIdx = history.length;
+      C.saveStore("ratan_cli_web_hist", history);
+      add("user", `ratan@web:~$ ${input}`);
+
+      if (input === "/help") {
+        add("sys", [
+          "Built-in Slash Commands:",
+          "  /help                 Show this help",
+          "  /mode <security|agentic|general>  Switch AI system mode",
+          "  /pqc <config text>    Analyze PQC readiness (ML-KEM / ML-DSA / legacy)",
+          "  /mcp <config text>    Audit MCP 2026-07-28 requirements",
+          "  /secret <text>        Run OWASP ASI03 secret redactor",
+          "  /status               Show local session stats & provider",
+          "  /export               Download transcript as Markdown",
+          "  /clear                Clear terminal & saved session",
+          "Any other text is sent to Built-In Free AI (with ASI03 redaction)."
+        ].join("\n"));
+        return;
+      }
+      if (input === "/clear") {
+        transcript = []; C.saveStore("ratan_cli_web_log", []); C.clear(term);
+        add("sys", "Session cleared. Type /help or ask anything.");
+        return;
+      }
+      if (input === "/status") {
+        add("sys", `mode=${mode} · provider=${$("prov").value} · turns=${transcript.length} · history=${history.length} · guard=ASI03-ON`);
+        return;
+      }
+      if (input.startsWith("/mode ")) {
+        const m = input.slice(6).trim().toLowerCase();
+        if (["security", "agentic", "general"].includes(m)) { mode = m; $("ps1").textContent = `ratan:${m}$`; add("sys", `Mode switched to ${m}.`); }
+        else add("err", "Use: /mode security | agentic | general");
+        return;
+      }
+      if (input.startsWith("/secret ")) {
+        const r = C.redactSecrets(input.slice(8));
+        add("sys", `[ASI03 redacted ${r.count} item(s): ${r.types.join(", ") || "none"}]\n${r.text}`);
+        return;
+      }
+      if (input.startsWith("/pqc ")) {
+        const t = C.stripComments(input.slice(5));
+        const hasKem = /\b(x25519mlkem768|mlkem768x25519-sha256|ml-?kem-?(?:512|768|1024))\b/i.test(t) && !/\bdisable\b[\w\s-]{0,12}ml-?kem/i.test(t);
+        const hasSig = /\b(ml-?dsa-?(?:44|65|87)|slh-?dsa)\b/i.test(t) && !/\bdisable\b[\w\s-]{0,12}ml-?dsa/i.test(t);
+        const hasWeak = /\b(md5|sha-?1|rc4|3des|des|sslv[23]|tls\s*1\.[01]|tlsv1(?:\.0|\.1)?)\b/i.test(t);
+        add("sys", `PQC Audit:\n  Hybrid/PQC KEM (FIPS 203): ${hasKem ? "YES" : "NO"}\n  PQC Sig (FIPS 204/205):    ${hasSig ? "YES" : "NO"}\n  Deprecated Crypto Found:   ${hasWeak ? "YES (remediate!)" : "NO"}\n  Tier: ${hasWeak ? "DEPRECATED" : (hasKem && hasSig ? "PQC-READY" : hasKem || hasSig ? "HYBRID-PARTIAL" : "CLASSICAL-ONLY")}`);
+        return;
+      }
+      if (input.startsWith("/mcp ")) {
+        const t = C.stripComments(input.slice(5));
+        const oauth = /\boauth\s*2\.1\b/i.test(t) && /\bpkce\b/i.test(t);
+        const iss = /\b(rfc\s*9207|rfc\s*9728|iss)\b/i.test(t);
+        const hdrs = /\bmcp-method\b/i.test(t) && /\bmcp-name\b/i.test(t);
+        const noSess = /\bno\s+mcp-session-id\b/i.test(t) || !/\bmcp-session-id\b/i.test(t);
+        add("sys", `MCP 2026-07-28 Audit:\n  OAuth 2.1 + PKCE:       ${oauth ? "PASS" : "FAIL"}\n  RFC 9207/9728 issuer:   ${iss ? "PASS" : "FAIL"}\n  Mcp-Method & Mcp-Name:  ${hdrs ? "PASS" : "FAIL"}\n  Stateless session:      ${noSess ? "PASS" : "FAIL"}`);
+        return;
+      }
+      if (input === "/export") {
+        const md = "# RATAN Terminal Agent v2.8 Transcript\n\n" + transcript.map((m) => `### ${m.role.toUpperCase()} (${m.ts})\n\n${m.content}`).join("\n\n");
+        C.safeDownload("ratan-agent-transcript.md", md, "text/markdown");
+        add("sys", "Downloaded ratan-agent-transcript.md");
+        return;
+      }
+
+      const g = C.redactSecrets(input);
+      saveLog("user", g.text);
+      $("btn-run").disabled = true;
+      try {
+        const msgs = transcript.slice(-12).map((m) => ({ role: m.role, content: m.content }));
+        const cfg = getAiCfg();
+        if (cfg.provider === "auto") cfg.provider = $("prov").value;
+        const res = await C.askAI(msgs, SYS, cfg, mode);
+        saveLog("assistant", res.text);
+        add("bot", `[${res.via} · ${res.model} · ${res.latencyMs || 0}ms]\n${res.text}`, true);
+      } catch (e) {
+        add("err", `Error: ${e.message}`);
+      } finally {
+        $("btn-run").disabled = false;
+      }
+    }
+
+    $("cmd-form").addEventListener("submit", (e) => { e.preventDefault(); const v = $("cmd").value; $("cmd").value = ""; handle(v); });
+    $("cmd").addEventListener("keydown", (e) => {
+      if (e.key === "ArrowUp" && histIdx > 0) { histIdx--; $("cmd").value = history[histIdx] || ""; e.preventDefault(); }
+      else if (e.key === "ArrowDown" && histIdx < history.length) { histIdx++; $("cmd").value = history[histIdx] || ""; e.preventDefault(); }
+    });
+    document.querySelectorAll(".chip").forEach((b) => b.addEventListener("click", () => handle(b.dataset.cmd)));
+  });
+  </script>
+</body>
+</html>

@@ -2,22 +2,26 @@
   "name": "RatanSec AI & Ethical Hacking Suite (Codespaces VM)",
   "image": "mcr.microsoft.com/devcontainers/python:3.12",
   "hostRequirements": {
-    "cpus": 2,
-    "memory": "4gb",
-    "storage": "16gb"
+    "cpus": 4,
+    "memory": "16gb",
+    "storage": "32gb"
   },
-  "postCreateCommand": "bash ratansec-os/scripts/install-tools.sh && (test -d ratansec-os/.venv || bash ratansec-os/setup.sh --no-tools --no-start) || true",
+  "postCreateCommand": "bash ratansec-os/scripts/install-tools.sh && (test -d ratansec-os/.venv || bash ratansec-os/setup.sh --no-tools --no-start --no-password) || true",
   "postStartCommand": "bash ratansec-os/scripts/codespace-start.sh",
-  "forwardPorts": [8000, 8080, 8090],
+  "forwardPorts": [
+    8000,
+    8080,
+    8090
+  ],
   "portsAttributes": {
     "8000": {
-      "label": "RatanSec OS / Super Agent Dashboard",
+      "label": "RatanSec OS / Super Agent Dashboard (No Password)",
       "onAutoForward": "openPreview",
       "visibility": "private"
     },
     "8080": {
-      "label": "Operation Vajra Web Console",
-      "onAutoForward": "silent",
+      "label": "Operation Vajra v2.11 Web Console (No Password)",
+      "onAutoForward": "notify",
       "visibility": "private"
     },
     "8090": {

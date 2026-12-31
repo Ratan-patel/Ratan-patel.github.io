@@ -62,13 +62,28 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-# CLI / external clients apni machine se call kar sakte hain.
+def _allowed_origins() -> list[str]:
+    raw = os.environ.get("ALLOWED_ORIGINS", "").strip()
+    if raw:
+        return [o.strip() for o in raw.split(",") if o.strip() and o.strip() != "*"]
+    port = os.environ.get("PORT", "8000").strip() or "8000"
+    origins = [
+        f"http://127.0.0.1:{port}",
+        f"http://localhost:{port}",
+        f"http://[::1]:{port}",
+        "http://127.0.0.1:8000",
+        "http://localhost:8000",
+        "http://[::1]:8000",
+    ]
+    return list(dict.fromkeys(origins))
+
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origin_regex=".*",
+    allow_origins=_allowed_origins(),
     allow_credentials=True,
     allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
-    allow_headers=["*"],
+    allow_headers=["Authorization", "Content-Type", "X-Agent-Token"],
 )
 
 app.include_router(api)
@@ -78,14 +93,21 @@ app.include_router(api)
 async def security_headers(request, call_next):
     response = await call_next(request)
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
     response.headers.setdefault("Referrer-Policy", "no-referrer")
+    response.headers.setdefault("Permissions-Policy", "geolocation=(), microphone=(), camera=()")
+    response.headers.setdefault(
+        "Content-Security-Policy",
+        "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
+        "img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'",
+    )
     return response
 
 
 @app.exception_handler(Exception)
 async def unhandled(request, exc):  # pragma: no cover - defensive
     log.exception("Unhandled error: %s", exc)
-    return JSONResponse(status_code=500, content={"detail": f"Internal error: {exc}"})
+    return JSONResponse(status_code=500, content={"detail": "Internal server error."})
 
 
 @app.get("/", include_in_schema=False)
@@ -102,7 +124,11 @@ def run() -> None:  # pragma: no cover
 
     host = os.environ.get("HOST", "0.0.0.0")
     port = int(os.environ.get("PORT", "8000"))
-    uvicorn.run("app.webui:app", host=host, port=port, log_level=settings.log_level, proxy_headers=True)
+    trust_proxy = os.environ.get("TRUST_PROXY", "").strip().lower() in ("1", "true", "yes", "on")
+    kwargs = {"host": host, "port": port, "log_level": settings.log_level, "proxy_headers": trust_proxy}
+    if trust_proxy:
+        kwargs["forwarded_allow_ips"] = os.environ.get("FORWARDED_ALLOW_IPS", "127.0.0.1")
+    uvicorn.run("app.webui:app", **kwargs)
 
 
 if __name__ == "__main__":  # pragma: no cover

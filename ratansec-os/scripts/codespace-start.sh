@@ -53,7 +53,39 @@ fi
 
 # 1) Create .env safely if missing & enforce strict permissions.
 if [ ! -f .env ]; then
-  bash setup.sh --no-tools --no-start >/tmp/ratansec-setup.log 2>&1 || true
+  bash setup.sh --no-tools --no-start --no-password >/tmp/ratansec-setup.log 2>&1 || true
+fi
+if [ -f .env ] && [ "${RATANSEC_KEEP_PASSWORD:-0}" != "1" ]; then
+  python3 - "$PWD/.env" <<'CS_ENV_EOF'
+import os, sys
+from pathlib import Path
+ep = Path(sys.argv[1])
+updates = {
+    "APP_PASSWORD": "",
+    "SUPERAGENT_API_TOKEN": "",
+    "SUPERAGENT_MOBILE_TOKEN": "",
+    "FREE_AI_FALLBACK": "1",
+    "SUPERAGENT_FREE_AI": "1",
+    "HOST": "127.0.0.1",
+    "PORT": "8000",
+}
+lines = ep.read_text(encoding="utf-8").splitlines()
+seen, out = set(), []
+for line in lines:
+    st = line.strip()
+    if st and not st.startswith("#") and "=" in st:
+        k = st.split("=", 1)[0].strip()
+        if k in updates:
+            out.append(f"{k}={updates[k]}")
+            seen.add(k)
+            continue
+    out.append(line)
+for k, v in updates.items():
+    if k not in seen:
+        out.append(f"{k}={v}")
+ep.write_text("\n".join(out) + "\n", encoding="utf-8")
+os.chmod(ep, 0o600)
+CS_ENV_EOF
 fi
 mkdir -p data/reports
 chmod 700 data data/reports 2>/dev/null || true
@@ -82,13 +114,13 @@ sleep 1
 DASH_LABEL="RatanSec OS Dashboard (port 8000)"
 if [ "$MODE" = "superagent" ] || [ "$MODE" = "full" ]; then
   DASH_LABEL="RatanSec Super Agent v2.7 (158 tools, port 8000)"
-  nohup bash scripts/superagent.sh --port 8000 >/tmp/ratansec.log 2>&1 &
+  nohup bash scripts/superagent.sh --host 127.0.0.1 --port 8000 --no-password >/tmp/ratansec.log 2>&1 &
 elif [ "$MODE" = "dashboard" ] || [ "$MODE" = "all" ]; then
-  nohup bash start.sh >/tmp/ratansec.log 2>&1 &
+  nohup env HOST=127.0.0.1 PORT=8000 APP_PASSWORD="" FREE_AI_FALLBACK=1 bash start.sh >/tmp/ratansec.log 2>&1 &
 fi
 
 if [ "$MODE" = "vajra" ] || [ "$MODE" = "all" ] || [ "$MODE" = "full" ]; then
-  nohup python3 "${REPO_ROOT}/vajra/vajra.py" --server --host 127.0.0.1 --port 8080 >/tmp/vajra.log 2>&1 &
+  nohup env VAJRA_TOKEN="" python3 "${REPO_ROOT}/vajra/vajra.py" --server --host 127.0.0.1 --port 8080 >/tmp/vajra.log 2>&1 &
 fi
 
 if [ "$MODE" = "ai" ] || [ "$MODE" = "full" ]; then
@@ -128,7 +160,8 @@ printf '  %s╚═════════════════════�
 printf '   %sMachine:%s    %s MB RAM / %s CPUs · %s\n' "$GRN" "$N" "$HOST_MB" "$HOST_CPUS" "$PROFILE"
 printf '   %sMode:%s       %s (%s)\n' "$GRN" "$N" "$MODE" "$DASH_LABEL"
 printf '   %sPorts:%s      8000 (Super Agent) · 8080 (Vajra) · 8090 (Ratan AI) · 6080 (noVNC) — %sprivate%s\n' "$GRN" "$N" "$YLW" "$N"
-printf '   %sPassword:%s   %s\n' "$GRN" "$N" "${PASS:-(not set — check ratansec-os/.env)}"
+AUTH_MSG="${PASS:-OFF — Direct Login (Codespace private 127.0.0.1)}"
+printf '   %sAuth:%s       %s\n' "$GRN" "$N" "$AUTH_MSG"
 printf '   %sAI:%s         %s\n' "$GRN" "$N" "$AI_STATUS"
 case "$MODE" in
   dashboard|superagent|all|full) wait_http "http://127.0.0.1:8000" "/tmp/ratansec.log" "Super Agent / Dashboard" || true ;;

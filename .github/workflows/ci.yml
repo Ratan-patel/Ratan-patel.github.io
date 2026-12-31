@@ -24,10 +24,17 @@ jobs:
           python-version: "3.12"
       - name: Check links, metadata, JSON-LD and sitemap
         run: python3 scripts/check_site.py
+      - name: Check root JS syntax
+        run: |
+          set -e
+          for f in *.js; do
+            node --check "$f"
+          done
 
   python:
     name: Python smoke tests (${{ matrix.python-version }})
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
@@ -51,6 +58,17 @@ jobs:
         run: python -m superagent.tests.test_smoke
       - name: Compile Python sources
         run: python -m compileall -q app superagent
+      - name: Vajra tests & selftest
+        working-directory: .
+        run: |
+          python -m unittest discover -s vajra/tests -v
+          python vajra/vajra.py --selftest
+          python -m compileall -q vajra
+      - name: RATAN Agent tests
+        working-directory: .
+        run: |
+          python -m unittest discover -s ratan-agent/tests -v
+          python -m compileall -q ratan-agent
 
   shell:
     name: Shell syntax and static analysis

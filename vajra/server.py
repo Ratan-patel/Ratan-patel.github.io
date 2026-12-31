@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-VAJRA v2.0 (Operation Vajra) — Web UI & Mobile PWA Server (Zero pip dependencies).
+VAJRA v2.11.0 (Operation Vajra) — Web UI & Mobile PWA Server (Zero pip dependencies).
 """
 
 import hmac
@@ -10,6 +10,8 @@ import os
 import secrets
 import sys
 import threading
+import time
+from collections import OrderedDict
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
@@ -21,9 +23,26 @@ from agent import executor, missions, registry      # noqa: E402
 from agent.chat import VajraSession                  # noqa: E402
 from agent.llm import DEFAULTS, LLM, VajraError      # noqa: E402
 
+VERSION = "2.11.0"
 WEB_DIR = os.path.join(HERE, "web")
 LOCK = threading.Lock()
+RATE_LOCK = threading.Lock()
+RATE_BUCKETS = OrderedDict()
+MAX_RATE_KEYS = 4096
+MAX_BODY_BYTES = 2 * 1024 * 1024
 LOCAL_HOSTS = {"127.0.0.1", "localhost", "::1"}
+
+SECURITY_HEADERS = {
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "no-referrer",
+    "Cross-Origin-Opener-Policy": "same-origin",
+    "Cross-Origin-Resource-Policy": "same-origin",
+    "Content-Security-Policy": (
+        "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
+        "img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'"
+    ),
+}
 
 MIME = {
     ".html": "text/html; charset=utf-8",
@@ -33,6 +52,27 @@ MIME = {
     ".svg": "image/svg+xml",
     ".css": "text/css; charset=utf-8",
 }
+
+
+class _PayloadTooLarge(Exception):
+    pass
+
+
+def _rate_allow(key, max_events=60, window_seconds=60):
+    now = time.time()
+    with RATE_LOCK:
+        existing = RATE_BUCKETS.get(key)
+        hits = [t for t in existing if now - t < window_seconds] if existing else []
+        if len(hits) >= max_events:
+            RATE_BUCKETS[key] = hits
+            RATE_BUCKETS.move_to_end(key)
+            return False
+        hits.append(now)
+        RATE_BUCKETS[key] = hits
+        RATE_BUCKETS.move_to_end(key)
+        while len(RATE_BUCKETS) > MAX_RATE_KEYS:
+            RATE_BUCKETS.popitem(last=False)
+        return True
 
 
 def _config_file():
@@ -112,6 +152,15 @@ class Handler(BaseHTTPRequestHandler):
             self.__class__.state = ServerState()
         return self.__class__.state
 
+    def _client_ip(self):
+        if self.client_address:
+            return str(self.client_address[0])
+        return "unknown"
+
+    def _send_security_headers(self):
+        for k, v in SECURITY_HEADERS.items():
+            self.send_header(k, v)
+
     def _is_authorized(self, parsed):
         st = self._app_state()
         if not st.auth_token:
@@ -119,20 +168,21 @@ class Handler(BaseHTTPRequestHandler):
         if parsed.path in ("/", "/index.html", "/manifest.json", "/sw.js", "/icon-512.png", "/healthz"):
             return True
         hdr = (self.headers.get("X-Vajra-Token") or "").strip()
-        qs = parse_qs(parsed.query).get("token", [""])[0].strip()
         bearer = self.headers.get("Authorization", "")
         if bearer.lower().startswith("bearer "):
             bearer = bearer[7:].strip()
         else:
             bearer = ""
-        for cand in (hdr, qs, bearer):
-            if cand and hmac.compare_digest(cand, st.auth_token):
+        expected = st.auth_token.encode("utf-8")
+        for cand in (hdr, bearer):
+            if cand and hmac.compare_digest(cand.encode("utf-8"), expected):
                 return True
         return False
 
     def _json(self, obj, code=200):
         raw = json.dumps(obj).encode("utf-8")
         self.send_response(code)
+        self._send_security_headers()
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(raw)))
         self.send_header("Cache-Control", "no-store")
@@ -144,6 +194,8 @@ class Handler(BaseHTTPRequestHandler):
             n = int(self.headers.get("Content-Length") or 0)
         except ValueError:
             n = 0
+        if n > MAX_BODY_BYTES:
+            raise _PayloadTooLarge("Request body exceeds 2 MB limit")
         if n <= 0:
             return {}
         try:
@@ -153,6 +205,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def _sse_start(self):
         self.send_response(200)
+        self._send_security_headers()
         self.send_header("Content-Type", "text/event-stream; charset=utf-8")
         self.send_header("Cache-Control", "no-cache")
         self.send_header("Connection", "close")
@@ -167,7 +220,10 @@ class Handler(BaseHTTPRequestHandler):
         parsed = urlparse(self.path)
         path = parsed.path
         if path == "/healthz":
-            return self._json({"ok": True, "version": "2.8.0"})
+            return self._json({"ok": True, "version": VERSION})
+        if path.startswith("/api/"):
+            if not _rate_allow("get:%s" % self._client_ip(), max_events=180, window_seconds=60):
+                return self._json({"error": "Rate limit exceeded"}, 429)
         if not self._is_authorized(parsed):
             return self._json({"error": "Token required (X-Vajra-Token)"}, 401)
 
@@ -205,7 +261,9 @@ class Handler(BaseHTTPRequestHandler):
             if fmt in ("md", "markdown"):
                 body = executor.metrics_markdown().encode("utf-8")
                 self.send_response(200)
+                self._send_security_headers()
                 self.send_header("Content-Type", "text/markdown; charset=utf-8")
+                self.send_header("Cache-Control", "no-store")
                 self.send_header("Content-Length", str(len(body)))
                 self.end_headers()
                 self.wfile.write(body)
@@ -214,8 +272,10 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/export/csv":
             body = executor.findings_csv().encode("utf-8")
             self.send_response(200)
+            self._send_security_headers()
             self.send_header("Content-Type", "text/csv; charset=utf-8")
             self.send_header("Content-Disposition", 'attachment; filename="vajra-findings.csv"')
+            self.send_header("Cache-Control", "no-store")
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             self.wfile.write(body)
@@ -229,8 +289,10 @@ class Handler(BaseHTTPRequestHandler):
             with open(info["path"], "rb") as f:
                 data = f.read()
             self.send_response(200)
+            self._send_security_headers()
             self.send_header("Content-Type", "application/zip")
             self.send_header("Content-Disposition", 'attachment; filename="%s"' % info["filename"])
+            self.send_header("Cache-Control", "no-store")
             self.send_header("Content-Length", str(len(data)))
             self.end_headers()
             self.wfile.write(data)
@@ -245,13 +307,19 @@ class Handler(BaseHTTPRequestHandler):
             return self._json({"path": p, "format": fmt, "content": content})
 
         rel = "index.html" if path == "/" else path.lstrip("/")
-        fp = os.path.abspath(os.path.join(WEB_DIR, rel))
-        if not fp.startswith(os.path.abspath(WEB_DIR)) or not os.path.isfile(fp):
+        web_root = os.path.realpath(WEB_DIR)
+        fp = os.path.realpath(os.path.join(web_root, rel))
+        try:
+            contained = os.path.commonpath([web_root, fp]) == web_root
+        except ValueError:
+            contained = False
+        if not contained or not os.path.isfile(fp):
             return self._json({"error": "not found"}, 404)
         _, ext = os.path.splitext(fp)
         with open(fp, "rb") as f:
             body = f.read()
         self.send_response(200)
+        self._send_security_headers()
         self.send_header("Content-Type", MIME.get(ext, "application/octet-stream"))
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-cache")
@@ -261,9 +329,14 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         parsed = urlparse(self.path)
         path = parsed.path
+        if not _rate_allow("post:%s" % self._client_ip(), max_events=60, window_seconds=60):
+            return self._json({"error": "Rate limit exceeded"}, 429)
         if not self._is_authorized(parsed):
             return self._json({"error": "Token required (X-Vajra-Token)"}, 401)
-        body = self._body()
+        try:
+            body = self._body()
+        except _PayloadTooLarge as exc:
+            return self._json({"error": str(exc)}, 413)
         st = self._app_state()
 
         if path == "/api/config":
@@ -294,6 +367,8 @@ class Handler(BaseHTTPRequestHandler):
             with LOCK:
                 val = str(body.get("value") or "").strip()
                 if body.get("action") == "add" and val:
+                    if executor._is_blocked_target(val):
+                        return self._json({"error": "Target is hard-blocked (metadata / reserved / link-local)."}, 400)
                     executor.scope_add(val)
                 elif body.get("action") == "remove" and val:
                     executor.scope_remove(val)
@@ -356,8 +431,8 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 res = executor.import_nmap_xml_string(xml_text)
                 return self._json({"ok": True, "summary": res})
-            except Exception as exc:
-                return self._json({"error": "Invalid Nmap XML: %s" % exc}, 400)
+            except Exception:
+                return self._json({"error": "Invalid Nmap XML payload."}, 400)
 
         if path == "/api/mission/start":
             mid = str(body.get("mission_id", "")).strip()
@@ -365,6 +440,9 @@ class Handler(BaseHTTPRequestHandler):
             if not missions.get_mission(mid):
                 return self._json({"error": "Unknown mission_id"}, 400)
             if target:
+                blocked, bmsg = executor.is_blocked(target)
+                if blocked or executor._is_blocked_target(target):
+                    return self._json({"error": bmsg or "Target is hard-blocked."}, 400)
                 executor.scope_add(target)
             return self._chat_flow(lambda: st.session.start_mission(mid, target, self._sse))
 
@@ -396,8 +474,8 @@ class Handler(BaseHTTPRequestHandler):
             except VajraError as e:
                 self._sse({"t": "error", "message": str(e)})
                 self._sse({"t": "done"})
-            except Exception as e:
-                self._sse({"t": "error", "message": "Server error: %s" % e})
+            except Exception:
+                self._sse({"t": "error", "message": "Internal server error."})
                 self._sse({"t": "done"})
 
 
@@ -415,10 +493,10 @@ def serve(host="127.0.0.1", port=8080):
     httpd = create_server(host=host, port=port)
     actual_port = httpd.server_address[1]
     url = "http://%s:%d" % ("127.0.0.1" if host == "0.0.0.0" else host, actual_port)
-    print("\n⚡ VAJRA v2.6 (Operation Vajra) Web UI live: %s" % url)
+    print("\n⚡ VAJRA v%s (Operation Vajra) Web UI live: %s" % (VERSION, url))
     if httpd.app_state.auth_token:
         print("🔑 Auth token (LAN mode): %s" % httpd.app_state.auth_token)
-        print("   Open with: %s/?token=%s" % (url, httpd.app_state.auth_token))
+        print("   Open with: %s/#token=%s" % (url, httpd.app_state.auth_token))
     print("📱 Phone browser mein kholo -> 'Add to Home Screen' -> app ban jayega!\n")
     try:
         import subprocess

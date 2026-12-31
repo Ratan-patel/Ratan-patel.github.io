@@ -1524,45 +1524,132 @@ def audit_pqc_workspace(rel_dir: str, cwd: str, max_hits: int = 40) -> list[dict
     patterns = (
         ("md5", re.compile(r"\bmd5\b", re.I)),
         ("sha1", re.compile(r"\bsha-?1\b", re.I)),
-        ("tls-legacy", re.compile(r"\btlsv?1(?:\.[01])?(?!\.\d)\b", re.I)),
-        ("rsa-weak", re.compile(r"\brsa[-_ ]?(?:1024|2048)\b", re.I)),
-        ("rc4-3des", re.compile(r"\b(?:rc4|3des|des-cbc)\b", re.I)),
+        ("ssl-legacy", re.compile(r"\bssl(?:v|\s+|[-_])?[23](?:\.0)?\b", re.I)),
+        ("tls-legacy", re.compile(r"\btls(?:v|\s+|[-_])?1(?:\.[01])?(?!\.\d)\b", re.I)),
+        ("rsa-weak", re.compile(r"\brsa[-_ ]?(?:1024|2048|3072|4096)\b", re.I)),
+        ("ec-dh-classic", re.compile(r"(?<![A-Za-z0-9])(?:ecdsa|ecdh|dhparam|dhe-rsa|x25519(?!\s*ml-?kem)|ed25519|secp256r1|prime256v1|p-256)(?![A-Za-z0-9])", re.I)),
+        ("rc4-3des", re.compile(r"\b(?:rc4|3des|des-cbc|tripledes|desede)\b", re.I)),
     )
-    root = os.path.normpath(os.path.join(cwd, rel_dir))
+    base = os.path.realpath(cwd)
+    root = os.path.realpath(os.path.join(base, rel_dir))
     hits: list[dict] = []
+    try:
+        if os.path.commonpath([base, root]) != base:
+            return hits
+    except ValueError:
+        return hits
     if not os.path.isdir(root):
         return hits
+    skip_dirs = {".git", "node_modules", "__pycache__", "build", ".gradle", ".venv", "venv", "dist", "target"}
     for dirpath, dirnames, filenames in os.walk(root):
-        dirnames[:] = [d for d in dirnames if d not in (".git", "node_modules", "__pycache__", "build", ".gradle")]
+        dirnames[:] = [d for d in dirnames if d not in skip_dirs]
         for fn in filenames:
             if not fn.endswith((".py", ".js", ".ts", ".conf", ".yaml", ".yml", ".json", ".sh", ".env", ".txt")):
                 continue
             fpath = os.path.join(dirpath, fn)
-            rel = os.path.relpath(fpath, cwd)
+            real_fpath = os.path.realpath(fpath)
             try:
-                with open(fpath, "r", encoding="utf-8", errors="ignore") as fh:
+                if os.path.commonpath([base, real_fpath]) != base:
+                    continue
+                if os.path.getsize(real_fpath) > 512_000:
+                    continue
+                rel = os.path.relpath(real_fpath, base)
+                with open(real_fpath, "r", encoding="utf-8", errors="ignore") as fh:
                     for ln, line in enumerate(fh, 1):
                         for rule, rx in patterns:
                             if rx.search(line):
                                 hits.append({"file": rel, "line": ln, "rule": rule})
                                 if len(hits) >= max_hits:
                                     return hits
-            except OSError:
+            except (OSError, ValueError):
                 pass
     return hits
 
 
+def _strip_comments_inline(text: str) -> str:
+    src = str(text or "")
+    out: list[str] = []
+    i, n, in_str = 0, len(src), None
+    while i < n:
+        ch = src[i]
+        if in_str:
+            out.append(ch)
+            if ch == "\\" and i + 1 < n:
+                out.append(src[i + 1])
+                i += 2
+                continue
+            if ch == in_str:
+                in_str = None
+            i += 1
+            continue
+        if ch in ('"', "'"):
+            in_str = ch
+            out.append(ch)
+            i += 1
+            continue
+        if ch == "/" and i + 1 < n and src[i + 1] == "*":
+            end = src.find("*/", i + 2)
+            if end == -1:
+                break
+            out.append("\n" * src[i:end + 2].count("\n"))
+            i = end + 2
+            continue
+        if ch == "/" and i + 1 < n and src[i + 1] == "/":
+            if (src[i - 1] if i > 0 else "\n") != ":":
+                nl = src.find("\n", i + 2)
+                if nl == -1:
+                    break
+                i = nl
+                continue
+        if ch == "#" and (src[i - 1] if i > 0 else "\n") in ("\n", "\r", " ", "\t", ";"):
+            nl = src.find("\n", i + 1)
+            if nl == -1:
+                break
+            i = nl
+            continue
+        out.append(ch)
+        i += 1
+    return "".join(out)
+
+
 def audit_mcp_2026_text(text: str) -> dict:
     """Check an MCP config snippet against MCP 2026-07-28 stateless security controls."""
+    cleaned = _strip_comments_inline(text)
+    neg_rx = re.compile(
+        r"(?:^|[\s,(;{])(?:no|not|without|never|disable[ds]?|disallow(?:ed)?|forbid(?:den|s)?|reject(?:ed|s)?|remove[ds]?|block(?:ed)?)\b"
+        r"[\s:=-]*(?:[A-Za-z0-9_.-]+\s+){0,2}$",
+        re.I,
+    )
+    dis_rx = re.compile(r"^\s*[:=]\s*['\"]?(?:false|0|no|off|none|null|disabled?)['\"]?(?:\s|$|[,;}])", re.I)
+
+    def _active(rx_pat: str) -> bool:
+        for m in re.finditer(rx_pat, cleaned, re.I):
+            ls = cleaned.rfind("\n", 0, m.start()) + 1
+            pref = cleaned[ls:m.start()]
+            le = cleaned.find("\n", m.end())
+            tail = cleaned[m.end():] if le == -1 else cleaned[m.end():le]
+            if not neg_rx.search(pref) and not dis_rx.match(tail):
+                return True
+        return False
+
     issues = []
-    if re.search(r"Mcp-Session-Id", text, re.I):
+    if _active(r"\bMcp-Session-Id\b"):
         issues.append("legacy Mcp-Session-Id (removed in 2026-07-28)")
-    if not re.search(r"oauth\s*2\.1|pkce", text, re.I):
+    if not (re.search(r"oauth\s*2\.1", cleaned, re.I) and re.search(r"\bpkce\b", cleaned, re.I)):
         issues.append("missing OAuth 2.1 + PKCE")
-    if not re.search(r"\biss\b|rfc\s*9207", text, re.I):
+    if not re.search(r"\biss\b|rfc\s*9207", cleaned, re.I):
         issues.append("missing RFC 9207 'iss' validation")
-    if not re.search(r"Mcp-Method|Mcp-Name", text, re.I):
-        issues.append("missing Mcp-Method / Mcp-Name headers")
+    if not (re.search(r"\bMcp-Method\b", cleaned, re.I) and re.search(r"\bMcp-Name\b", cleaned, re.I)):
+        issues.append("missing Mcp-Method + Mcp-Name headers")
+    if _active(r"\b(?:implicit|password\s+grant)\b"):
+        issues.append("deprecated implicit/password grant")
+    no_mime = re.sub(r"\*/\*", "", cleaned)
+    if (
+        _active(r"\ballow_all\b(?:\s*[:=]\s*['\"]?(?:true|1|yes)['\"]?)?")
+        or _active(r"\bshell\s*[:=]\s*['\"]?(?:true|1|yes)['\"]?")
+        or re.search(r"\b(?:scopes?|permissions?|allowed_origins?|access-control-allow-origin|tools?|resources?)\s*[:=]\s*['\"\[]?\s*\*(?!\/)", no_mime, re.I)
+    ):
+        issues.append("over-broad allow_all / wildcard / shell=true scope")
     return {"spec": "MCP 2026-07-28", "compliant": not issues, "issues": issues}
 
 
@@ -1965,10 +2052,27 @@ def _slash_command(agent: Agent, line: str, session: str):
                 print(f"  - {h['file']}:{h['line']} [{h['rule']}]")
     elif cmd in ("/mcp-audit", "/mcp"):
         target = rest[0] if rest else ""
-        if target and os.path.isfile(os.path.join(agent.cwd, target)):
-            txt = open(os.path.join(agent.cwd, target), encoding="utf-8", errors="ignore").read()
-        else:
-            txt = " ".join(rest)
+        txt = " ".join(rest)
+        if target:
+            base = os.path.realpath(agent.cwd)
+            candidate = os.path.realpath(os.path.join(base, target))
+            try:
+                inside = os.path.commonpath([base, candidate]) == base
+            except ValueError:
+                inside = False
+            if not inside and (os.path.isabs(target) or ".." in target.split(os.sep) or os.sep in target):
+                print(red("refused: path escapes workspace directory."))
+                return True
+            if inside and os.path.isfile(candidate):
+                try:
+                    if os.path.getsize(candidate) > 512_000:
+                        print(red("refused: file exceeds 512 KB limit."))
+                        return True
+                    with open(candidate, "r", encoding="utf-8", errors="ignore") as fh:
+                        txt = fh.read(512_000)
+                except OSError as exc:
+                    print(red(f"cannot read file: {exc}"))
+                    return True
         res = audit_mcp_2026_text(txt)
         print(green("MCP 2026-07-28 COMPLIANT") if res["compliant"] else yellow("MCP 2026-07-28 issues: " + "; ".join(res["issues"])))
     elif cmd == "/cve-triage":

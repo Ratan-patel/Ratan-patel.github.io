@@ -115,6 +115,17 @@ def _is_ip(host: str) -> bool:
         return False
 
 
+def _unwrap_ip(ip: ipaddress.IPv4Address | ipaddress.IPv6Address):
+    mapped = getattr(ip, "ipv4_mapped", None)
+    return mapped if mapped is not None else ip
+
+
+def _unwrap_network(net: ipaddress.IPv4Network | ipaddress.IPv6Network):
+    if net.version == 6 and net.network_address.ipv4_mapped is not None and net.prefixlen >= 96:
+        return ipaddress.ip_network(f"{net.network_address.ipv4_mapped}/{net.prefixlen - 96}", strict=False)
+    return net
+
+
 # ---------------------------------------------------------------------------
 # Match
 # ---------------------------------------------------------------------------
@@ -127,8 +138,14 @@ def host_matches(host: str, pattern: str) -> bool:
         return True
     if "/" in pattern:  # CIDR pattern
         try:
-            net = ipaddress.ip_network(pattern, strict=False)
-            return _is_ip(host) and ipaddress.ip_address(host) in net
+            net = _unwrap_network(ipaddress.ip_network(pattern, strict=False))
+            if "/" in host:
+                tnet = _unwrap_network(ipaddress.ip_network(host, strict=False))
+                return tnet.version == net.version and tnet.subnet_of(net)
+            if not _is_ip(host):
+                return False
+            ip = _unwrap_ip(ipaddress.ip_address(host))
+            return ip.version == net.version and ip in net
         except ValueError:
             return False
     if pattern.startswith("*."):
@@ -139,15 +156,30 @@ def host_matches(host: str, pattern: str) -> bool:
     return host == pattern
 
 
-def _in_networks(host: str, networks: tuple[str, ...]) -> bool:
-    if not _is_ip(host):
+def _in_networks(host_or_cidr: str, networks: tuple[str, ...]) -> bool:
+    candidate = (host_or_cidr or "").strip().strip("[]")
+    if not candidate:
         return False
-    ip = ipaddress.ip_address(host)
-    if getattr(ip, "ipv4_mapped", None) is not None:
-        ip = ip.ipv4_mapped
-    for net in networks:
+    if "/" in candidate:
         try:
-            if ip in ipaddress.ip_network(net, strict=False):
+            net = _unwrap_network(ipaddress.ip_network(candidate, strict=False))
+        except ValueError:
+            return False
+        for raw_net in networks:
+            try:
+                bnet = ipaddress.ip_network(raw_net, strict=False)
+                if net.version == bnet.version and net.overlaps(bnet):
+                    return True
+            except ValueError:
+                continue
+        return False
+    if not _is_ip(candidate):
+        return False
+    ip = _unwrap_ip(ipaddress.ip_address(candidate))
+    for raw_net in networks:
+        try:
+            bnet = ipaddress.ip_network(raw_net, strict=False)
+            if ip.version == bnet.version and ip in bnet:
                 return True
         except ValueError:
             continue
@@ -157,11 +189,15 @@ def _in_networks(host: str, networks: tuple[str, ...]) -> bool:
 def is_private(host: str) -> bool:
     if host in LOCAL_NAMES:
         return True
+    if "/" in host:
+        try:
+            net = _unwrap_network(ipaddress.ip_network(host, strict=False))
+            return net.is_private or net.is_loopback
+        except ValueError:
+            return False
     if not _is_ip(host):
         return False
-    ip = ipaddress.ip_address(host)
-    if getattr(ip, "ipv4_mapped", None) is not None:
-        ip = ip.ipv4_mapped
+    ip = _unwrap_ip(ipaddress.ip_address(host))
     return ip.is_private or ip.is_loopback
 
 
@@ -176,17 +212,18 @@ def check(raw_target: str, section: str, *, roe_ok_without: bool = False) -> Dec
         return Decision(False, raw_target, "", str(exc), section=section, code="invalid")
 
     host = target.host
+    block_candidate = target.raw.lower() if target.is_cidr else host
 
-    # 1) hard block — kabhi nahi
-    if host in BLOCKED_HOSTS or _in_networks(host, BLOCKED_NETWORKS):
+    # 1) hard block — kabhi nahi (checks CIDR overlap + ipv4_mapped)
+    if host in BLOCKED_HOSTS or _in_networks(block_candidate, BLOCKED_NETWORKS):
         return Decision(
             False, host, target.url,
-            f"'{host}' hard-blocked hai (cloud metadata / link-local / reserved range). Yeh rule override nahi hota.",
+            f"'{block_candidate}' hard-blocked hai (cloud metadata / link-local / reserved range). Yeh rule override nahi hota.",
             section=section, code="blocked", target=target,
         )
 
     # 2) internet / private ranges
-    private = is_private(host)
+    private = is_private(block_candidate)
     if private and not settings.allow_private_ranges:
         return Decision(False, host, target.url, "Private/local targets disabled hain (SUPERAGENT_ALLOW_PRIVATE_RANGES=0).",
                         section=section, code="blocked", target=target)

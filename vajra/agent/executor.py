@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-VAJRA v2.5 (Operation Vajra) — Safe Command Executor, Scope Guard,
+VAJRA v2.11.0 (Operation Vajra) — Safe Command Executor, Scope Guard,
 SHA-256 Hash-Chained Audit Ledger, Findings Store, Session Store,
 Passive HTTP/TLS Probe, Nmap XML Correlator, and Report Generator.
 """
@@ -14,6 +14,7 @@ import os
 import queue
 import re
 import shlex
+import signal
 import socket
 import ssl
 import subprocess
@@ -62,7 +63,13 @@ PRIVATE_RE = re.compile(
     re.I,
 )
 TARGET_RE = re.compile(
-    r"\b((?:\d{1,3}\.){3}\d{1,3}(?:/\d{1,2})?|(?:[a-zA-Z0-9-]+\.)+[a-zA-Z]{2,24})\b"
+    r"(?:(?<=://)|(?<=@))\b(\d{7,10}|0x[0-9a-fA-F]{6,8})\b"
+    r"|\b(0x[0-9a-fA-F]{7,8})\b"
+    r"|\b((?:(?:0x[0-9a-fA-F]+|\d{1,3})\.){1,3}(?:0x[0-9a-fA-F]+|\d+)(?:/\d{1,2})?)\b"
+    r"|((?:::ffff:)?(?:\d{1,3}\.){3}\d{1,3}(?:/\d{1,3})?)"
+    r"|\b((?:[a-zA-Z0-9-]+\.)+[a-zA-Z]{2,24})\b"
+    r"|(\b(?:fe80|fc[0-9a-f]{2}|fd[0-9a-f]{2}|ff[0-9a-f]{2})::[0-9a-f:]*\b|::1\b)",
+    re.I,
 )
 
 BLOCKED_HOSTS = {
@@ -80,6 +87,8 @@ BLOCKED_NETWORKS = (
     ipaddress.ip_network("240.0.0.0/4"),
     ipaddress.ip_network("fe80::/10"),
     ipaddress.ip_network("fc00::/7"),
+    ipaddress.ip_network("ff00::/8"),
+    ipaddress.ip_network("::/128"),
 )
 
 DESTRUCTIVE_PATTERNS = [
@@ -98,6 +107,15 @@ DESTRUCTIVE_PATTERNS = [
 
 SEVERITIES = ("critical", "high", "medium", "low", "info")
 _CHAIN_LOCK = threading.Lock()
+_SENSITIVE_ENV_EXACT = {
+    "VAJRA_TOKEN",
+    "APP_PASSWORD",
+    "SUPERAGENT_API_TOKEN",
+    "SUPERAGENT_MOBILE_TOKEN",
+    "HF_TOKEN",
+    "HUGGINGFACE_TOKEN",
+}
+_SENSITIVE_ENV_SUFFIXES = ("_API_KEY", "_TOKEN", "_SECRET", "_PASSWORD", "_CREDENTIALS")
 
 
 # ---------------------------------------------------------------- scope
@@ -146,27 +164,77 @@ def _base_command(cmd):
 
 def extract_targets(cmd):
     found = set()
-    for m in TARGET_RE.findall(cmd or ""):
-        found.add(m.lower().strip(".,;:"))
+    for match in TARGET_RE.findall(cmd or ""):
+        token = next((g for g in match if g), "")
+        if token:
+            found.add(token.lower().strip(".,;:[]"))
     return sorted(found)
 
 
+def _parse_obfuscated_ipv4(host):
+    """Parse decimal, hex (0x...), octal (0...), and shorthand dotted IPv4 notations."""
+    s = (host or "").strip()
+    if not s:
+        return None
+    # Single integer notation (decimal, hex, octal)
+    if "." not in s and ":" not in s:
+        try:
+            if s.lower().startswith("0x"):
+                val = int(s, 16)
+            elif s.startswith("0") and len(s) > 1 and s.isdigit():
+                val = int(s, 8)
+            elif s.isdigit():
+                val = int(s, 10)
+            else:
+                return None
+            if 0 <= val <= 0xFFFFFFFF:
+                return ipaddress.IPv4Address(val)
+        except ValueError:
+            return None
+    # Dotted inet_aton style (supports hex/octal octets and 2/3-part forms)
+    if re.fullmatch(r"(?:0x[0-9a-fA-F]+|\d+)(?:\.(?:0x[0-9a-fA-F]+|\d+)){1,3}", s):
+        try:
+            packed = socket.inet_aton(s)
+            return ipaddress.IPv4Address(packed)
+        except OSError:
+            return None
+    return None
+
+
+def _unwrap_ip(ip):
+    mapped = getattr(ip, "ipv4_mapped", None)
+    return mapped if mapped is not None else ip
+
+
+def _unwrap_network(net):
+    if net.version == 6 and net.network_address.ipv4_mapped is not None and net.prefixlen >= 96:
+        return ipaddress.ip_network("%s/%d" % (net.network_address.ipv4_mapped, net.prefixlen - 96), strict=False)
+    return net
+
+
 def _is_blocked_target(target):
-    host = target.split("/")[0].lower().strip().strip("[]").rstrip(".")
-    if host in BLOCKED_HOSTS:
+    raw = (target or "").lower().strip().strip("[]").rstrip(".")
+    if not raw:
+        return False
+    host_part = raw.split("/", 1)[0]
+    if raw in BLOCKED_HOSTS or host_part in BLOCKED_HOSTS:
         return True
+    # Check CIDR networks FIRST so supernets like 169.0.0.0/8 or 0.0.0.0/0 cannot bypass!
+    if "/" in raw:
+        try:
+            net = _unwrap_network(ipaddress.ip_network(raw, strict=False))
+            return any(net.version == b.version and net.overlaps(b) for b in BLOCKED_NETWORKS)
+        except ValueError:
+            pass
     try:
-        ip = ipaddress.ip_address(host)
-        if getattr(ip, "ipv4_mapped", None) is not None:
-            ip = ip.ipv4_mapped
-        return any(ip in net for net in BLOCKED_NETWORKS)
+        ip = _unwrap_ip(ipaddress.ip_address(host_part))
+        return any(ip.version == net.version and ip in net for net in BLOCKED_NETWORKS)
     except ValueError:
         pass
-    try:
-        net = ipaddress.ip_network(target, strict=False)
-        return any(net.overlaps(b) for b in BLOCKED_NETWORKS)
-    except ValueError:
-        return False
+    obf_ip = _parse_obfuscated_ipv4(host_part)
+    if obf_ip is not None:
+        return any(obf_ip.version == net.version and obf_ip in net for net in BLOCKED_NETWORKS)
+    return False
 
 
 def _match_scope_entry(target, entry):
@@ -179,11 +247,12 @@ def _match_scope_entry(target, entry):
         return target == suffix or target.endswith("." + suffix)
     if "/" in entry:
         try:
-            net = ipaddress.ip_network(entry, strict=False)
+            net = _unwrap_network(ipaddress.ip_network(entry, strict=False))
             if "/" in target:
-                tnet = ipaddress.ip_network(target, strict=False)
-                return tnet.subnet_of(net) if tnet.version == net.version else False
-            return ipaddress.ip_address(target) in net
+                tnet = _unwrap_network(ipaddress.ip_network(target, strict=False))
+                return tnet.version == net.version and tnet.subnet_of(net)
+            ip = _unwrap_ip(ipaddress.ip_address(target))
+            return ip.version == net.version and ip in net
         except ValueError:
             return False
     return target == entry or target.endswith("." + entry)
@@ -500,6 +569,75 @@ def import_nmap_xml(xml_path):
 
 
 # ---------------------------------------------------------------- built-in probe
+def _is_private_or_loopback_ip(ip_obj):
+    ip = _unwrap_ip(ip_obj)
+    return ip.is_private or ip.is_loopback
+
+
+def _validate_probe_url(url, scope):
+    parsed = urllib.parse.urlsplit(url)
+    if parsed.scheme not in ("http", "https"):
+        raise ValueError("Unsupported URL scheme: %s (only http/https allowed)" % parsed.scheme)
+    host = (parsed.hostname or "").strip().strip("[]").rstrip(".")
+    if not host:
+        raise ValueError("Invalid target URL: %s" % url)
+
+    blocked, bmsg = is_blocked(host)
+    if blocked or _is_blocked_target(host):
+        raise ValueError(bmsg or ("BLOCKED: %s is a restricted address." % host))
+
+    host_low = host.lower()
+    in_scope = any(_match_scope_entry(host_low, s) for s in scope)
+    is_literal_private = bool(PRIVATE_RE.match(host_low))
+    if not in_scope and not is_literal_private:
+        raise PermissionError(
+            "Target '%s' is out of scope. Add it via '/scope add %s' first." % (host, host)
+        )
+
+    # DNS resolution check to block rebinding to metadata or unexpected private IPs
+    port = parsed.port or (443 if parsed.scheme == "https" else 80)
+    is_ip_literal = False
+    try:
+        ipaddress.ip_address(host_low)
+        is_ip_literal = True
+    except ValueError:
+        is_ip_literal = False
+
+    if not is_ip_literal:
+        try:
+            infos = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
+        except OSError:
+            infos = []
+        for info in infos:
+            resolved = info[4][0]
+            if _is_blocked_target(resolved):
+                raise ValueError("BLOCKED: '%s' resolved to restricted address %s." % (host, resolved))
+            try:
+                res_ip = _unwrap_ip(ipaddress.ip_address(resolved))
+                if _is_private_or_loopback_ip(res_ip) and not any(_match_scope_entry(resolved, s) for s in scope):
+                    raise ValueError("BLOCKED: '%s' resolved to private/loopback IP %s (DNS rebinding guard)." % (host, resolved))
+            except ValueError as ve:
+                if "BLOCKED:" in str(ve):
+                    raise
+    return parsed, host
+
+
+class _SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
+    def __init__(self, scope, max_redirects=5):
+        super().__init__()
+        self._scope = scope
+        self._max_redirects = max_redirects
+        self._count = 0
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        self._count += 1
+        if self._count > self._max_redirects:
+            raise ValueError("Too many redirects (max %d)." % self._max_redirects)
+        next_url = urllib.parse.urljoin(req.full_url, newurl)
+        _validate_probe_url(next_url, self._scope)
+        return super().redirect_request(req, fp, code, msg, headers, next_url)
+
+
 def passive_http_probe(target, timeout=10, auto_record=False):
     """Scope-verified pure-Python HTTP security header & TLS posture probe."""
     raw = (target or "").strip()
@@ -507,30 +645,23 @@ def passive_http_probe(target, timeout=10, auto_record=False):
         raise ValueError("Target URL or hostname required.")
     if not raw.startswith(("http://", "https://")):
         raw = "https://" + raw
-    parsed = urllib.parse.urlsplit(raw)
-    host = parsed.hostname or ""
-    if not host:
-        raise ValueError("Invalid target URL: %s" % target)
-
-    blocked, bmsg = is_blocked(host)
-    if blocked:
-        audit("probe_blocked", "%s => %s" % (raw, bmsg))
-        raise ValueError(bmsg)
 
     scope = [s.lower() for s in scope_list()]
-    in_scope = any(_match_scope_entry(host.lower(), s) for s in scope)
-    if not in_scope and not PRIVATE_RE.match(host.lower()):
-        raise PermissionError(
-            "Target '%s' is out of scope. Add it via '/scope add %s' first." % (host, host)
-        )
+    try:
+        parsed, host = _validate_probe_url(raw, scope)
+    except ValueError as exc:
+        if "BLOCKED:" in str(exc):
+            audit("probe_blocked", "%s => %s" % (raw, exc))
+        raise
 
     audit("passive_probe", raw)
-    req = urllib.request.Request(raw, method="GET", headers={"User-Agent": "OperationVajra/2.5"})
+    req = urllib.request.Request(raw, method="GET", headers={"User-Agent": "OperationVajra/2.11.0"})
+    opener = urllib.request.build_opener(_SafeRedirectHandler(scope))
     status = 0
     hdrs = {}
     final_url = raw
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        with opener.open(req, timeout=timeout) as resp:
             status = getattr(resp, "status", 200)
             final_url = resp.geturl()
             hdrs = {k.lower(): v for k, v in resp.headers.items()}
@@ -553,12 +684,14 @@ def passive_http_probe(target, timeout=10, auto_record=False):
     score = round(len(present) * 100 / len(sec_checks))
 
     tls_info = {}
-    if parsed.scheme == "https":
-        port = parsed.port or 443
+    final_parsed = urllib.parse.urlsplit(final_url)
+    tls_host = (final_parsed.hostname or host).strip("[]")
+    if final_parsed.scheme == "https":
+        port = final_parsed.port or 443
         try:
             ctx = ssl.create_default_context()
-            with socket.create_connection((host, port), timeout=timeout) as sock:
-                with ctx.wrap_socket(sock, server_hostname=host) as ssock:
+            with socket.create_connection((tls_host, port), timeout=timeout) as sock:
+                with ctx.wrap_socket(sock, server_hostname=tls_host) as ssock:
                     cert = ssock.getpeercert() or {}
                     tls_info = {
                         "protocol": ssock.version(),
@@ -633,8 +766,8 @@ def _build_sarif(findings, scope, chain):
         "runs": [{
             "tool": {
                 "driver": {
-                    "name": "Operation Vajra (VAJRA v2.8)",
-                    "version": "2.8.0",
+                    "name": "Operation Vajra (VAJRA v2.11)",
+                    "version": "2.11.0",
                     "informationUri": "https://ratan-patel.github.io/vajra.html",
                     "rules": rules,
                 }
@@ -650,13 +783,13 @@ def _build_sarif(findings, scope, chain):
 
 
 def export_evidence_zip():
-    """Bundle findings, scope, audit ledger & generated reports into a portable ZIP."""
+    """Bundle findings, scope, audit ledger (incl. hash-chained audit.jsonl) & generated reports into a portable ZIP."""
     home = vajra_home()
     ts = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
     zip_name = "vajra-evidence-bundle-%s.zip" % ts
     zip_path = os.path.join(home, zip_name)
     files_added = []
-    include_names = ("audit.log", "findings.json", "scope.json")
+    include_names = ("audit.log", "audit.jsonl", "findings.json", "scope.json")
     with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
         for fn in include_names:
             full = os.path.join(home, fn)
@@ -689,7 +822,7 @@ def metrics_summary():
         sev[s if s in sev else "info"] += 1
     tools = registry.all_with_status()
     return {
-        "version": "2.8.0",
+        "version": "2.11.0",
         "tools_total": len(tools),
         "tools_installed": sum(1 for t in tools if t["installed"]),
         "missions_total": len(missions.list_missions()),
@@ -748,7 +881,7 @@ def doctor_summary():
     tools = registry.all_with_status()
     installed = [t["name"] for t in tools if t["installed"]]
     return {
-        "version": "2.8.0",
+        "version": "2.11.0",
         "home": vajra_home(),
         "audit": verify_audit(),
         "scope_count": len(scope_list()),
@@ -788,7 +921,7 @@ def generate_report(fmt="md"):
     if fmt == "json":
         path = _path("report_%s.json" % now.strftime("%Y%m%d_%H%M%S"))
         payload = {
-            "tool": "Operation Vajra v2.8.0",
+            "tool": "Operation Vajra v2.11.0",
             "generated": now.strftime("%Y-%m-%dT%H:%M:%S"),
             "scope": scope,
             "audit": chain,
@@ -928,6 +1061,18 @@ code{font-family:ui-monospace,Menlo,monospace;color:#00d4ff;font-size:12px;word-
 
 
 # ---------------------------------------------------------------- run
+def _build_scrubbed_env():
+    env = {}
+    for k, v in os.environ.items():
+        ku = k.upper()
+        if ku in _SENSITIVE_ENV_EXACT or ku.endswith(_SENSITIVE_ENV_SUFFIXES):
+            continue
+        env[k] = v
+    env.setdefault("PYTHONUNBUFFERED", "1")
+    env.setdefault("TERM", "dumb")
+    return env
+
+
 def run(cmd, timeout=180, on_line=None):
     """
     Shell command execute karo aur live line-by-line callback do.
@@ -942,9 +1087,7 @@ def run(cmd, timeout=180, on_line=None):
 
     t0 = time.time()
     audit("exec", cmd)
-    env = os.environ.copy()
-    env.setdefault("PYTHONUNBUFFERED", "1")
-    env.setdefault("TERM", "dumb")
+    env = _build_scrubbed_env()
 
     try:
         proc = subprocess.Popen(
@@ -956,6 +1099,7 @@ def run(cmd, timeout=180, on_line=None):
             errors="replace",
             bufsize=1,
             env=env,
+            start_new_session=True,
         )
     except Exception as e:
         return {"rc": -1, "output": str(e), "timed_out": False, "duration": 0.0, "blocked": False}
@@ -981,9 +1125,15 @@ def run(cmd, timeout=180, on_line=None):
         if time.time() - t0 > timeout:
             timed_out = True
             try:
-                proc.kill()
-            except Exception:
-                pass
+                if hasattr(os, "killpg"):
+                    os.killpg(proc.pid, signal.SIGKILL)
+                else:
+                    proc.kill()
+            except (ProcessLookupError, OSError):
+                try:
+                    proc.kill()
+                except Exception:
+                    pass
             break
         try:
             item = q.get(timeout=0.15)

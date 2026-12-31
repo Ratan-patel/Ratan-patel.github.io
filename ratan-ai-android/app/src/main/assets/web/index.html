@@ -190,7 +190,7 @@
       <div class="brand">
         <button type="button" class="ghost mobile-only" id="btn-open-side" aria-label="Open sessions">☰</button>
         <div>
-          <h1>🤖 Ratan AI <span style="color:var(--mint);font-weight:500;">v2 Workbench</span></h1>
+          <h1>🤖 Ratan AI <span style="color:var(--mint);font-weight:500;">v2.3 Workbench</span></h1>
           <small>Auto-Failover · SSE Streaming · OWASP ASI03 Secret Guard</small>
         </div>
       </div>
@@ -328,7 +328,7 @@
   <script>
     "use strict";
     const PROVIDERS = {
-      auto: { label: "Ratan Auto AI (Built-In)", kind: "vercel", url: "https://ratan-patel.vercel.app/api/chat", backupUrl: "https://free-super-agent-ratan.vercel.app/api/chat", model: "gemini-4-hydrogen", needsKey: false, isPublic: true },
+      auto: { label: "Ratan Auto AI (Built-In)", kind: "vercel", url: "https://free-super-agent-ratan.vercel.app/api/chat", backupUrl: "https://ratan-patel.vercel.app/api/chat", model: "gemini-3.5-flash-lite", needsKey: false, isPublic: true },
       free: { label: "Free Auto (Pollinations)", kind: "openai", url: "https://text.pollinations.ai/openai/v1/chat/completions", model: "openai", needsKey: false, isPublic: true },
       llm7: { label: "LLM7 Free", kind: "openai", url: "https://api.llm7.io/v1/chat/completions", model: "gpt-oss:20b", needsKey: false, isPublic: true },
       groq: { label: "Groq", kind: "openai", url: "https://api.groq.com/openai/v1/chat/completions", model: "openai/gpt-oss-120b", needsKey: true, isPublic: false },
@@ -527,11 +527,18 @@
       container.querySelectorAll(".copy-code-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           const code = btn.parentElement.querySelector("code");
-          if (code && navigator.clipboard) {
-            navigator.clipboard.writeText(code.textContent || "");
+          if (!code || !navigator.clipboard) {
+            btn.textContent = "Unavailable";
+            setTimeout(() => { btn.textContent = "Copy"; }, 1200);
+            return;
+          }
+          navigator.clipboard.writeText(code.textContent || "").then(() => {
             btn.textContent = "Copied!";
             setTimeout(() => { btn.textContent = "Copy"; }, 1200);
-          }
+          }).catch(() => {
+            btn.textContent = "Copy failed";
+            setTimeout(() => { btn.textContent = "Copy"; }, 1500);
+          });
         });
       });
     }
@@ -565,9 +572,18 @@
         const copyBtn = document.createElement("button");
         copyBtn.type = "button"; copyBtn.className = "ghost"; copyBtn.textContent = "Copy";
         copyBtn.addEventListener("click", () => {
-          if (navigator.clipboard) navigator.clipboard.writeText(msg.content || "");
-          copyBtn.textContent = "Copied!";
-          setTimeout(() => { copyBtn.textContent = "Copy"; }, 1100);
+          if (!navigator.clipboard) {
+            copyBtn.textContent = "Unavailable";
+            setTimeout(() => { copyBtn.textContent = "Copy"; }, 1200);
+            return;
+          }
+          navigator.clipboard.writeText(msg.content || "").then(() => {
+            copyBtn.textContent = "Copied!";
+            setTimeout(() => { copyBtn.textContent = "Copy"; }, 1100);
+          }).catch(() => {
+            copyBtn.textContent = "Copy failed";
+            setTimeout(() => { copyBtn.textContent = "Copy"; }, 1500);
+          });
         });
         meta.appendChild(copyBtn);
         if (index === total - 1 && !abortCtrl) {
@@ -652,6 +668,18 @@
     }
 
     async function callTarget(target, messages, mode, useStream, signal, onDelta) {
+      const reqCtrl = new AbortController();
+      let timedOut = false;
+      const timer = setTimeout(() => {
+        timedOut = true;
+        reqCtrl.abort();
+      }, 20000);
+      const onParentAbort = () => reqCtrl.abort();
+      if (signal) {
+        if (signal.aborted) reqCtrl.abort();
+        else signal.addEventListener("abort", onParentAbort, { once: true });
+      }
+      try {
       if (target.kind === "vercel") {
         const vMode = mode === "agentic" ? "agentic" : (mode === "code" || mode === "whitehat" || mode === "ir" ? "security" : "general");
         const res = await fetch(target.url, {
@@ -661,7 +689,7 @@
             mode: vMode,
             messages: messages.slice(-12).map((m) => ({ role: m.role, parts: [{ type: "text", text: m.content }] }))
           }),
-          signal
+          signal: reqCtrl.signal
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error((data && data.error) || `HTTP ${res.status}`);
@@ -678,7 +706,7 @@
         max_tokens: 2048,
         stream: useStream
       };
-      const res = await fetch(target.url, { method: "POST", headers, body: JSON.stringify(payload), signal });
+      const res = await fetch(target.url, { method: "POST", headers, body: JSON.stringify(payload), signal: reqCtrl.signal });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
         const msg = (data && data.error && (data.error.message || data.error.code)) || `HTTP ${res.status}`;
@@ -726,6 +754,15 @@
       const text = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content || "").trim();
       if (!text) throw new Error("Empty AI response.");
       return { text, model: data.model || target.model };
+      } catch (err) {
+        if (timedOut && !(signal && signal.aborted)) {
+          throw new Error(`${target.label} timed out after 20s.`);
+        }
+        throw err;
+      } finally {
+        clearTimeout(timer);
+        if (signal) signal.removeEventListener("abort", onParentAbort);
+      }
     }
 
     async function askAI(rawText, skipPushUser = false) {
@@ -832,6 +869,62 @@
       void askAI(lastUser.content, true);
     }
 
+    function stripComments(text) {
+      const src = String(text || "");
+      let out = "", i = 0, inStr = null;
+      const n = src.length;
+      while (i < n) {
+        const ch = src[i];
+        if (inStr) {
+          out += ch;
+          if (ch === "\\" && i + 1 < n) { out += src[i + 1]; i += 2; continue; }
+          if (ch === inStr) inStr = null;
+          i += 1; continue;
+        }
+        if (ch === '"' || ch === "'") { inStr = ch; out += ch; i += 1; continue; }
+        if (ch === "/" && src[i + 1] === "*") {
+          const end = src.indexOf("*/", i + 2);
+          if (end === -1) break;
+          out += "\n".repeat((src.slice(i, end + 2).match(/\n/g) || []).length);
+          i = end + 2; continue;
+        }
+        if (ch === "/" && src[i + 1] === "/" && (i === 0 || src[i - 1] !== ":")) {
+          const nl = src.indexOf("\n", i + 2);
+          if (nl === -1) break;
+          i = nl; continue;
+        }
+        if (ch === "#" && (i === 0 || "\n\r \t;".includes(src[i - 1]))) {
+          const nl = src.indexOf("\n", i + 1);
+          if (nl === -1) break;
+          i = nl; continue;
+        }
+        out += ch; i += 1;
+      }
+      return out;
+    }
+
+    function hasActiveMatch(rx, text) {
+      const negRx = /(?:^|[\s,(;{])(?:no|not|without|never|disable[ds]?|disallow(?:ed)?|forbid(?:den|s)?|reject(?:ed|s)?|block(?:ed)?|deny|denied|drop(?:ped)?|remove[ds]?|avoid|off)\b[\s:=-]*(?:[A-Za-z0-9_.-]+\s+){0,2}$/i;
+      const disRx = /^\s*[:=]\s*['"]?(?:false|0|no|off|none|null|disabled?)['"]?(?:\s|$|[,;}])/i;
+      const g = new RegExp(rx.source, rx.flags.includes("g") ? rx.flags : rx.flags + "g");
+      let m;
+      while ((m = g.exec(text)) !== null) {
+        if (!m[0].length) { g.lastIndex += 1; continue; }
+        const ls = text.lastIndexOf("\n", m.index - 1) + 1;
+        let pref = text.slice(ls, m.index);
+        for (const sep of [";", ","]) {
+          const idx = pref.lastIndexOf(sep);
+          if (idx !== -1) pref = pref.slice(idx + 1);
+        }
+        const le = text.indexOf("\n", m.index + m[0].length);
+        const tail = le === -1 ? text.slice(m.index + m[0].length) : text.slice(m.index + m[0].length, le);
+        const directNeg = m.index > ls && (text[m.index - 1] === "!" || text[m.index - 1] === "-") &&
+          (m.index - 2 < ls || " \t,;:( ".includes(text[m.index - 2]));
+        if (!directNeg && !negRx.test(pref) && !disRx.test(tail)) return true;
+      }
+      return false;
+    }
+
     function runOfflineTool() {
       const input = ($("#tool-input").value || "").trim();
       const out = $("#tool-output");
@@ -845,29 +938,93 @@
         const parts = input.split(".");
         if (parts.length < 2) { out.textContent = "Not a valid JWT (expected header.payload.signature)."; return; }
         try {
-          const dec = (seg) => JSON.parse(atob(seg.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(seg.length / 4) * 4, "=")));
+          const utf8Dec = new TextDecoder("utf-8", { fatal: false });
+          const dec = (seg) => {
+            const b64 = seg.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(seg.length / 4) * 4, "=");
+            const bin = atob(b64);
+            const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+            return JSON.parse(utf8Dec.decode(bytes));
+          };
           const header = dec(parts[0]); const payload = dec(parts[1]);
           const flags = [];
-          if (!header.alg || String(header.alg).toLowerCase() === "none") flags.push("CRITICAL: alg=none");
-          if (!payload.exp) flags.push("WARN: missing exp claim");
-          else if (payload.exp * 1000 < Date.now()) flags.push("INFO: token expired");
+          const alg = String(header.alg || "").toLowerCase();
+          if (!alg || alg === "none") flags.push("CRITICAL: alg=none");
+          if (header.jku) flags.push("HIGH: jku header present (verify allowlist / SSRF risk)");
+          if (header.x5u) flags.push("HIGH: x5u header present (verify allowlist / SSRF risk)");
+          if (header.kid) flags.push("WARN: kid header present (check path traversal/SQLi handling)");
+          const nowSec = Date.now() / 1000;
+          if (typeof payload.nbf === "number" && payload.nbf > nowSec) flags.push("INFO: token not valid yet (nbf in future)");
+          if (typeof payload.exp !== "number") flags.push("WARN: missing exp claim");
+          else if (payload.exp <= nowSec) flags.push("INFO: token expired");
           out.textContent = `Flags: ${flags.length ? flags.join(" | ") : "none"}\n\nHeader:\n${JSON.stringify(header, null, 2)}\n\nPayload:\n${JSON.stringify(payload, null, 2)}`;
         } catch (e) { out.textContent = "JWT decode error: " + e.message; }
       } else if (activeTool === "headers") {
-        const low = input.toLowerCase();
-        const checks = [
-          ["strict-transport-security", "HSTS"],
-          ["content-security-policy", "CSP"],
-          ["x-frame-options", "X-Frame-Options"],
-          ["x-content-type-options", "X-Content-Type-Options"],
-          ["referrer-policy", "Referrer-Policy"],
-          ["permissions-policy", "Permissions-Policy"]
-        ];
-        const present = checks.filter(([k]) => low.includes(k)).map(([, n]) => `✓ ${n}`);
-        const missing = checks.filter(([k]) => !low.includes(k)).map(([, n]) => `✗ ${n}`);
-        const score = present.length;
-        const grade = score === 6 ? "A" : score >= 4 ? "B" : score >= 2 ? "C" : "F";
-        out.textContent = `Grade: ${grade} (${score}/6)\n${present.join("\n")}\n${missing.join("\n")}`;
+        const hdrMap = new Map();
+        for (const rawLine of input.split(/\r?\n/)) {
+          const idx = rawLine.indexOf(":");
+          if (idx <= 0) continue;
+          const k = rawLine.slice(0, idx).trim().toLowerCase();
+          const v = rawLine.slice(idx + 1).trim();
+          hdrMap.set(k, v);
+        }
+        const results = [];
+        let points = 0;
+        let maxPoints = 8;
+        let criticalWeak = false;
+
+        const hsts = hdrMap.get("strict-transport-security");
+        if (!hsts) results.push("✗ HSTS missing");
+        else {
+          const ma = /max-age\s*=\s*(\d+)/i.exec(hsts);
+          const age = ma ? Number(ma[1]) : 0;
+          if (age >= 15768000) { points += 1; results.push(`✓ HSTS (max-age=${age})`); }
+          else { criticalWeak = true; results.push(`! HSTS weak/disabled (${hsts})`); }
+        }
+
+        const csp = hdrMap.get("content-security-policy");
+        if (!csp) results.push("✗ CSP missing");
+        else if (/default-src\s+[^;]*\*/i.test(csp) || /script-src\s+[^;]*\*/i.test(csp)) {
+          criticalWeak = true; results.push(`! CSP overly permissive wildcard (${csp})`);
+        } else if (/'unsafe-eval'/i.test(csp)) {
+          points += 0.5; results.push(`! CSP contains 'unsafe-eval'`);
+        } else if (/'unsafe-inline'/i.test(csp)) {
+          points += 0.75; results.push(`~ CSP present but uses 'unsafe-inline'`);
+        } else {
+          points += 1; results.push("✓ CSP strong");
+        }
+
+        const xfo = hdrMap.get("x-frame-options");
+        if (xfo && /^(deny|sameorigin)$/i.test(xfo)) { points += 1; results.push(`✓ X-Frame-Options (${xfo})`); }
+        else if (csp && /frame-ancestors\s+/i.test(csp) && !/frame-ancestors\s+\*/i.test(csp)) { points += 1; results.push("✓ Clickjacking protected via CSP frame-ancestors"); }
+        else if (xfo) { results.push(`! X-Frame-Options weak/invalid (${xfo})`); }
+        else results.push("✗ X-Frame-Options missing");
+
+        const xcto = hdrMap.get("x-content-type-options");
+        if (xcto && xcto.toLowerCase() === "nosniff") { points += 1; results.push("✓ X-Content-Type-Options: nosniff"); }
+        else if (xcto) results.push(`! X-Content-Type-Options invalid (${xcto})`);
+        else results.push("✗ X-Content-Type-Options missing");
+
+        const rp = hdrMap.get("referrer-policy");
+        if (rp && !/unsafe-url/i.test(rp)) { points += 1; results.push(`✓ Referrer-Policy (${rp})`); }
+        else if (rp) { criticalWeak = true; results.push(`! Referrer-Policy unsafe (${rp})`); }
+        else results.push("✗ Referrer-Policy missing");
+
+        const pp = hdrMap.get("permissions-policy");
+        if (pp && pp.length > 2) { points += 1; results.push("✓ Permissions-Policy present"); }
+        else results.push("✗ Permissions-Policy missing");
+
+        const coop = hdrMap.get("cross-origin-opener-policy");
+        if (coop && /^(same-origin|same-origin-allow-popups)$/i.test(coop)) { points += 1; results.push(`✓ COOP (${coop})`); }
+        else results.push("✗ Cross-Origin-Opener-Policy missing/weak");
+
+        const corp = hdrMap.get("cross-origin-resource-policy");
+        if (corp && /^(same-origin|same-site|cross-origin)$/i.test(corp)) { points += 1; results.push(`✓ CORP (${corp})`); }
+        else results.push("✗ Cross-Origin-Resource-Policy missing/weak");
+
+        const pct = Math.round((points / maxPoints) * 100);
+        let grade = pct >= 95 ? "A" : pct >= 80 ? "B" : pct >= 60 ? "C" : pct >= 40 ? "D" : "F";
+        if (criticalWeak && (grade === "A" || grade === "B")) grade = "C";
+        out.textContent = `Grade: ${grade} (${points}/${maxPoints}, ${pct}%)\n${results.join("\n")}`;
       } else if (activeTool === "b64") {
         let res = "";
         try { res += "Base64 Decode:\n" + atob(input) + "\n\n"; } catch (_) {}
@@ -875,41 +1032,105 @@
         try { res += "URL Decode:\n" + decodeURIComponent(input); } catch (_) {}
         out.textContent = res.trim() || "Could not decode/encode input.";
       } else if (activeTool === "pqc") {
+        const cleaned = stripComments(input).trim();
+        if (!cleaned) {
+          out.textContent = "PQC Readiness (FIPS 203/204): N/A (no active crypto directives after stripping comments).";
+          return;
+        }
         const checks = [
           ["MD5", /\bmd5\b/i, "CRITICAL", "SHA-256/384"],
           ["SHA-1", /\bsha-?1\b/i, "CRITICAL", "SHA-256/384"],
-          ["RC4/3DES", /\b(?:rc4|3des|des-cbc)\b/i, "CRITICAL", "AES-256-GCM"],
-          ["TLS < 1.2", /\btlsv?1(?:\.[01])?(?!\.\d)\b/i, "CRITICAL", "TLS 1.3 + hybrid PQC"],
+          ["RC4/3DES", /\b(?:rc4|3des|des-cbc|tripledes|desede)\b/i, "CRITICAL", "AES-256-GCM"],
+          ["SSLv2/SSLv3", /\bssl(?:v|\s+|[-_])?[23](?:\.0)?\b/i, "CRITICAL", "TLS 1.3 + hybrid PQC"],
+          ["TLS 1.0/1.1", /\btls(?:v|\s+|[-_])?1(?:\.[01])?(?!\.\d)\b/i, "CRITICAL", "TLS 1.3 + hybrid PQC"],
           ["RSA-1024/2048", /\brsa[-_ ]?(?:1024|2048)\b/i, "HIGH", "ML-DSA-65/87 (FIPS 204) / SLH-DSA (FIPS 205)"],
-          ["Classic ECC/DH", /\b(?:ecdsa|ecdh|dhparam|dhe-rsa)\b/i, "HIGH", "X25519MLKEM768 (FIPS 203)"]
+          ["RSA-3072/4096", /\brsa[-_ ]?(?:3072|4096)\b/i, "MEDIUM", "ML-DSA-65/87 (FIPS 204) / SLH-DSA (FIPS 205)"],
+          ["Classic ECC/DH", /\b(?:ecdsa|ecdh|dhparam|dhe-rsa)\b/i, "HIGH", "X25519MLKEM768 (FIPS 203)"],
+          ["Classic X25519/Ed25519/P-256", /(?<![A-Za-z0-9])(?:x25519(?!\s*ml-?kem)|ed25519|secp256r1|prime256v1|p-256)(?![A-Za-z0-9])/i, "HIGH", "X25519MLKEM768 / ML-DSA-65"]
         ];
-        const hits = checks.filter((c) => c[1].test(input));
-        const hybrid = /ml-?kem|x25519mlkem768|ml-?dsa|slh-?dsa/i.test(input);
-        const slh = /slh-?dsa|sphincs\+?/i.test(input);
-        const score = Math.max(0, Math.min(100, 100 - hits.reduce((a, h) => a + (h[2] === "CRITICAL" ? 28 : 14), 0) + (hybrid ? 10 : 0)));
+        const hits = checks.filter((c) => hasActiveMatch(c[1], cleaned));
+        const hybrid = hasActiveMatch(/ml-?kem|x25519mlkem768|ml-?dsa|slh-?dsa|sphincs\+?/i, cleaned);
+        const slh = hasActiveMatch(/slh-?dsa|sphincs\+?/i, cleaned);
+        const hasSafe = /\b(?:aes[-_ ]?(?:128|192|256)|sha-?(?:256|384|512)|sha3[-_ ]?(?:256|384|512)|chacha20|tls[\s_v-]*1\.[23]|ml-?kem|x25519mlkem768|ml-?dsa|slh-?dsa|sphincs\+?)\b/i.test(cleaned);
+        if (!hits.length && !hybrid && !hasSafe) {
+          out.textContent = "PQC Readiness (FIPS 203/204/205): N/A — no cryptographic algorithms detected.";
+          return;
+        }
+        const penalty = hits.reduce((a, h) => a + (h[2] === "CRITICAL" ? 28 : (h[2] === "HIGH" ? 14 : 10)), 0);
+        const score = Math.max(0, Math.min(100, 100 - penalty + (hybrid ? 10 : 0)));
+        const detectedAlgs = [...new Set((cleaned.match(/X25519MLKEM768|ML-KEM-\d+|ML-DSA-\d+|SLH-DSA[A-Z0-9-]*|SPHINCS\+?[A-Z0-9-]*|AES-\d+-GCM|CHACHA20|RSA-\d+|SHA3?-?\d+|ECDSA|ECDH|MD5|RC4|3DES/gi) || []).map((x) => x.toUpperCase()))].slice(0, 16);
+        const nistLevel = (alg) => {
+          const a = alg.toLowerCase();
+          if (/ml-?kem[-_]?1024|ml-?dsa[-_]?87|slh-?dsa[-_a-z]*256/.test(a)) return 5;
+          if (/ml-?kem[-_]?768|ml-?dsa[-_]?65|slh-?dsa[-_a-z]*192|x25519mlkem768/.test(a)) return 3;
+          if (/ml-?kem[-_]?512|ml-?dsa[-_]?44|slh-?dsa[-_a-z]*128|aes[-_]?256|chacha20|sha3?-?(?:256|384|512)/.test(a)) return 1;
+          return 0;
+        };
         const cbom = {
+          $schema: "http://cyclonedx.org/schema/bom-1.7.schema.json",
           bomFormat: "CycloneDX",
           specVersion: "1.7",
           version: 1,
           metadata: { timestamp: new Date().toISOString() },
-          components: (input.match(/X25519MLKEM768|ML-KEM-\d+|ML-DSA-\d+|SLH-DSA[A-Z0-9-]*|AES-256-GCM|RSA-\d+|SHA-?\d+/gi) || ["AES-256-GCM", "X25519MLKEM768"]).slice(0, 12).map((alg, i) => ({
+          components: detectedAlgs.map((alg, i) => ({
             type: "cryptographic-asset",
             "bom-ref": `crypto-${i + 1}`,
             name: alg,
-            cryptoProperties: { assetType: "algorithm", algorithmProperties: { nistQuantumSecurityLevel: /ml-?kem|ml-?dsa|slh-?dsa/i.test(alg) ? 3 : (/aes-?256|sha-?(?:256|384|512)/i.test(alg) ? 1 : 0) } }
+            cryptoProperties: { assetType: "algorithm", algorithmProperties: { nistQuantumSecurityLevel: nistLevel(alg) } }
           }))
         };
         out.textContent = `PQC Readiness (FIPS 203/204/205): ${score}/100 | Hybrid PQC=${hybrid ? "YES" : "NO"} | SLH-DSA=${slh ? "YES" : "NO"}\n` +
           (hits.length ? hits.map((h) => `[${h[2]}] ${h[0]} -> ${h[3]}`).join("\n") : "No legacy/quantum-vulnerable crypto detected.") +
           `\n\nCycloneDX 1.7 CBOM:\n${JSON.stringify(cbom, null, 2)}`;
       } else if (activeTool === "mcp") {
+        const cleaned = stripComments(input).trim();
+        if (!cleaned) {
+          out.textContent = "MCP 2026-07-28 Stateless Audit: N/A (no active config after stripping comments).";
+          return;
+        }
         const issues = [];
-        if (/Mcp-Session-Id/i.test(input)) issues.push("[HIGH] Legacy Mcp-Session-Id (removed in MCP 2026-07-28).");
-        if (!/oauth\s*2\.1|pkce/i.test(input)) issues.push("[HIGH] Missing OAuth 2.1 + PKCE marker.");
-        if (!/\biss\b|rfc\s*9207/i.test(input)) issues.push("[MEDIUM] Missing RFC 9207 'iss' check.");
-        if (!/Mcp-Method|Mcp-Name/i.test(input)) issues.push("[MEDIUM] Missing Mcp-Method / Mcp-Name routing headers.");
-        if (/implicit|password\s+grant/i.test(input)) issues.push("[CRITICAL] Deprecated implicit/password grant.");
-        if (/allow_all|\*|shell\s*[:=]\s*true/i.test(input)) issues.push("[CRITICAL] Over-broad wildcard or shell scope.");
+        let hasSession = false, hasLegacy = false, hasWildcard = false;
+        let parsedJson = null;
+        if (cleaned.startsWith("{") || cleaned.startsWith("[")) {
+          try { parsedJson = JSON.parse(cleaned); } catch (_) { parsedJson = null; }
+        }
+        const isWildcardVal = (val) => {
+          if (typeof val === "string") {
+            const s = val.replace(/\*\/\*/g, "").trim();
+            return s.split(/[\s,;]+/).includes("*");
+          }
+          if (Array.isArray(val)) return val.some(isWildcardVal);
+          return false;
+        };
+        if (parsedJson !== null) {
+          const scopeKeys = new Set(["scope", "scopes", "permission", "permissions", "allowed_origins", "cors", "access-control-allow-origin", "tools", "resources"]);
+          const walk = (node) => {
+            if (Array.isArray(node)) { node.forEach(walk); return; }
+            if (!node || typeof node !== "object") return;
+            for (const [k, v] of Object.entries(node)) {
+              const kl = k.toLowerCase();
+              if (kl === "mcp-session-id" && v !== false && v !== null && v !== "" && v !== 0 && !/^(false|0|no|off|none|disabled?)$/i.test(String(v).trim())) hasSession = true;
+              if ((kl === "allow_all" || kl === "shell") && (v === true || /^(true|1|yes)$/i.test(String(v).trim()))) hasWildcard = true;
+              if (["grant_type", "grant_types", "flow", "oauth_flow"].includes(kl) && /\b(?:implicit|password)\b/i.test(typeof v === "string" ? v : JSON.stringify(v))) hasLegacy = true;
+              if (scopeKeys.has(kl) && isWildcardVal(v)) hasWildcard = true;
+              walk(v);
+            }
+          };
+          walk(parsedJson);
+        } else {
+          hasSession = hasActiveMatch(/\bMcp-Session-Id\b/i, cleaned);
+          hasLegacy = hasActiveMatch(/\b(?:implicit|password\s+grant)\b/i, cleaned);
+          const noMime = cleaned.replace(/\*\/\*/g, "");
+          hasWildcard = hasActiveMatch(/\ballow_all\b(?:\s*[:=]\s*['"]?(?:true|1|yes)['"]?)?/i, noMime) ||
+            hasActiveMatch(/\bshell\s*[:=]\s*['"]?(?:true|1|yes)['"]?/i, noMime) ||
+            /\b(?:scopes?|permissions?|allowed_origins?|access-control-allow-origin|tools?|resources?)\s*[:=]\s*['"\[]?\s*\*(?!\/)/i.test(noMime);
+        }
+        if (hasSession) issues.push("[HIGH] Legacy Mcp-Session-Id (removed in MCP 2026-07-28).");
+        if (!(/oauth\s*2\.1/i.test(cleaned) && /\bpkce\b/i.test(cleaned))) issues.push("[HIGH] Missing OAuth 2.1 + PKCE marker(s).");
+        if (!/\biss\b|rfc\s*9207/i.test(cleaned)) issues.push("[MEDIUM] Missing RFC 9207 'iss' check.");
+        if (!(/\bMcp-Method\b/i.test(cleaned) && /\bMcp-Name\b/i.test(cleaned))) issues.push("[MEDIUM] Missing Mcp-Method + Mcp-Name routing headers.");
+        if (hasLegacy) issues.push("[CRITICAL] Deprecated implicit/password grant.");
+        if (hasWildcard) issues.push("[CRITICAL] Over-broad wildcard or shell scope.");
         out.textContent = `MCP 2026-07-28 Stateless Audit: ${issues.length ? issues.length + " issue(s)" : "COMPLIANT"}\n` + issues.join("\n");
       } else if (activeTool === "epss") {
         const parts = input.split(/[\s,;]+/);

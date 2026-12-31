@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RatanSec Super Agent v2.7 — Standalone Web App</title>
+  <meta name="description" content="RatanSec Super Agent v2.7 Web Edition — RoE-enforced AI security console with built-in free AI failover, tool catalog, human approvals queue, CycloneDX 1.7 CBOM, and optional live backend pairing." />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <link rel="canonical" href="https://ratan-patel.github.io/superagent-app.html" />
+  <script src="./web-app-core.js" defer></script>
+  <style>
+    :root { --bg:#04070e; --side:#070d18; --panel:#0b1322; --panel2:#101b30; --line:#1d3153; --txt:#edf3ff; --dim:#93a8cc; --accent:#22d3ee; --mint:#37f2a1; --amber:#ffba49; --red:#ff6b86; --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+    * { box-sizing:border-box; }
+    html,body { margin:0; height:100%; background:var(--bg); color:var(--txt); font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+    body { display:flex; flex-direction:column; height:100dvh; overflow:hidden; }
+    header { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px 16px; background:var(--side); border-bottom:1px solid var(--line); flex-wrap:wrap; }
+    header h1 { margin:0; font-size:1.05rem; }
+    header small { display:block; font-size:.72rem; color:var(--dim); }
+    .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    .badge { padding:3px 9px; border-radius:999px; font-size:.7rem; font-weight:700; border:1px solid #1f5c78; background:#09212e; color:var(--accent); }
+    .navlink, button, input, textarea, select { font:inherit; font-size:.8rem; border-radius:8px; border:1px solid var(--line); background:var(--panel2); color:var(--txt); padding:6px 10px; }
+    .navlink { text-decoration:none; color:var(--dim); }
+    button { cursor:pointer; font-weight:600; }
+    button.primary { background:var(--accent); color:#04121b; border-color:transparent; }
+    .tabs { display:flex; gap:6px; padding:8px 14px; background:#08101f; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+    .tab.active { background:#082331; border-color:var(--accent); color:var(--accent); }
+    .view { display:none; flex:1; overflow-y:auto; padding:14px; }
+    .view.active { display:flex; flex-direction:column; gap:10px; }
+    .msg { max-width:860px; padding:10px 13px; border-radius:12px; border:1px solid var(--line); background:var(--panel); font-size:.86rem; }
+    .msg.user { align-self:flex-end; background:#0c2334; }
+    .msg-meta { font-size:.68rem; color:var(--dim); font-family:var(--mono); margin-bottom:4px; }
+    .md-pre { background:#040810; border:1px solid var(--line); padding:9px; border-radius:8px; overflow:auto; font-family:var(--mono); font-size:.78rem; }
+    .md-code { background:#091529; padding:1px 5px; border-radius:5px; font-family:var(--mono); font-size:.8em; }
+    .md-p { margin:0 0 8px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:10px; }
+    .card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px; font-size:.82rem; }
+    .card h3 { margin:0 0 5px; font-size:.9rem; color:var(--accent); }
+    .out { background:#050a14; border:1px solid var(--line); border-radius:8px; padding:10px; font-family:var(--mono); font-size:.78rem; white-space:pre-wrap; }
+    footer { padding:10px 14px; background:var(--side); border-top:1px solid var(--line); }
+    .composer { display:flex; gap:8px; }
+    .composer textarea { flex:1; min-height:42px; max-height:140px; }
+    input, textarea, select { width:100%; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>🛡️ RatanSec Super Agent v2.7 — Web App</h1>
+      <small>RoE-Enforced AI Security Console · 139-Tool Blueprint, Approvals, PQC/MCP 2026 &amp; Live Server Pairing</small>
+    </div>
+    <div class="row">
+      <span class="badge" id="sa-status">Built-In Free AI Ready</span>
+      <a class="navlink" href="ratan-ai.html">Ratan AI</a>
+      <a class="navlink" href="vajra-app.html">Vajra App</a>
+      <a class="navlink" href="ratan-agent-app.html">RATAN CLI App</a>
+      <a class="navlink" href="online.html">Hub</a>
+    </div>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <button class="tab active" data-tab="chat" role="tab" aria-selected="true">Agent Chat</button>
+    <button class="tab" data-tab="catalog" role="tab" aria-selected="false">139-Tool Catalog</button>
+    <button class="tab" data-tab="approvals" role="tab" aria-selected="false">Approvals Gate (<span id="ap-count">0</span>)</button>
+    <button class="tab" data-tab="pair" role="tab" aria-selected="false">Pair Live Backend</button>
+  </div>
+
+  <section class="view active" id="v-chat"></section>
+
+  <section class="view" id="v-catalog">
+    <input id="tool-filter" placeholder="Search categories or tools (e.g. recon, jwt, k8s, pqc, mcp)..." />
+    <div class="grid" id="cat-grid"></div>
+  </section>
+
+  <section class="view" id="v-approvals">
+    <p style="margin:0;color:var(--dim);font-size:.82rem">Human-in-the-loop approval simulator — side-effecting tool requests queue here before execution.</p>
+    <div class="row">
+      <button class="primary" id="btn-sim-appr" type="button">Queue Sample Action</button>
+      <button id="btn-exp-appr-sarif" type="button">Export Audit SARIF 2.1.0</button>
+    </div>
+    <div class="grid" id="ap-list"></div>
+  </section>
+
+  <section class="view" id="v-pair">
+    <div class="card">
+      <h3>Pair Self-Hosted RatanSec Super Agent (Live 139-Tool Execution)</h3>
+      <p style="color:var(--dim)">For real Kali/Linux scanning, start <code>python3 -m superagent.webui</code> on your server and connect below using a safe URL <code>#token=</code> fragment (never leaks to server access logs).</p>
+      <label for="sa-url" style="font-size:.75rem;color:var(--dim)">Server URL</label>
+      <input id="sa-url" placeholder="https://superagent.your-host.example" />
+      <label for="sa-tok" style="font-size:.75rem;color:var(--dim);display:block;margin-top:8px">Agent Token</label>
+      <input id="sa-tok" type="password" placeholder="X-Agent-Token value" />
+      <div class="row" style="margin-top:10px">
+        <button class="primary" id="btn-pair" type="button">Open Mobile Web Console (#token=)</button>
+        <a class="navlink" href="ratansec-os/superagent/static/mobile.html?demo=1" target="_blank" rel="noopener noreferrer">Open Built-In PWA Demo</a>
+      </div>
+      <div class="out" id="pair-out" style="margin-top:8px">Ready for optional backend pairing.</div>
+    </div>
+  </section>
+
+  <footer>
+    <div id="sa-ai-cfg" style="margin-bottom:8px"></div>
+    <form class="composer" id="sa-form">
+      <textarea id="sa-prompt" placeholder="Ask Super Agent v2.7 (Built-In Free AI active — no API key needed)..."></textarea>
+      <button class="primary" type="submit" id="sa-send">Send ➤</button>
+    </form>
+  </footer>
+
+  <script>
+  window.addEventListener("DOMContentLoaded", () => {
+    const C = window.RatanWebCore;
+    const $ = (id) => document.getElementById(id);
+    const SYS = "You are RatanSec Super Agent v2.7 (Web Edition) created by Ratan Kumar Patel. Focus on RoE-enforced authorized VAPT, OWASP ASI01-ASI10, MCP 2026-07-28, PQC ML-KEM/ML-DSA, CycloneDX 1.7 CBOM, cloud zero-trust, and defensive remediation. Match Hinglish or English.";
+    const CATS = [
+      ["1. Recon & Attack Surface", "subfinder, amass, httpx, dnsx, katana, waybackurls, whois, crt.sh"],
+      ["2. Network & TLS", "nmap, rustscan, masscan (lab), testssl.sh, sslscan, ssh-audit"],
+      ["3. Web & REST/GraphQL API", "ffuf, gobuster, feroxbuster, nuclei, nikto, sqlmap, jwt_tool, graphql-cop"],
+      ["4. Auth & Session", "oauth2-audit, oidc-check, cookie-flags, csrf-check, saml-review"],
+      ["5. Cloud & Containers", "trivy, kube-bench, scoutsuite, prowler, checkov, hadolint, dockle"],
+      ["6. AI / LLM / MCP 2026", "prompt-injection audit, ASI01-ASI10 checklist, MCP tool-poisoning scan"],
+      ["7. PQC & Crypto CBOM", "CycloneDX 1.7 CBOM, ML-KEM/ML-DSA checks, OpenSSH/OpenSSL KEX audit"],
+      ["8. OSINT & CTI", "dehashed (auth), ahmia, deepdarkcti, leak triage, pgp-verify"],
+      ["9. Forensics & Reporting", "audit.jsonl hash-chain, SARIF 2.1.0, CVSS v4.0, HTML/MD/CSV exports"]
+    ];
+    let chat = C.loadStore("sa_web_chat", [{ role: "assistant", content: "🛡️ **RatanSec Super Agent v2.7 Web App** ready! Built-in free AI + ASI03 guard active. Ask a security task, browse the tool catalog, queue approvals, or pair a live backend.", meta: "Super Agent · Local Ready" }]);
+    let approvals = C.loadStore("sa_web_approvals", [{ id: "APPR-001", action: "testssl.sh https://lab.example", risk: "low", status: "pending", note: "Requires written scope confirmation" }]);
+
+    const tabs = [...document.querySelectorAll(".tab")];
+    tabs.forEach((t) => t.addEventListener("click", () => {
+      tabs.forEach((x) => { const on = x === t; x.classList.toggle("active", on); x.setAttribute("aria-selected", on ? "true" : "false"); $("v-" + x.dataset.tab).classList.toggle("active", on); });
+    }));
+    function renderChat() {
+      const box = $("v-chat"); C.clear(box);
+      chat.forEach((m) => {
+        const d = C.el("div", "msg " + (m.role === "user" ? "user" : "bot"));
+        d.appendChild(C.el("div", "msg-meta", m.meta || m.role));
+        const b = C.el("div"); C.renderMarkdown(b, m.content); d.appendChild(b); box.appendChild(d);
+      });
+      box.scrollTop = box.scrollHeight;
+    }
+    function renderCats() {
+      const q = $("tool-filter").value.toLowerCase();
+      const g = $("cat-grid"); C.clear(g);
+      CATS.filter(([t, d]) => !q || (t + " " + d).toLowerCase().includes(q)).forEach(([t, d]) => {
+        const c = C.el("div", "card");
+        c.appendChild(C.el("h3", "", t));
+        c.appendChild(C.el("p", "", d));
+        const btn = C.el("button", "", "Plan with AI");
+        btn.type = "button";
+        btn.addEventListener("click", () => { tabs[0].click(); send(`Prepare a safe authorized plan using ${t} (${d}).`); });
+        c.appendChild(btn);
+        g.appendChild(c);
+      });
+    }
+    function renderApprovals() {
+      $("ap-count").textContent = String(approvals.filter((a) => a.status === "pending").length);
+      const list = $("ap-list"); C.clear(list);
+      approvals.forEach((a) => {
+        const c = C.el("div", "card");
+        c.appendChild(C.el("h3", "", `${a.id} · ${a.status.toUpperCase()}`));
+        c.appendChild(C.el("div", "out", a.action));
+        c.appendChild(C.el("p", "", `${a.risk.toUpperCase()} risk — ${a.note}`));
+        if (a.status === "pending") {
+          const r = C.el("div", "row");
+          const ok = C.el("button", "primary", "Approve"); ok.type = "button";
+          const no = C.el("button", "", "Reject"); no.type = "button";
+          ok.addEventListener("click", () => { a.status = "approved"; C.saveStore("sa_web_approvals", approvals); renderApprovals(); });
+          no.addEventListener("click", () => { a.status = "rejected"; C.saveStore("sa_web_approvals", approvals); renderApprovals(); });
+          r.appendChild(ok); r.appendChild(no); c.appendChild(r);
+        }
+        list.appendChild(c);
+      });
+    }
+    const getAiCfg = C.mountAiSettings($("sa-ai-cfg"), "sa_web_ai_cfg");
+    async function send(raw) {
+      const text = String(raw || "").trim(); if (!text) return;
+      const g = C.redactSecrets(text);
+      chat.push({ role: "user", content: g.text, meta: g.count ? `You (ASI03 redacted ${g.count})` : "You" });
+      renderChat(); $("sa-status").textContent = "Thinking…"; $("sa-send").disabled = true;
+      try {
+        const res = await C.askAI(chat.map((m) => ({ role: m.role, content: m.content })), SYS, getAiCfg(), "agentic");
+        chat.push({ role: "assistant", content: res.text, meta: `${res.via} · ${res.model} · ${res.latencyMs || 0}ms` });
+        $("sa-status").textContent = `Ready (${res.model})`;
+      } catch (e) {
+        chat.push({ role: "assistant", content: `⚠️ AI call failed: ${e.message}`, meta: "Error" });
+        $("sa-status").textContent = "Error";
+      } finally { $("sa-send").disabled = false; C.saveStore("sa_web_chat", chat.slice(-30)); renderChat(); }
+    }
+    $("tool-filter").addEventListener("input", renderCats);
+    $("btn-sim-appr").addEventListener("click", () => {
+      approvals.unshift({ id: `APPR-${String(approvals.length + 1).padStart(3, "0")}`, action: "nuclei -u https://lab.example -tags misconfig (dry-run)", risk: "medium", status: "pending", note: "Simulated human-in-the-loop approval gate" });
+      C.saveStore("sa_web_approvals", approvals); renderApprovals();
+    });
+    $("btn-exp-appr-sarif").addEventListener("click", () => C.safeDownload("superagent-audit.sarif.json", JSON.stringify(C.buildSarif("RatanSec Super Agent Web", "2.7.0", approvals.map((a) => ({ id: a.id, title: a.action, severity: a.risk, detail: `Status: ${a.status} — ${a.note}` }))), null, 2)));
+    $("btn-pair").addEventListener("click", () => {
+      const base = $("sa-url").value.trim().replace(/\/+$/, "").replace(/\/mobile(\.html)?$/i, "");
+      if (!/^https?:\/\//i.test(base)) { $("pair-out").textContent = "Enter a valid https:// or http:// URL."; return; }
+      const tok = $("sa-tok").value.trim();
+      window.open(`${base}/mobile${tok ? "#token=" + encodeURIComponent(tok) : ""}`, "_blank", "noopener,noreferrer");
+      $("pair-out").textContent = `Opened ${base}/mobile${tok ? "#token=<redacted>" : ""}`;
+    });
+    $("sa-form").addEventListener("submit", (e) => { e.preventDefault(); const v = $("sa-prompt").value; $("sa-prompt").value = ""; send(v); });
+    renderChat(); renderCats(); renderApprovals();
+  });
+  </script>
+</body>
+</html>

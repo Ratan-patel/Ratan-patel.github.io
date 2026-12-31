@@ -18,9 +18,15 @@ function runTerminalCommand(cmd) {
 
   if (cmd === '') return;
 
-  // Add the prompt line to history
   let cmdLine = document.createElement('div');
-  cmdLine.innerHTML = `<span class="text-emerald-400">ratan@security-hotline:~$</span> <span class="text-white">${cmd}</span>`;
+  const promptSpan = document.createElement('span');
+  promptSpan.className = 'text-emerald-400';
+  promptSpan.textContent = 'ratan@security-hotline:~$ ';
+  const cmdSpan = document.createElement('span');
+  cmdSpan.className = 'text-white';
+  cmdSpan.textContent = cmd;
+  cmdLine.appendChild(promptSpan);
+  cmdLine.appendChild(cmdSpan);
   history.appendChild(cmdLine);
 
   let response = document.createElement('div');
@@ -88,8 +94,8 @@ function runTerminalCommand(cmd) {
         <span class="text-white font-bold">Secure Gateway Channels:</span><br>
         - Email : <a class="text-emerald-400 hover:underline" href="mailto:patelratan460@gmail.com">patelratan460@gmail.com</a><br>
         - Phone : +91-8700914564 / 9650053559<br>
-        - WhatsApp : <a class="text-emerald-400 hover:underline" href="https://wa.me/918700914564" target="_blank">Start Secure Chat</a><br>
-        - LinkedIn : <a class="text-cyan-400 hover:underline" href="https://www.linkedin.com/in/ratan-kumar-patel-032a43367/" target="_blank">LinkedIn Profile</a>
+        - WhatsApp : <a class="text-emerald-400 hover:underline" href="https://wa.me/918700914564" target="_blank" rel="noopener noreferrer">Start Secure Chat</a><br>
+        - LinkedIn : <a class="text-cyan-400 hover:underline" href="https://www.linkedin.com/in/ratan-kumar-patel-032a43367/" target="_blank" rel="noopener noreferrer">LinkedIn Profile</a>
       `;
       break;
 
@@ -179,9 +185,9 @@ function runTerminalCommand(cmd) {
     case 'socials':
       response.innerHTML = `
         <span class="text-white font-bold">Ratan Kumar Patel - Professional Networks:</span><br>
-        - <span class="text-cyan-400">LinkedIn</span>: <a class="text-emerald-400 hover:underline" href="https://www.linkedin.com/in/ratan-kumar-patel-032a43367/" target="_blank">linkedin.com/in/ratan-kumar-patel-032a43367/</a><br>
-        - <span class="text-cyan-400">GitHub</span>: <a class="text-emerald-400 hover:underline" href="https://github.com/ratan-patel" target="_blank">github.com/ratan-patel</a><br>
-        - <span class="text-cyan-400">WhatsApp</span>: <a class="text-emerald-400 hover:underline" href="https://wa.me/918700914564" target="_blank">Start WhatsApp Chat</a>
+        - <span class="text-cyan-400">LinkedIn</span>: <a class="text-emerald-400 hover:underline" href="https://www.linkedin.com/in/ratan-kumar-patel-032a43367/" target="_blank" rel="noopener noreferrer">linkedin.com/in/ratan-kumar-patel-032a43367/</a><br>
+        - <span class="text-cyan-400">GitHub</span>: <a class="text-emerald-400 hover:underline" href="https://github.com/ratan-patel" target="_blank" rel="noopener noreferrer">github.com/ratan-patel</a><br>
+        - <span class="text-cyan-400">WhatsApp</span>: <a class="text-emerald-400 hover:underline" href="https://wa.me/918700914564" target="_blank" rel="noopener noreferrer">Start WhatsApp Chat</a>
       `;
       break;
 
@@ -232,8 +238,18 @@ function runTerminalCommand(cmd) {
       }, 2000);
       return;
 
-    default:
-      response.innerHTML = `<span class="text-red-500">bash: command not found: ${cmd}</span>. Type <span class="text-emerald-400 font-bold">'help'</span> to view available operations.`;
+    default: {
+      const errSpan = document.createElement('span');
+      errSpan.className = 'text-red-500';
+      errSpan.textContent = `bash: command not found: ${cmd}`;
+      const helpSpan = document.createElement('span');
+      helpSpan.className = 'text-emerald-400 font-bold';
+      helpSpan.textContent = "'help'";
+      response.appendChild(errSpan);
+      response.appendChild(document.createTextNode('. Type '));
+      response.appendChild(helpSpan);
+      response.appendChild(document.createTextNode(' to view available operations.'));
+    }
   }
 
   history.appendChild(response);

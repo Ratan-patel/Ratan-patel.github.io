@@ -8,16 +8,20 @@
 #     --no-tools           tools skip karo (jaldi setup)
 #     --no-start           sirf setup karo, server start mat karo
 #     --port 8000          server port
-#     --password "xyz"     dashboard password (na do to random generate hoga)
+#     --password "xyz"     dashboard password (na do to random generate hoga; Codespaces me default off)
+#     --no-password        dashboard bina password direct login (sirf localhost / private Codespaces ke liye)
 #     --key sk-or-v1-...   OpenRouter API key (AI chat ke liye)
 # ═══════════════════════════════════════════════════════════════════
 set -uo pipefail
-cd "$(dirname "$0")"
+cd "$(dirname "$0")" || exit 1
 
 PORT=8000
 DO_TOOLS="ask"      # ask | yes | no
 DO_START=1
 PASSWORD=""
+PASSWORD_EXPLICIT=0
+NO_PASSWORD=0
+HOST_BIND="0.0.0.0"
 APIKEY=""
 MODEL="openai/gpt-4o-mini"
 BINS="nmap nikto whatweb gobuster ffuf nuclei sqlmap hydra whois dig curl"
@@ -35,7 +39,8 @@ while [ $# -gt 0 ]; do
     --no-tools)   DO_TOOLS=no ;;
     --no-start)   DO_START=0 ;;
     --port)       PORT="${2:-8000}"; shift ;;
-    --password)   PASSWORD="${2:-}"; shift ;;
+    --password)    PASSWORD="${2:-}"; PASSWORD_EXPLICIT=1; shift ;;
+    --no-password) NO_PASSWORD=1; PASSWORD=""; PASSWORD_EXPLICIT=1 ;;
     --key)        APIKEY="${2:-}"; shift ;;
     --model)      MODEL="${2:-openai/gpt-4o-mini}"; shift ;;
     -h|--help)    sed -n '2,15p' "$0"; exit 0 ;;
@@ -115,11 +120,19 @@ if [ -f .env ]; then
   ok ".env pehle se hai — usko waisa hi chhod diya"
   say "  ${D}Badalna ho to: nano .env  (phir ./start.sh)${N}"
 else
-  [ -n "$PASSWORD" ] || PASSWORD="$(python3 -c 'import secrets;print(secrets.token_urlsafe(9))')"
+  if [ "${CODESPACES:-}" = "true" ] && [ "$PASSWORD_EXPLICIT" = "0" ]; then
+    NO_PASSWORD=1
+    HOST_BIND="127.0.0.1"
+  fi
+  if [ "$NO_PASSWORD" = "1" ]; then
+    PASSWORD=""
+    [ "${CODESPACES:-}" = "true" ] && HOST_BIND="127.0.0.1"
+  else
+    [ -n "$PASSWORD" ] || PASSWORD="$(python3 -c 'import secrets;print(secrets.token_urlsafe(9))')"
+  fi
   if [ -z "$APIKEY" ]; then
     APIKEY=""
-    warn "OpenRouter API key nahi di — AI chat abhi off rahega (scans/reports chalenge)"
-    say "  ${D}Baad me key add karna: nano .env → OPENROUTER_API_KEY=sk-or-v1-...${N}"
+    ok "Free Auto AI enabled (zero API key needed — Groq/Gemini/OpenRouter key optional)"
   fi
   cat > .env <<EOF
 # RatanSec OS config (setup.sh ne banayi)
@@ -134,19 +147,25 @@ APPROVAL_MODE=
 MAX_SCAN_SECONDS=420
 MAX_CONCURRENT_SCANS=2
 ALLOW_INSTALL=0
-HOST=0.0.0.0
+FREE_AI_FALLBACK=1
+SUPERAGENT_FREE_AI=1
+HOST=${HOST_BIND}
 PORT=${PORT}
 DATA_DIR=./data
 LOG_LEVEL=info
 EOF
   chmod 600 .env
-  ok ".env bana diya (password generate kiya)"
+  if [ "$NO_PASSWORD" = "1" ]; then
+    ok ".env bana diya (direct login ON — password off)"
+  else
+    ok ".env bana diya (password generate kiya)"
+  fi
 fi
 
 # ── 5) Summary ─────────────────────────────────────────────────────
 step "Ready!"
 say "  Dashboard password : ${B}$(grep -E '^APP_PASSWORD=' .env | cut -d= -f2- | sed 's/^$/(khaali — auth off)/')${N}"
-say "  AI status          : $(grep -qE '^OPENROUTER_API_KEY=.+' .env && echo 'ON' || echo 'OFF (key add karo)')"
+say "  AI status          : $(grep -qE '^(OPENROUTER_API_KEY|GROQ_API_KEY|GEMINI_API_KEY)=.+' .env && echo 'ON (API key)' || echo 'FREE Auto AI ON (key optional)')"
 say "  Scope (allowlist)  : $(grep -E '^ALLOWED_TARGETS=' .env | cut -d= -f2- | sed 's/^$/(khaali — har scan manual approval)/')"
 say ""
 say "  ${D}Normal use: ./start.sh   → browser me dashboard khulega${N}"

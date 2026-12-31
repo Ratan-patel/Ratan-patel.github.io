@@ -22,7 +22,25 @@ BLOCKED_HOSTS = {
     "metadata.google.internal",
     "metadata",
 }
-BLOCKED_NETWORKS = ("169.254.0.0/16",)  # link-local pura block
+ALWAYS_BLOCKED_NETWORKS = (
+    "169.254.0.0/16",  # link-local + cloud metadata
+    "100.64.0.0/10",   # CGNAT (incl. Alibaba metadata 100.100.100.200)
+    "0.0.0.0/8",       # unspecified / "this host"
+    "224.0.0.0/4",     # IPv4 multicast
+    "240.0.0.0/4",     # IPv4 reserved
+    "fe80::/10",       # IPv6 link-local
+    "ff00::/8",        # IPv6 multicast
+    "::/128",          # IPv6 unspecified
+)
+PRIVATE_NETWORKS = (
+    "10.0.0.0/8",
+    "172.16.0.0/12",
+    "192.168.0.0/16",
+    "127.0.0.0/8",
+    "::1/128",
+    "fc00::/7",
+)
+BLOCKED_NETWORKS = ALWAYS_BLOCKED_NETWORKS
 
 LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1", "0.0.0.0", "host.docker.internal"}
 

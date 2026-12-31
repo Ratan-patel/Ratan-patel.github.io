@@ -1,5 +1,11 @@
 # 🌐 RASTA A (सबसे आसान) — बिना कुछ install किए, सिर्फ browser se chalao
 
+> **2026 Upgrade Update (Direct Login + Built-In Free AI + 16GB Pro):**
+> Private GitHub Codespaces (`127.0.0.1`) ab **bina password** direct khulte hain (`APP_PASSWORD=""`, `VAJRA_TOKEN=""`) aur **Built-In Free AI (keyless)** default ON hai — API key optional hai (`RATANSEC_KEEP_PASSWORD=1` se password wapas ON kar sakte ho).
+> - **Workstation commands:** `ratan-workstation status | doctor | ai-check | mlbom | vm | stop`
+> - **2026 Standards:** OWASP Agentic Top 10 (`ASI01`–`ASI10`), `MCP 2026-07-28`, CycloneDX `1.7` SBOM/CBOM/ML-BOM, FIPS `203/204/205` PQC, `bubblewrap` (`bwrap`) & QEMU `-sandbox on`.
+
+
 **Ye guide un ke liye hai jo kuch install nahi karna chahte.** Tumhara "server" GitHub ke free cloud computer par chalega, aur tumhare computer/phone par **kuch bhi nahi** hoga.
 
 ⏱️ **Pehli baar: 8–12 minutes.** Uske baad roz: **1 click**.

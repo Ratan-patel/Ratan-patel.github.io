@@ -3,24 +3,24 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Ratan Kumar Patel — Interactive 3D CV &amp; 600-DPI Download | CEH v12 · AI Red Team · VAPT</title>
-<meta name="description" content="Interactive 3D CV showcase and high-resolution downloads for Ratan Kumar Patel — Ethical Hacker, AI Red Team Lead, VAPT Engineer &amp; Cybersecurity Trainer (CEH v12). Vector A4 PDF (11 clickable links, ATS-ready) &amp; 600-DPI PNG (4961x7016 px).">
+<title>Ratan Kumar Patel — Interactive 3D CV &amp; Vector PDF | CEH v12 · AI Red Team · Cloud VM v2.9</title>
+<meta name="description" content="Interactive 3D CV showcase, dynamic web CV, and high-resolution downloads for Ratan Kumar Patel — Ethical Hacker, AI Red Team Lead, Cloud VM Architect &amp; Dark Web OSINT Researcher (CEH v12 · ECC92840). 9 GitHub repos, 326 verified agent tools, Vector A4 PDF (21 clickable links) &amp; crisp high-DPI PNG.">
 <meta name="author" content="Ratan Kumar Patel">
 <meta name="theme-color" content="#06101e">
-<meta property="og:title" content="Ratan Kumar Patel — Research-Grade Ethical Hacking &amp; AI Red Team CV">
-<meta property="og:description" content="CEH v12 · AI Red Team Lead · VAPT &amp; Offensive Security · Vector PDF (11 clickable links) &amp; 600-DPI Ultra-HD PNG.">
+<meta property="og:title" content="Ratan Kumar Patel — Executive Cybersecurity, AI Red Team &amp; Cloud VM CV">
+<meta property="og:description" content="CEH v12 (ECC92840) · 9 GitHub Repos · 326 Verified Agent Tools · Ratan OS Cloud VM v2.9.0 · Vector PDF (21 clickable links) &amp; Dynamic Web CV.">
 <meta property="og:image" content="https://ratan-patel.github.io/ratan_patel_cv.png">
 <link rel="canonical" href="https://ratan-patel.github.io/cv.html">
 <style>
   :root{
     --bg:#050c18; --bg2:#0a192b; --mint:#10b981; --mint2:#34d399;
-    --cyan:#38bdf8; --indigo:#6366f1; --txt:#dbe7f3; --mut:#8aa0b8;
+    --cyan:#38bdf8; --indigo:#6366f1; --violet:#a78bfa; --txt:#dbe7f3; --mut:#8aa0b8;
     --line:rgba(56,189,248,.18);
   }
   *{box-sizing:border-box}
   html,body{
-    margin:0; min-height:100%; background:radial-gradient(950px 460px at 82% -8%,rgba(16,185,129,.14),transparent 62%),
-    radial-gradient(820px 460px at 12% 16%,rgba(56,189,248,.12),transparent 60%),var(--bg);
+    margin:0; min-height:100dvh; background:radial-gradient(950px 460px at 82% -8%,rgba(124,58,237,.18),transparent 62%),
+    radial-gradient(820px 460px at 12% 16%,rgba(16,185,129,.14),transparent 60%),var(--bg);
     color:var(--txt);
     font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Segoe UI",system-ui,sans-serif;
     overflow-x:hidden;
@@ -38,7 +38,8 @@
     border:1px solid rgba(52,211,153,.35); background:rgba(16,185,129,.1); color:var(--mint2); font-weight:700;
   }
   .pill.cyan{border-color:rgba(56,189,248,.35); background:rgba(56,189,248,.1); color:var(--cyan)}
-  h1{font-size:clamp(24px,4.4vw,38px); margin:6px 0 6px; color:#fff; letter-spacing:.4px}
+  .pill.vio{border-color:rgba(167,139,250,.4); background:rgba(124,58,237,.14); color:var(--violet)}
+  h1{font-size:clamp(1.5rem,1rem + 2.2vw,2.45rem); margin:6px 0 6px; color:#fff; letter-spacing:.2px}
   .sub{color:var(--mint2); font-size:14.5px; margin-bottom:10px; line-height:1.55}
   .btns{display:flex; gap:11px; flex-wrap:wrap; margin:18px 0 12px}
   .btn{
@@ -47,6 +48,7 @@
     background:linear-gradient(135deg,#34d399,#10b981); transition:transform .16s, box-shadow .16s;
   }
   .btn:hover{transform:translateY(-2px); box-shadow:0 10px 26px -10px rgba(52,211,153,.7)}
+  .btn.vio{background:linear-gradient(135deg,#a78bfa,#7c3aed); border-color:#c4b5fd; color:#0b041c}
   .btn.ghost{background:rgba(10,25,43,.78); color:var(--txt); border-color:var(--line)}
   .btn.ghost:hover{border-color:var(--cyan); color:var(--cyan)}
   .meta{
@@ -63,13 +65,13 @@
   .cv-tilt{
     position:relative; width:100%; max-width:860px; border-radius:14px;
     transform-style:preserve-3d; transition:transform .16s ease-out, box-shadow .2s ease-out;
-    box-shadow:0 30px 90px -18px rgba(0,0,0,.85), 0 0 0 1px rgba(56,189,248,.32), 0 0 42px rgba(16,185,129,.12);
+    box-shadow:0 30px 90px -18px rgba(0,0,0,.85), 0 0 0 1px rgba(56,189,248,.32), 0 0 42px rgba(124,58,237,.16);
     background:#fff; overflow:hidden; cursor:zoom-in;
   }
-  .cv-tilt img{display:block; width:100%; height:auto}
+  .cv-tilt img{display:block; width:100%; height:auto; aspect-ratio:2382 / 3366}
   .cv-sheen{
     position:absolute; inset:0; pointer-events:none; opacity:0; transition:opacity .25s ease;
-    background:radial-gradient(480px circle at var(--mx,50%) var(--my,50%),rgba(56,189,248,.18),rgba(16,185,129,.08) 38%,transparent 70%);
+    background:radial-gradient(480px circle at var(--mx,50%) var(--my,50%),rgba(56,189,248,.18),rgba(124,58,237,.12) 38%,transparent 70%);
     mix-blend-mode:screen;
   }
   .cv-tilt:hover .cv-sheen{opacity:1}
@@ -92,39 +94,40 @@
 <canvas id="fxCanvas" aria-hidden="true"></canvas>
 
 <div class="wrap">
-  <div class="crumb"><a href="/">// RATAN_PATEL.sec</a> &gt; CV (3D INTERACTIVE &amp; 600 DPI)</div>
+  <div class="crumb"><a href="/">// RATAN_PATEL.sec</a> &gt; CV (DEC 2026 · 3D &amp; DYNAMIC EDITION)</div>
   <div class="badge-row">
-    <span class="pill">ETHICAL HACKING &amp; AI RED TEAM FIRST</span>
-    <span class="pill cyan">600 DPI ULTRA-HD PNG</span>
-    <span class="pill">VECTOR PDF · 11 CLICKABLE LINKS</span>
+    <span class="pill">9 REPOS · 326 VERIFIED TOOLS</span>
+    <span class="pill cyan">CLOUD VM v2.9.0 · 16GB PRO</span>
+    <span class="pill vio">VECTOR PDF · 21 CLICKABLE LINKS</span>
   </div>
-  <h1>Ratan Kumar Patel — Research-Grade CV</h1>
-  <div class="sub">Ethical Hacker · AI Red Team Lead · VAPT &amp; Offensive Security Engineer · CEH v12 (ECC92840) · Noida Sec 16 / Delhi NCR &amp; Worldwide Remote</div>
+  <h1>Ratan Kumar Patel — Executive CV</h1>
+  <div class="sub">Ethical Hacker · AI Red Team Lead · Cloud VM Architect · Dark Web OSINT · CEH v12 (ECC92840) · South Extension, New Delhi &amp; Worldwide Remote</div>
 
   <div class="btns">
     <a class="btn" href="ratan_patel_cv.pdf" download>⤓ Download Vector PDF (Print / ATS)</a>
-    <a class="btn ghost" href="ratan_patel_cv.png" download>⤓ Download 600-DPI PNG (4961×7016)</a>
+    <a class="btn vio" href="ratan_patel_resume.html">✦ Open Dynamic Interactive Web CV</a>
+    <a class="btn ghost" href="ratan_patel_cv.png" download>⤓ Download High-DPI PNG (2382×3366)</a>
     <a class="btn ghost" href="ratan_patel_cv.pdf" target="_blank" rel="noopener">Open PDF ↗</a>
-    <a class="btn ghost" href="downloads.html">⤓ All Apps, OS &amp; AI Downloads</a>
+    <a class="btn ghost" href="downloads.html">⤓ All Apps &amp; OS Downloads</a>
   </div>
 
   <div class="meta">
-    <b>Vector A4 PDF (421 KB):</b> Pure-vector 3D isometric cyber-hex header, gyroscope orbital portrait frame, 4-stage AI Red-Team pipeline, hexagonal capability radar chart, QR code &amp; <b>11 clickable hyperlinks</b> (Email, LinkedIn, Portfolio, GitHub, Releases, Lab). ATS-clean reading order (single embedded portrait image).<br>
-    <b>Ultra-HD PNG (600 DPI · 4961×7016 px · 2.6 MB):</b> Sharp poster/print &amp; social-media quality — crisp at maximum zoom.<br>
-    <b>Ethical Posture:</b> 100% Authorized &amp; Legal Testing (IT Act 2000/2008). Threat Intel / Dark-Web OSINT kept compact near the bottom.
+    <b>Vector A4 PDF (309 KB · 1 Page):</b> Pure-vector Obsidian/Emerald/Cyan/Violet executive header with isometric hex-mesh, orbital portrait frame, 4-stage 2026 AI Red-Team pipeline, 6-axis Capability Radar Chart, source-verified Tool Ecosystem Bar Chart, Cloud Workstation Topology strip &amp; <b>21 clickable hyperlinks</b> (18 unique URLs). ATS-clean selectable text.<br>
+    <b>All Dec 2026 Projects Added:</b> Ratan OS Cloud VM v2.9.0 (4c/16GB, QEMU+noVNC, <code>mlbom</code>/<code>ai-tools</code>/<code>mcp-audit</code>), Super Agent v2.7.0 (158 tools), Operation Vajra v2.11.0 (60 tools), Ratan AI v2.4 &amp; 5 Keyless Web Apps, Ratan OS v1.7.0 Live ISO, Free Super Agent v2.8.0 (69 tools), Agent Starter v2.8.0 (39 tools), RATAN CLI v2.8.0 &amp; Swastik Equator v2.1.<br>
+    <b>Dynamic Web CV:</b> Mobile-first responsive edition with Light/Dark/System scheme toggle, 3 color moods, filterable project cards &amp; 1-click A4 print.
   </div>
 
   <div class="stage-3d" id="stage3d">
-    <a class="cv-tilt" id="cvTilt" href="ratan_patel_cv.png" target="_blank" rel="noopener" aria-label="Open full-resolution 600-DPI CV PNG">
+    <a class="cv-tilt" id="cvTilt" href="ratan_patel_cv.png" target="_blank" rel="noopener" aria-label="Open full-resolution high-DPI CV PNG">
       <picture>
         <source srcset="ratan_patel_cv.webp" type="image/webp">
-        <img src="ratan_patel_cv.png" alt="Ratan Kumar Patel — Ethical Hacker, AI Red Team Lead and VAPT Engineer CV (1-page A4)" width="4961" height="7016" loading="eager" decoding="async">
+        <img src="ratan_patel_cv.png" alt="Ratan Kumar Patel — Ethical Hacker, AI Red Team Lead and Cloud VM Architect CV (1-page A4, Dec 2026)" width="2382" height="3366" loading="eager" decoding="async">
       </picture>
       <div class="cv-sheen" id="cvSheen"></div>
     </a>
   </div>
   <div class="hint-3d">
-    Move pointer over the CV for live 3D holographic tilt · Tap to inspect full 600-DPI PNG
+    Move pointer over the CV for live 3D holographic tilt · Tap to inspect full high-DPI PNG
     <button type="button" id="toggle3d">Pause 3D FX</button>
   </div>
 

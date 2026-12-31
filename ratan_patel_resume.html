@@ -1,282 +1,1113 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ratan Kumar Patel — Offensive Security Practitioner · CEH v12 · Cybersecurity Trainer & VAPT Consultant</title>
-    <meta name="description" content="Resume of Ratan Kumar Patel — CEH v12 certified offensive security practitioner, ethical hacking trainer and corporate VAPT consultant. 6+ years, 500+ trained, based in New Delhi, India.">
-    <meta name="author" content="Ratan Kumar Patel">
-    <meta name="robots" content="index, follow">
-    <link rel="canonical" href="https://ratan-patel.github.io/ratan_patel_resume.html">
-    <style>
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            line-height: 1.6;
-            margin: 0;
-            padding: 20px;
-            background-color: #f4f4f4;
-            color: #333;
-        }
-        .container {
-            max-width: 900px;
-            margin: 20px auto;
-            background: #fff;
-            padding: 30px;
-            border-radius: 8px;
-            box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
-        }
-        .header {
-            display: flex;
-            align-items: center;
-            margin-bottom: 30px;
-            border-bottom: 2px solid #eee;
-            padding-bottom: 20px;
-        }
-        .header img {
-            border-radius: 50%;
-            width: 120px;
-            height: 120px;
-            object-fit: cover;
-            margin-right: 30px;
-            border: 3px solid #007bff;
-        }
-        .header-info h1 {
-            margin: 0;
-            color: #007bff;
-            font-size: 2.5em;
-        }
-        .header-info h2 {
-            margin: 5px 0 15px 0;
-            color: #555;
-            font-size: 1.2em;
-            font-weight: normal;
-        }
-        .contact-info {
-            list-style: none;
-            padding: 0;
-            margin: 0;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 15px;
-        }
-        .contact-info li {
-            display: flex;
-            align-items: center;
-            color: #666;
-        }
-        .contact-info li strong {
-            margin-right: 5px;
-            color: #333;
-        }
-        h3 {
-            color: #007bff;
-            border-bottom: 1px solid #eee;
-            padding-bottom: 5px;
-            margin-top: 30px;
-            margin-bottom: 15px;
-        }
-        ul {
-            list-style: disc;
-            margin-left: 20px;
-            padding: 0;
-        }
-        ul li {
-            margin-bottom: 8px;
-        }
-        .experience-item, .education-item {
-            margin-bottom: 20px;
-        }
-        .experience-item h4, .education-item h4 {
-            margin: 0;
-            color: #333;
-            font-size: 1.1em;
-        }
-        .experience-item p, .education-item p {
-            margin: 5px 0;
-            color: #777;
-        }
-        .skills-list {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            list-style: none;
-            padding: 0;
-        }
-        .skills-list li {
-            background-color: #e9f5ff;
-            color: #007bff;
-            padding: 5px 10px;
-            border-radius: 5px;
-            font-size: 0.9em;
-        }
-        .training-level table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 15px;
-        }
-        .training-level th, .training-level td {
-            border: 1px solid #ddd;
-            padding: 8px;
-            text-align: left;
-        }
-        .training-level th {
-            background-color: #f2f2f2;
-        }
-        .progress-bar-container {
-            background-color: #e0e0e0;
-            border-radius: 5px;
-            overflow: hidden;
-            height: 15px;
-            width: 100px;
-        }
-        .progress-bar {
-            background-color: #007bff;
-            height: 100%;
-            text-align: center;
-            color: white;
-            font-size: 0.8em;
-            line-height: 15px;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+<script>
+try {
+  const s = localStorage.getItem("ratan-cv-scheme");
+  if (s === "light" || s === "dark") {
+    document.querySelector('meta[name="color-scheme"]').content = s;
+  }
+} catch {}
+</script>
+<title>Ratan Kumar Patel — Dynamic Interactive CV | CEH v12 · AI Red Team · Cloud VM v2.9</title>
+<meta name="description" content="Dynamic interactive web CV of Ratan Kumar Patel — CEH v12 (ECC92840), Ethical Hacker, AI Red Team Lead, Cloud VM Architect &amp; Dark Web OSINT Researcher. 9 GitHub repos, 326 verified agent tools, Ratan OS Cloud VM v2.9.0, Operation Vajra v2.11.0, Super Agent v2.7.0 &amp; 5 keyless AI web apps.">
+<meta name="author" content="Ratan Kumar Patel">
+<meta name="robots" content="index, follow">
+<meta property="og:title" content="Ratan Kumar Patel — Dynamic Interactive Cybersecurity &amp; AI Red Team CV">
+<meta property="og:description" content="9 GitHub repos · 326 verified AI agent tools · 16GB Pro Cloud AI VM v2.9.0 · CEH v12 (ECC92840) · Interactive charts, filters &amp; theme switcher.">
+<meta property="og:image" content="https://ratan-patel.github.io/ratan_patel_cv.png">
+<link rel="canonical" href="https://ratan-patel.github.io/ratan_patel_resume.html">
+<style>
+  :root {
+    color-scheme: light dark;
+    &:has(> head > meta[name="color-scheme"][content="dark"]) { color-scheme: dark; }
+    &:has(> head > meta[name="color-scheme"][content="light"]) { color-scheme: light; }
+
+    /* Adaptive Light / Dark tokens via light-dark() */
+    --bg: light-dark(#f2f6fb, #050b16);
+    --bg-grad-a: light-dark(rgba(16,185,129,0.09), rgba(16,185,129,0.16));
+    --bg-grad-b: light-dark(rgba(124,58,237,0.08), rgba(124,58,237,0.22));
+    --bg-grad-c: light-dark(rgba(14,165,233,0.08), rgba(14,165,233,0.14));
+    --surface: light-dark(#ffffff, #0c1628);
+    --surface-2: light-dark(#f5f8fd, #101e36);
+    --surface-3: light-dark(#eaf1fa, #162542);
+    --border: light-dark(#d8e3f0, rgba(148,163,184,0.22));
+    --border-strong: light-dark(#bfd0e6, rgba(56,189,248,0.42));
+    --ink: light-dark(#0f172a, #f1f5f9);
+    --ink-2: light-dark(#334155, #cbd5e1);
+    --muted: light-dark(#52627a, #94a3b8);
+    --chart-grid: light-dark(#dbe4ef, rgba(148,163,184,0.2));
+    --chart-track: light-dark(#e2e8f0, rgba(255,255,255,0.08));
+
+    /* Accent mood palette (default: Cyber Emerald) */
+    --accent: #10b981;
+    --accent-bright: #34d399;
+    --accent-ink: light-dark(#047857, #34d399);
+    --accent-2: #0ea5e9;
+    --accent-2-ink: light-dark(#0369a1, #38bdf8);
+    --accent-3: #7c3aed;
+    --accent-3-ink: light-dark(#5b21b6, #a78bfa);
+    --gold: #d97706;
+    --gold-ink: light-dark(#b45309, #fbbf24);
+    --chip-bg: light-dark(#ecfdf5, rgba(16,185,129,0.14));
+    --chip-bd: light-dark(#a7f3d0, rgba(52,211,153,0.4));
+
+    --shadow: light-dark(0 12px 32px -16px rgba(15,23,42,0.16), 0 20px 48px -20px rgba(0,0,0,0.68));
+    --sans: "Space Grotesk", "Liberation Sans", "FreeSans", "DejaVu Sans", system-ui, -apple-system, sans-serif;
+    --mono: "JetBrains Mono", "Liberation Mono", "DejaVu Sans Mono", ui-monospace, SFMono-Regular, monospace;
+    --radius: 14px;
+  }
+
+  /* Dynamic Accent Moods */
+  :root[data-mood="violet"] {
+    --accent: #8b5cf6;
+    --accent-bright: #a78bfa;
+    --accent-ink: light-dark(#5b21b6, #c4b5fd);
+    --accent-2: #06b6d4;
+    --accent-2-ink: light-dark(#0e7490, #22d3ee);
+    --accent-3: #ec4899;
+    --accent-3-ink: light-dark(#be185d, #f472b6);
+    --chip-bg: light-dark(#f5f3ff, rgba(139,92,246,0.16));
+    --chip-bd: light-dark(#ddd6fe, rgba(167,139,250,0.45));
+  }
+  :root[data-mood="solar"] {
+    --accent: #d97706;
+    --accent-bright: #fbbf24;
+    --accent-ink: light-dark(#b45309, #fcd34d);
+    --accent-2: #0ea5e9;
+    --accent-2-ink: light-dark(#0369a1, #38bdf8);
+    --accent-3: #10b981;
+    --accent-3-ink: light-dark(#047857, #34d399);
+    --chip-bg: light-dark(#fef3c7, rgba(245,158,11,0.15));
+    --chip-bd: light-dark(#fde68a, rgba(251,191,36,0.45));
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background:
+      radial-gradient(900px 440px at 88% -6%, var(--bg-grad-b), transparent 62%),
+      radial-gradient(760px 420px at 10% 10%, var(--bg-grad-a), transparent 60%),
+      radial-gradient(640px 360px at 52% 96%, var(--bg-grad-c), transparent 62%),
+      var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent-2-ink); text-decoration: none; }
+  a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  :focus-visible { outline: 2.5px solid var(--accent-bright); outline-offset: 2px; border-radius: 6px; }
+
+  .wrap {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 16px clamp(12px, 3vw, 24px) 56px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  /* ===== TOP CONTROL BAR ===== */
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+  .crumb {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+  }
+  .crumb a { color: var(--accent-ink); }
+  .ctrl-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .seg {
+    display: inline-flex;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 2px;
+    gap: 2px;
+  }
+  .seg button {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    padding: 5px 9px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background-color 0.16s, color 0.16s;
+  }
+  .seg button[aria-pressed="true"] {
+    background: var(--accent);
+    color: #031510;
+  }
+  @supports (color: contrast-color(red)) {
+    .seg button[aria-pressed="true"] {
+      color: contrast-color(var(--accent));
+    }
+  }
+  .mood-btn {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    cursor: pointer;
+    padding: 0;
+    background: var(--swatch, #10b981);
+    box-shadow: inset 0 0 0 2px rgba(255,255,255,0.45);
+  }
+  .mood-btn[aria-pressed="true"] {
+    border-color: var(--ink);
+    transform: scale(1.1);
+  }
+
+  /* ===== HERO BANNER ===== */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    border-radius: 18px;
+    background:
+      radial-gradient(560px 260px at 88% 10%, rgba(124,58,237,0.38), transparent 65%),
+      radial-gradient(460px 260px at 10% 18%, rgba(16,185,129,0.28), transparent 62%),
+      linear-gradient(125deg, #050b16 0%, #0b1930 56%, #141333 100%);
+    color: #f8fafc;
+    padding: clamp(20px, 4vw, 34px);
+    box-shadow: 0 24px 56px -22px rgba(0,0,0,0.65);
+    border: 1px solid rgba(56,189,248,0.28);
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: clamp(16px, 3vw, 28px);
+    align-items: center;
+  }
+  .hero::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: 0; height: 4px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2), var(--accent-3), #f59e0b);
+  }
+  .hero-mesh {
+    position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0.7;
+  }
+  .avatar-stage {
+    position: relative;
+    width: clamp(104px, 14vw, 134px);
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    z-index: 2;
+  }
+  .avatar-gyro {
+    position: absolute;
+    inset: -10%;
+    width: 120%;
+    height: 120%;
+    pointer-events: none;
+  }
+  .avatar-crop {
+    width: 88%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 2.5px solid var(--accent-bright);
+    box-shadow: 0 0 0 3px rgba(56,189,248,0.38), 0 12px 30px rgba(0,0,0,0.55);
+    position: relative;
+    z-index: 2;
+  }
+  .avatar-crop img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 16%;
+    transform: scale(1.16);
+    display: block;
+  }
+  .hero-body { position: relative; z-index: 2; min-width: 0; }
+  .hero-body h1 {
+    margin: 0;
+    font-size: clamp(1.65rem, 1.1rem + 2.4vw, 2.75rem);
+    font-weight: 800;
+    line-height: 1.06;
+    letter-spacing: -0.02em;
+    color: #fff;
+  }
+  .hero-body h1 span { color: var(--accent-bright); }
+  .hero-role {
+    margin: 8px 0 12px;
+    font-size: clamp(0.9rem, 0.82rem + 0.35vw, 1.08rem);
+    font-weight: 600;
+    color: #a5f3fc;
+  }
+  .hero-badges {
+    display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px;
+  }
+  .hb {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(16,185,129,0.16);
+    border: 1px solid rgba(52,211,153,0.55);
+    color: #a7f3d0;
+  }
+  .hb.gold { background: rgba(245,158,11,0.18); border-color: rgba(251,191,36,0.68); color: #fde68a; }
+  .hb.vio { background: rgba(139,92,246,0.22); border-color: rgba(167,139,250,0.6); color: #ddd6fe; }
+  .hero-contacts {
+    display: flex; flex-wrap: wrap; gap: 8px 16px;
+    font-size: 0.82rem; color: #dbeafe;
+  }
+  .hero-contacts a { color: #7dd3fc; font-weight: 600; }
+  .hero-actions {
+    position: relative; z-index: 2;
+    display: flex; flex-direction: column; gap: 8px;
+    min-width: 196px;
+  }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 10px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    text-decoration: none;
+    transition: transform 0.16s, box-shadow 0.16s, border-color 0.16s;
+  }
+  .btn:hover { text-decoration: none; transform: translateY(-1px); }
+  .btn.primary {
+    background: linear-gradient(135deg, var(--accent-bright), var(--accent));
+    color: #031510;
+    box-shadow: 0 10px 24px -10px rgba(16,185,129,0.7);
+  }
+  .btn.glass {
+    background: rgba(255,255,255,0.08);
+    border-color: rgba(148,163,184,0.38);
+    color: #f1f5f9;
+  }
+  .btn.glass:hover { border-color: #38bdf8; color: #7dd3fc; }
+
+  /* ===== KPI STRIP ===== */
+  .kpi-zone { container-type: inline-size; }
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+  }
+  @container (max-width: 780px) {
+    .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .kpis .kpi:last-child { grid-column: span 2; }
+  }
+  .kpi {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 3.5px solid var(--kc, var(--accent));
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    box-shadow: var(--shadow);
+  }
+  .kpi-num {
+    font-size: clamp(1.3rem, 1.05rem + 0.8vw, 1.7rem);
+    font-weight: 800;
+    color: var(--kc, var(--accent-ink));
+    letter-spacing: -0.02em;
+    line-height: 1.08;
+  }
+  .kpi-lbl {
+    font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.04em; color: var(--ink); margin-top: 4px;
+  }
+  .kpi-sub { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+  .kpi-bar {
+    margin-top: 9px; height: 5px; border-radius: 999px;
+    background: var(--chart-track); overflow: hidden;
+  }
+  .kpi-bar span {
+    display: block; height: 100%; width: var(--pct, 90%);
+    background: var(--kc, var(--accent)); border-radius: 999px;
+    transform-origin: left;
+  }
+
+  /* ===== PIPELINE ===== */
+  .pipeline {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    padding: 14px;
+    border-radius: var(--radius);
+    background: linear-gradient(110deg, #071426 0%, #0d2038 52%, #18143c 100%);
+    border: 1px solid rgba(56,189,248,0.28);
+    color: #f8fafc;
+  }
+  .pstep {
+    display: flex; gap: 10px; align-items: flex-start;
+    padding: 8px 10px; border-radius: 10px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .pnum {
+    font-family: var(--mono); font-size: 0.78rem; font-weight: 800;
+    width: 28px; height: 28px; border-radius: 7px;
+    display: grid; place-items: center; flex-shrink: 0;
+    background: var(--pc, #34d399); color: #04131a;
+  }
+  .pstep b { display: block; font-size: 0.78rem; letter-spacing: 0.03em; }
+  .pstep span { display: block; font-size: 0.72rem; color: #cbd5e1; margin-top: 2px; }
+
+  /* ===== MAIN GRID ===== */
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+  }
+  .stack { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: clamp(16px, 2.5vw, 22px);
+    box-shadow: var(--shadow);
+  }
+  .card.osint {
+    border-left: 4px solid var(--accent-3);
+    background: linear-gradient(145deg, var(--surface), var(--surface-2));
+  }
+  .sec-hd {
+    display: flex; align-items: center; gap: 9px; flex-wrap: wrap;
+    border-bottom: 1.5px solid var(--border);
+    padding-bottom: 8px; margin-bottom: 14px;
+    position: relative;
+  }
+  .sec-hd::after {
+    content: ""; position: absolute; left: 0; bottom: -1.5px; width: 72px; height: 2.5px;
+    background: var(--sa, var(--accent));
+  }
+  .sec-dot {
+    width: 9px; height: 9px; transform: rotate(45deg);
+    background: var(--sa, var(--accent)); flex-shrink: 0;
+  }
+  .sec-hd h2 {
+    margin: 0; font-size: 1rem; font-weight: 800;
+    text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink);
+  }
+  .sec-tag {
+    margin-left: auto;
+    font-family: var(--mono); font-size: 0.68rem; font-weight: 700;
+    color: var(--sa, var(--accent-ink));
+  }
+
+  .summary-text {
+    margin: 0; font-size: 0.94rem; color: var(--ink-2); line-height: 1.66;
+  }
+  .summary-text strong { color: var(--ink); }
+
+  /* Experience */
+  .exp {
+    padding: 13px 15px;
+    border-radius: 11px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-left: 3.5px solid var(--ec, var(--accent-3));
+    margin-bottom: 12px;
+  }
+  .exp:last-child { margin-bottom: 0; }
+  .exp-top {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px;
+  }
+  .exp-role { font-size: 1rem; font-weight: 800; color: var(--ink); }
+  .exp-date { font-family: var(--mono); font-size: 0.74rem; font-weight: 700; color: var(--ec, var(--accent-3-ink)); }
+  .exp-org { font-size: 0.84rem; font-weight: 700; color: var(--ec, var(--accent-3-ink)); margin: 2px 0 8px; }
+  .exp ul { margin: 0; padding-left: 18px; color: var(--ink-2); font-size: 0.88rem; display: flex; flex-direction: column; gap: 5px; }
+  .exp li strong { color: var(--ink); }
+
+  /* Filterable Projects */
+  .filters {
+    display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 13px;
+  }
+  .fbtn {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 6px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--ink-2);
+    cursor: pointer;
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+  }
+  .fbtn:hover { border-color: var(--accent-2); }
+  .fbtn[aria-pressed="true"] {
+    background: var(--accent-2);
+    border-color: var(--accent-2);
+    color: #03131d;
+  }
+  @supports (color: contrast-color(red)) {
+    .fbtn[aria-pressed="true"] { color: contrast-color(var(--accent-2)); }
+  }
+  .proj-zone { container-type: inline-size; }
+  .proj-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 11px;
+  }
+  @container (min-width: 521px) {
+    .proj-grid[data-all="true"] .pcard:last-child { grid-column: 1 / -1; }
+  }
+  @container (max-width: 520px) {
+    .proj-grid { grid-template-columns: 1fr; }
+  }
+  .pcard {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--pc, var(--accent));
+    border-radius: 11px;
+    padding: 13px 14px;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+    transition: transform 0.18s, border-color 0.18s, opacity 0.2s;
+  }
+  .pcard:hover { transform: translateY(-2px); border-color: var(--border-strong); }
+  .pcard[hidden] { display: none; }
+  .pcard-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .pcard h3 { margin: 0; font-size: 0.94rem; font-weight: 800; color: var(--ink); line-height: 1.2; }
+  .pver {
+    font-family: var(--mono); font-size: 0.66rem; font-weight: 700;
+    padding: 3px 7px; border-radius: 6px;
+    background: var(--chip-bg); border: 1px solid var(--chip-bd); color: var(--accent-ink);
+    white-space: nowrap; flex-shrink: 0;
+  }
+  .pcard-sub { font-size: 0.75rem; font-weight: 700; color: var(--pc, var(--accent-ink)); margin-top: 3px; }
+  .pcard p { margin: 6px 0 0; font-size: 0.82rem; color: var(--ink-2); line-height: 1.48; }
+  .pcard p strong { color: var(--ink); }
+  .pcard-links { display: flex; flex-wrap: wrap; gap: 10px; font-family: var(--mono); font-size: 0.72rem; font-weight: 700; }
+
+  /* Bar Chart */
+  .bar-list { display: flex; flex-direction: column; gap: 10px; }
+  .brow-hd { display: flex; justify-content: space-between; font-size: 0.8rem; font-weight: 700; margin-bottom: 4px; }
+  .brow-hd code { font-family: var(--mono); color: var(--accent-ink); }
+  .btrack { height: 11px; border-radius: 999px; background: var(--chart-track); overflow: hidden; }
+  .bfill {
+    height: 100%; border-radius: 999px; width: var(--bw, 50%);
+    background: var(--bgc, var(--accent)); transform-origin: left;
+  }
+
+  /* Chips */
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    font-family: var(--mono); font-size: 0.71rem; font-weight: 700;
+    padding: 4px 9px; border-radius: 7px;
+    background: var(--chip-bg); border: 1px solid var(--chip-bd); color: var(--accent-ink);
+  }
+  .chip.c { background: light-dark(#e0f2fe, rgba(14,165,233,0.16)); border-color: light-dark(#bae6fd, rgba(56,189,248,0.42)); color: var(--accent-2-ink); }
+  .chip.v { background: light-dark(#ede9fe, rgba(124,58,237,0.16)); border-color: light-dark(#ddd6fe, rgba(167,139,250,0.42)); color: var(--accent-3-ink); }
+  .chip.g { background: light-dark(#fef3c7, rgba(245,158,11,0.16)); border-color: light-dark(#fde68a, rgba(251,191,36,0.42)); color: var(--gold-ink); }
+
+  /* Education */
+  .edu-item { padding: 9px 0; border-bottom: 1px dashed var(--border); }
+  .edu-item:first-of-type { padding-top: 2px; }
+  .edu-item:last-of-type { border-bottom: 0; padding-bottom: 0; }
+  .edu-item b { display: block; font-size: 0.88rem; color: var(--ink); }
+  .edu-item span { display: block; font-size: 0.78rem; color: var(--muted); }
+  .edu-item .gold { color: var(--gold-ink); font-family: var(--mono); font-weight: 700; font-size: 0.73rem; }
+
+  .arsenal { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; font-size: 0.8rem; color: var(--ink-2); }
+  .arsenal b { display: block; color: var(--ink); margin-bottom: 2px; }
+
+  .chart-note { font-family: var(--mono); font-size: 0.68rem; color: var(--muted); text-align: center; margin-top: 8px; }
+
+  /* Footer */
+  footer {
+    border-top: 1px solid var(--border);
+    padding-top: 14px;
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px;
+    font-family: var(--mono); font-size: 0.74rem; color: var(--muted);
+  }
+
+  /* Opt-in Motion (WCAG / Modern Web Guidance) */
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes barGrow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+    .bfill, .kpi-bar span { animation: barGrow 0.75s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  }
+
+  /* Mobile Responsive */
+  @media (max-width: 920px) {
+    .hero { grid-template-columns: auto 1fr; }
+    .hero-actions { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; min-width: 0; }
+    .hero-actions .btn { flex: 1 1 160px; }
+    .grid { grid-template-columns: 1fr; }
+    .pipeline { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 560px) {
+    .hero { grid-template-columns: 1fr; text-align: center; }
+    .avatar-stage { margin: 0 auto; }
+    .hero-badges, .hero-contacts { justify-content: center; }
+    .pipeline { grid-template-columns: 1fr; }
+    .arsenal { grid-template-columns: 1fr; }
+    .toolbar { justify-content: center; }
+  }
+
+  /* Crisp Print Stylesheet */
+  @media print {
+    @page { size: A4 portrait; margin: 10mm; }
+    body { background: #fff !important; color: #0f172a !important; }
+    .toolbar, .filters, .hero-actions, .no-print { display: none !important; }
+    .wrap { max-width: none; padding: 0; gap: 10px; }
+    .card, .kpi { box-shadow: none !important; border-color: #cbd5e1 !important; break-inside: avoid; background: #fff !important; }
+    .hero { box-shadow: none !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; padding: 16px; }
+    .pcard[hidden] { display: flex !important; }
+    .grid { grid-template-columns: 1.5fr 1fr; gap: 12px; }
+    .kpis { grid-template-columns: repeat(5, 1fr); gap: 8px; }
+    .pipeline { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    a { color: #0369a1 !important; }
+  }
+</style>
 </head>
 <body>
-    <div class="container">
-        <div class="header">
-            <img src="assets/ratan_enhanced_photo.webp" alt="Ratan Kumar Patel" width="1000" height="1000" loading="lazy" decoding="async">
-            <div class="header-info">
-                <h1>Ratan Kumar Patel</h1>
-                <h2>Offensive Security Practitioner · AI Red Team Lead · Dark Web Analyst &amp; Researcher · CEH v12</h2>
-                <ul class="contact-info">
-                    <li><strong>Email:</strong> patelratan460@gmail.com</li>
-                    <li><strong>Phone:</strong> +91-8700914564 / +91-9650053559</li>
-                    <li><strong>Location:</strong> South Extension, New Delhi, India</li>
-                    <li><strong>LinkedIn:</strong> <a href="https://www.linkedin.com/in/ratan-kumar-patel-032a43367" target="_blank">linkedin.com/in/ratan-kumar-patel-032a43367</a></li>
-                    <li><strong>Website:</strong> <a href="https://ratan-patel.github.io" target="_blank">ratan-patel.github.io</a></li>
-                </ul>
-            </div>
-        </div>
-
-        <h3>Professional Summary</h3>
-        <p>EC-Council CEH v12-certified Offensive Security Practitioner, AI Red Team Lead, Dark Web Analyst &amp; Researcher with 10+ years in cybersecurity (6+ years front-line). Specialised in Tor-based Dark Web OSINT (Ahmia, DeHashed, LeakOSINT, DeepDarkCTI, TorCrawl.py, PGP), VAPT, OWASP Web/API security, AI/LLM red teaming, and practical CTF training for 500+ students &amp; professionals. Creator of RatanSec OS, Super Agent v2.4.0 (139 tools + Android APK), Operation Vajra v2.8.0 (48 tools), RATAN CLI v2.5.0 &amp; Ratan OS v1.4.1 (<a href="https://ratan-patel.github.io/downloads.html">Downloads Hub</a>).</p>
-
-        <h3>Professional Experience</h3>
-        <div class="experience-item">
-            <h4>Ethical Hacker</h4>
-            <p><strong>Swastik Equator · New Delhi | 2024 – Present</strong></p>
-            <ul>
-                <li>Conducting authorised Web/API, network, and cloud environment VAPT assessments; validating vulnerabilities and delivering actionable remediation guidance.</li>
-                <li>Leading Tor-based Dark Web OSINT investigations across dark-web forums, marketplaces and leak sites using Ahmia, DeHashed, LeakOSINT, DeepDarkCTI, and TorCrawl.py.</li>
-                <li>Engineered RatanSec OS, 139-tool Super Agent v2.4.0 (scope allow-lists, human-approval gates, HTML/SARIF exports &amp; Android APK v2.4.0), Operation Vajra v2.8.0 (48 tools incl. Dark Web OSINT), RATAN CLI v2.5.0 &amp; Ratan OS v1.4.1.</li>
-                <li>Authoring AI/LLM red-teaming curricula covering prompt injection, jailbreak testing, and agentic tool containment alongside OWASP, Metasploit, and Burp Suite labs.</li>
-                <li>Trained 500+ students and working professionals through intensive corporate workshops and practical CTF simulations.</li>
-            </ul>
-        </div>
-        <div class="experience-item">
-            <h4>Ethical Hacking Trainer &amp; Security Consultant</h4>
-            <p><strong>Appin Technology · New Delhi | 2020 – 2024</strong></p>
-            <ul>
-                <li>Executed manual and automated vulnerability assessments and penetration testing across network perimeters, firewalls, and enterprise web applications.</li>
-                <li>Reviewed threat patterns and firewall policies; authored executive security assessment reports with prioritised risk-mitigation recommendations.</li>
-                <li>Supported enterprise security operations through security monitoring, exploit validation, and compliance audit documentation.</li>
-            </ul>
-        </div>
-        <div class="experience-item">
-            <h4>Ethical Hacking Trainer</h4>
-            <p><strong>Cyber Huntez · Lucknow | 2014 – 2020</strong></p>
-            <ul>
-                <li>Delivered hands-on ethical hacking instruction across network, web, and Linux system exploitation using structured lab exercises.</li>
-                <li>Built exploit-first virtual lab environments and mentored aspiring practitioners in responsible vulnerability discovery and regional CTF challenges.</li>
-            </ul>
-        </div>
-
-        <h3>Key Skills</h3>
-        <ul class="skills-list">
-            <li>Dark Web Analysis &amp; Tor OSINT (Ahmia, DeHashed, LeakOSINT, DeepDarkCTI, TorCrawl.py, PGP)</li>
-            <li>AI Security &amp; LLM Red Teaming</li>
-            <li>Ethical Hacking &amp; Pen Testing</li>
-            <li>Corporate Training &amp; Workshops</li>
-            <li>CTF Design &amp; Red Team Exercises</li>
-            <li>Vulnerability Assessment (VAPT)</li>
-            <li>Web App Security (OWASP Top 10)</li>
-            <li>Network &amp; Firewall Security</li>
-            <li>Incident Response &amp; Threat Intel</li>
-            <li>Kali Linux / Parrot OS / RatanSec OS</li>
-            <li>Metasploit / Burp Suite / Nmap / Nuclei</li>
-        </ul>
-
-        <h3>Training Level</h3>
-        <div class="training-level">
-            <table>
-                <tr>
-                    <td>CEH Training</td>
-                    <td><div class="progress-bar-container"><div class="progress-bar" style="width: 97%;">97%</div></div></td>
-                </tr>
-                <tr>
-                    <td>Pen Testing</td>
-                    <td><div class="progress-bar-container"><div class="progress-bar" style="width: 95%;">95%</div></div></td>
-                </tr>
-                <tr>
-                    <td>Network Sec</td>
-                    <td><div class="progress-bar-container"><div class="progress-bar" style="width: 92%;">92%</div></div></td>
-                </tr>
-                <tr>
-                    <td>CTF Design</td>
-                    <td><div class="progress-bar-container"><div class="progress-bar" style="width: 92%;">92%</div></div></td>
-                </tr>
-                <tr>
-                    <td>Web App Sec</td>
-                    <td><div class="progress-bar-container"><div class="progress-bar" style="width: 90%;">90%</div></div></td>
-                </tr>
-                <tr>
-                    <td>Cloud Security</td>
-                    <td><div class="progress-bar-container"><div class="progress-bar" style="width: 80%;">80%</div></div></td>
-                </tr>
-            </table>
-        </div>
-
-        <h3>Certifications</h3>
-        <ul>
-            <li>CEH – EC-Council (2024)</li>
-            <li>MS Cybersecurity – WGU</li>
-            <li>Executive Cybersecurity</li>
-        </ul>
-
-        <h3>Education</h3>
-        <div class="education-item">
-            <h4>Master of Science — Cybersecurity & Information Assurance</h4>
-            <p>Western Governors University | 2023</p>
-        </div>
-        <div class="education-item">
-            <h4>Certified Ethical Hacker (CEH) - EC-Council</h4>
-            <p>Cert No: ECCB025614379 | Issued: 25 Jul 2024 | Valid: 24 Jul 2027</p>
-        </div>
-        <div class="education-item">
-            <h4>Post Graduate Diploma — Computer Application</h4>
-            <p>Board of Technical Education U.P. Lucknow | 2013 | First Division</p>
-        </div>
-
-        <h3>Personal</h3>
-        <ul>
-            <li>South Extension, Delhi</li>
-            <li>Hindi & English</li>
-            <li>Indian Passport (Valid 2029)</li>
-            <li>UN Volunteer Member</li>
-            <li>Immediate Joiner</li>
-        </ul>
-
-        <h3>Key Highlights</h3>
-        <ul>
-            <li>500+ Students Trained in Ethical Hacking</li>
-            <li>Corporate Ethical Hacking Workshops</li>
-            <li>Industry-Grade Hacking Curriculum Built</li>
-            <li>Top Trainer Feedback Scores</li>
-            <li>Developed <strong>Ratan AI</strong> (Ethical White Hat AI) for offensive security assistance</li>
-        </ul>
-
-        <!-- Licenses & Certificates Gallery - This section would typically link to external images or a dedicated gallery page -->
-        <!-- For this exercise, we'll just list them as text -->
-        <h3>Licenses & Certificates Gallery</h3>
-        <p>Images of Indian Passport, CEH Certificate, PG Diploma, Master's Degree are available upon request.</p>
+<div class="wrap">
+  <!-- Interactive Control Bar -->
+  <nav class="toolbar" aria-label="CV controls and theme switcher">
+    <div class="crumb"><a href="/">// RATAN_PATEL.sec</a> &gt; DYNAMIC WEB CV (DEC 2026)</div>
+    <div class="ctrl-group">
+      <div class="seg" role="group" aria-label="Color scheme">
+        <button type="button" data-scheme="system" aria-pressed="true">System</button>
+        <button type="button" data-scheme="dark" aria-pressed="false">Dark</button>
+        <button type="button" data-scheme="light" aria-pressed="false">Light</button>
+      </div>
+      <div class="ctrl-group" role="group" aria-label="Accent color mood">
+        <button type="button" class="mood-btn" data-mood="emerald" style="--swatch:#10b981" aria-label="Cyber Emerald theme" aria-pressed="true"></button>
+        <button type="button" class="mood-btn" data-mood="violet" style="--swatch:#8b5cf6" aria-label="Arctic Violet theme" aria-pressed="false"></button>
+        <button type="button" class="mood-btn" data-mood="solar" style="--swatch:#f59e0b" aria-label="Solar Gold theme" aria-pressed="false"></button>
+      </div>
     </div>
+  </nav>
+
+  <!-- Hero Banner -->
+  <header class="hero">
+    <svg class="hero-mesh" viewBox="0 0 1100 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <pattern id="hex" width="56" height="48.5" patternUnits="userSpaceOnUse">
+          <path d="M14 0 L42 0 L56 24.25 L42 48.5 L14 48.5 L0 24.25 Z" fill="none" stroke="#38bdf8" stroke-opacity="0.12" stroke-width="1"/>
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#hex)"/>
+    </svg>
+
+    <div class="avatar-stage">
+      <svg class="avatar-gyro" viewBox="0 0 140 140" aria-hidden="true">
+        <ellipse cx="70" cy="70" rx="64" ry="30" transform="rotate(-24 70 70)" fill="none" stroke="#38bdf8" stroke-opacity="0.6" stroke-width="1.3" stroke-dasharray="5 4"/>
+        <ellipse cx="70" cy="70" rx="60" ry="27" transform="rotate(26 70 70)" fill="none" stroke="#34d399" stroke-opacity="0.72" stroke-width="1.4"/>
+        <ellipse cx="70" cy="70" rx="66" ry="38" transform="rotate(52 70 70)" fill="none" stroke="#a78bfa" stroke-opacity="0.4" stroke-width="1" stroke-dasharray="3 4"/>
+      </svg>
+      <div class="avatar-crop">
+        <img src="assets/ratan_enhanced_photo.webp" alt="Ratan Kumar Patel — Ethical Hacker and AI Red Team Lead" width="1200" height="1200" loading="eager" decoding="async">
+      </div>
+    </div>
+
+    <div class="hero-body">
+      <h1>RATAN KUMAR <span>PATEL</span></h1>
+      <p class="hero-role">Ethical Hacker &amp; VAPT Lead · AI Red Team Specialist · Cloud VM Architect · Dark Web OSINT</p>
+      <div class="hero-badges">
+        <span class="hb gold">CEH v12 · ECC92840</span>
+        <span class="hb">MS Cybersecurity · WGU USA</span>
+        <span class="hb vio">OWASP ASI01–10 · MCP 2026</span>
+        <span class="hb">Indian Passport (2029) · EN/HI</span>
+      </div>
+      <div class="hero-contacts">
+        <span>South Extension, New Delhi</span>
+        <a href="tel:+918700914564">+91 8700914564</a>
+        <a href="mailto:patelratan460@gmail.com">patelratan460@gmail.com</a>
+        <a href="https://github.com/Ratan-patel" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        <a href="https://www.linkedin.com/in/ratan-kumar-patel-032a43367/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+        <a href="https://swastik-equator.vercel.app/" target="_blank" rel="noopener noreferrer">Swastik Equator ↗</a>
+      </div>
+    </div>
+
+    <div class="hero-actions">
+      <a class="btn primary" href="ratan_patel_cv.pdf" download>⤓ Vector A4 PDF</a>
+      <button type="button" class="btn glass" id="btnPrint">Print / Save PDF</button>
+      <a class="btn glass" href="cv.html">3D Showcase &amp; PNG ↗</a>
+      <a class="btn glass" href="online.html">Live AI Web Hub ↗</a>
+    </div>
+  </header>
+
+  <!-- 5 KPI Graphic Cards -->
+  <section class="kpi-zone" aria-label="Key metrics">
+    <div class="kpis">
+      <div class="kpi" style="--kc:#10b981;--pct:94%">
+        <div class="kpi-num">10+ Yrs</div>
+        <div class="kpi-lbl">Cybersecurity</div>
+        <div class="kpi-sub">6+ yrs front-line VAPT &amp; training</div>
+        <div class="kpi-bar"><span></span></div>
+      </div>
+      <div class="kpi" style="--kc:#0ea5e9;--pct:92%">
+        <div class="kpi-num">500+</div>
+        <div class="kpi-lbl">Trained</div>
+        <div class="kpi-sub">Professionals, workshops &amp; CTFs</div>
+        <div class="kpi-bar"><span></span></div>
+      </div>
+      <div class="kpi" style="--kc:#7c3aed;--pct:97%">
+        <div class="kpi-num">326 Tools</div>
+        <div class="kpi-lbl">4 AI Agent Engines</div>
+        <div class="kpi-sub">158 + 69 + 60 + 39 source-verified</div>
+        <div class="kpi-bar"><span></span></div>
+      </div>
+      <div class="kpi" style="--kc:#d97706;--pct:90%">
+        <div class="kpi-num">9 Repos</div>
+        <div class="kpi-lbl">GitHub Ecosystem</div>
+        <div class="kpi-sub">Cloud VM, OS, Agents &amp; Web Apps</div>
+        <div class="kpi-bar"><span></span></div>
+      </div>
+      <div class="kpi" style="--kc:#0891b2;--pct:95%">
+        <div class="kpi-num">16GB Pro</div>
+        <div class="kpi-lbl">Cloud AI VM v2.9</div>
+        <div class="kpi-sub">QEMU+noVNC, bwrap &amp; Free AI</div>
+        <div class="kpi-bar"><span></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4-Stage Pipeline -->
+  <section class="pipeline" aria-label="2026 AI Red-Team & Security Workflow">
+    <div class="pstep" style="--pc:#34d399"><div class="pnum">01</div><div><b>RECON &amp; DARK WEB CTI</b><span>Tor/Ahmia · Leak Intel · Passive Probe · CIDR</span></div></div>
+    <div class="pstep" style="--pc:#a78bfa"><div class="pnum">02</div><div><b>VAPT &amp; AI RED-TEAM</b><span>OWASP 2025 · ASI01–10 · Garak · Promptfoo</span></div></div>
+    <div class="pstep" style="--pc:#38bdf8"><div class="pnum">03</div><div><b>SANDBOX &amp; CLOUD VM</b><span>QEMU -sandbox on · bwrap · eBPF · RoE Gates</span></div></div>
+    <div class="pstep" style="--pc:#fbbf24"><div class="pnum">04</div><div><b>BOM, PQC &amp; REPORTING</b><span>CycloneDX 1.7 · FIPS 203–205 · SARIF · OpenVEX</span></div></div>
+  </section>
+
+  <!-- Two-Column Layout -->
+  <div class="grid">
+    <!-- Left Stack -->
+    <div class="stack">
+      <section class="card">
+        <div class="sec-hd" style="--sa:var(--accent)">
+          <span class="sec-dot"></span><h2>Executive Summary</h2><span class="sec-tag">UPDATED DEC 2026</span>
+        </div>
+        <p class="summary-text">
+          EC-Council <strong>CEH v12 (ECC92840)</strong>-certified Offensive Security Practitioner, <strong>AI Red Team Lead</strong>, Cloud VM Architect, and Dark Web OSINT Researcher with <strong>10+ years in cybersecurity</strong> (6+ front-line). Creator of a <strong>9-repo, 326-tool</strong> open-source &amp; live-web AI security ecosystem spanning <strong>Ratan OS Cloud VM v2.9.0</strong> (4c/16GB Pro Codespaces, QEMU+noVNC, CycloneDX 1.7 ML-BOM/CBOM), <strong>RatanSec Super Agent v2.7.0</strong> (158 tools), <strong>Operation Vajra v2.11.0</strong> (60 tools / 9 categories), <strong>5 standalone keyless AI web apps</strong>, and <strong>Ratan OS v1.7.0 Live ISO</strong>. Proven track record training <strong>500+</strong> learners across VAPT, OWASP Web/API/Agentic AI, and authorized CTI.
+        </p>
+      </section>
+
+      <section class="card">
+        <div class="sec-hd" style="--sa:var(--accent-3)">
+          <span class="sec-dot"></span><h2>Professional Experience</h2><span class="sec-tag">2014 – PRESENT</span>
+        </div>
+        <div class="exp" style="--ec:#7c3aed">
+          <div class="exp-top"><div class="exp-role">Founder, Ethical Hacker &amp; AI Red Team Lead</div><div class="exp-date">2024 – PRESENT</div></div>
+          <div class="exp-org">Swastik Equator · New Delhi &amp; Global Remote · <a href="https://swastik-equator.vercel.app/" target="_blank" rel="noopener noreferrer">swastik-equator.vercel.app</a></div>
+          <ul>
+            <li>Conduct authorized Web/API, cloud, and AI/LLM VAPT with <strong>CVSS v4.0 + EPSS/KEV</strong> risk triage, SARIF 2.1.0, and OpenVEX v0.2 remediation deliverables.</li>
+            <li>Architected <strong>Ratan OS Cloud VM v2.9.0</strong> (16GB Pro Codespace, 8GB guest RAM, QEMU <code>-sandbox on</code>, <code>bubblewrap</code>, keyless AI copilot with <code>ASI03</code> redaction), <strong>Super Agent v2.7 (158 tools)</strong> &amp; <strong>Operation Vajra v2.11 (60 tools)</strong>.</li>
+            <li>Shipped <strong>5 keyless AI web apps</strong> + <strong>Ratan AI v2.4</strong> workbench powered by a live Gemini backend (<code>free-super-agent-ratan.vercel.app</code>) for zero-setup browser &amp; Android access.</li>
+            <li>Lead Dark Web CTI monitoring (Tor/Ahmia/DeepDarkCTI/LeakOSINT) and train <strong>500+</strong> professionals across OWASP Top 10:2025, MCP 2026-07-28 security, prompt-injection defense, and CTFs.</li>
+          </ul>
+        </div>
+        <div class="exp" style="--ec:#0284c7">
+          <div class="exp-top"><div class="exp-role">Ethical Hacking Trainer &amp; Security Consultant</div><div class="exp-date">2020 – 2024</div></div>
+          <div class="exp-org">Appin Technology · New Delhi</div>
+          <ul>
+            <li>Executed manual and automated VAPT across network perimeters, firewalls, and enterprise web/API applications using Burp Suite, Nmap, Nessus, Nuclei, and OWASP ZAP.</li>
+            <li>Reviewed firewall policies and threat patterns; authored executive security reports with prioritized risk-mitigation roadmaps.</li>
+            <li>Supported enterprise SOC monitoring, exploit validation, and compliance audit documentation.</li>
+          </ul>
+        </div>
+        <div class="exp" style="--ec:#059669">
+          <div class="exp-top"><div class="exp-role">Ethical Hacking Trainer</div><div class="exp-date">2014 – 2020</div></div>
+          <div class="exp-org">Cyber Huntez · Lucknow</div>
+          <ul>
+            <li>Delivered hands-on ethical hacking instruction across network, web, and Linux exploitation with exploit-first virtual labs.</li>
+            <li>Developed practical courseware and mentored learners through regional CTF challenges and responsible vulnerability discovery capstones.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Interactive Filterable Projects -->
+      <section class="card proj-zone">
+        <div class="sec-hd" style="--sa:var(--accent-2)">
+          <span class="sec-dot"></span><h2>GitHub Ecosystem, Cloud VM &amp; Web Apps</h2><span class="sec-tag" id="projCount">9 / 9 SHOWN</span>
+        </div>
+        <div class="filters" role="group" aria-label="Filter projects by category">
+          <button type="button" class="fbtn" data-filter="all" aria-pressed="true">All (9)</button>
+          <button type="button" class="fbtn" data-filter="vm" aria-pressed="false">Cloud VM &amp; OS</button>
+          <button type="button" class="fbtn" data-filter="agent" aria-pressed="false">AI Agents</button>
+          <button type="button" class="fbtn" data-filter="web" aria-pressed="false">Web Apps</button>
+          <button type="button" class="fbtn" data-filter="lab" aria-pressed="false">Brand &amp; Labs</button>
+        </div>
+        <div class="proj-grid" id="projGrid" data-all="true">
+          <article class="pcard" data-cat="vm" style="--pc:#0ea5e9">
+            <div>
+              <div class="pcard-top"><h3>Ratan OS Cloud VM Workstation</h3><span class="pver">v2.9.0</span></div>
+              <div class="pcard-sub">4c/16GB Pro · QEMU+noVNC · 20 AI Tools</div>
+              <p>Passwordless <strong>vm-cockpit</strong> (<code>:8090</code>), 8GB guest RAM (<code>:6080</code>), keyless AI w/ <strong>ASI03</strong> redaction, <code>vmctl mlbom</code> (CDX 1.7), <code>ai-tools</code> (Garak, Promptfoo, PyRIT, Syft, OSV, Cosign, SLSA v1.2, bwrap, Tetragon/Falco, Ollama), <code>mcp-audit</code> &amp; <code>-sandbox on</code>.</p>
+            </div>
+            <div class="pcard-links">
+              <a href="https://github.com/Ratan-patel/ratan-os-vm" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+              <a href="ratan-os-app.html">Web Hub ↗</a>
+            </div>
+          </article>
+
+          <article class="pcard" data-cat="agent vm" style="--pc:#10b981">
+            <div>
+              <div class="pcard-top"><h3>RatanSec Super Agent</h3><span class="pver">v2.7.0 · 158</span></div>
+              <div class="pcard-sub">RoE-Enforced AI Console · pro-16gb</div>
+              <p><strong>158 tools</strong> w/ scope allow-lists &amp; approval gates. OWASP 2025, CycloneDX 1.7 CBOM, OpenVEX v0.2, Sigma v2, CVSS v4.0 + EPSS v4 + KEV, OpenGrep, Caido, BloodHound CE, Garak &amp; <code>ratan-workstation</code> CLI.</p>
+            </div>
+            <div class="pcard-links">
+              <a href="superagent-app.html">Live App ↗</a>
+              <a href="https://github.com/Ratan-patel/Ratan-patel.github.io" target="_blank" rel="noopener noreferrer">Repo ↗</a>
+            </div>
+          </article>
+
+          <article class="pcard" data-cat="agent vm" style="--pc:#7c3aed">
+            <div>
+              <div class="pcard-top"><h3>Operation Vajra AI Agent</h3><span class="pver">v2.11.0 · 60</span></div>
+              <div class="pcard-sub">9 Categories · Termux / Android / vajra-16gb</div>
+              <p>Zero-dep Python ethical hacking &amp; Dark Web OSINT agent: <strong>60 tools</strong>, 5 guided missions, passive probe, Nmap XML, SHA-256 hash-chained audit, SARIF 2.1.0 &amp; 16GB Pro Codespace.</p>
+            </div>
+            <div class="pcard-links">
+              <a href="vajra-app.html">Live App ↗</a>
+              <a href="vajra.html">Docs ↗</a>
+            </div>
+          </article>
+
+          <article class="pcard" data-cat="web agent" style="--pc:#0891b2">
+            <div>
+              <div class="pcard-top"><h3>Ratan AI &amp; 5 Keyless Web Apps</h3><span class="pver">v2.4 · LIVE</span></div>
+              <div class="pcard-sub">Zero-API-Key Browser + Android APK</div>
+              <p>Live Gemini failover backend, <strong>ASI03</strong> secret guard, PQC FIPS <strong>203/204/205</strong> &amp; CDX 1.7 CBOM across <code>online.html</code>, <code>vajra-app</code>, <code>superagent-app</code>, <code>ratan-agent-app</code> &amp; <code>ratan-os-app</code>.</p>
+            </div>
+            <div class="pcard-links">
+              <a href="ratan-ai.html">Ratan AI ↗</a>
+              <a href="online.html">Online Hub ↗</a>
+            </div>
+          </article>
+
+          <article class="pcard" data-cat="vm" style="--pc:#059669">
+            <div>
+              <div class="pcard-top"><h3>Ratan OS Live Security ISO</h3><span class="pver">v1.7.0</span></div>
+              <div class="pcard-sub">Debian Trixie XFCE · Lite GUI 7.3 ISO</div>
+              <p>SHA-256 verified live distro w/ offline <strong>Qwen3-4B</strong> AI, <code>ratan-audit --sbom --cbom --sarif</code> (CDX 1.6/1.7 PQC audit) &amp; reproducible live-build configs.</p>
+            </div>
+            <div class="pcard-links">
+              <a href="https://github.com/Ratan-patel/ratan-os" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+              <a href="ratan-os-release.html">Release Hub ↗</a>
+            </div>
+          </article>
+
+          <article class="pcard" data-cat="agent web" style="--pc:#6d28d9">
+            <div>
+              <div class="pcard-top"><h3>Free Super Agent Backend*</h3><span class="pver">v2.8.0 · 69</span></div>
+              <div class="pcard-sub">Live Keyless Gemini API · Vercel</div>
+              <p><strong>69 built-in tools</strong> powering <code>/api/chat</code> across all web apps. SSRF &amp; ReDoS hardened, OWASP 2025 / ASI01–10 &amp; EU CRA Art. 14 reporting (*private repo).</p>
+            </div>
+            <div class="pcard-links">
+              <a href="https://free-super-agent-ratan.vercel.app/" target="_blank" rel="noopener noreferrer">Live Backend ↗</a>
+            </div>
+          </article>
+
+          <article class="pcard" data-cat="agent web" style="--pc:#d97706">
+            <div>
+              <div class="pcard-top"><h3>Agent Starter (Cloudflare)</h3><span class="pver">v2.8.0 · 39</span></div>
+              <div class="pcard-sub">Workers AI · Durable SQLite Memory</div>
+              <p><strong>39 verified tools</strong> w/ compile-time parity, SSRF guards, <code>MCP 2026-07-28</code>, PQC FIPS <strong>203–205</strong>, OpenVEX, Sigma v2 &amp; SARIF 2.1.0.</p>
+            </div>
+            <div class="pcard-links">
+              <a href="https://github.com/Ratan-patel/agent-starter" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+            </div>
+          </article>
+
+          <article class="pcard" data-cat="agent" style="--pc:#0f766e">
+            <div>
+              <div class="pcard-top"><h3>RATAN Terminal Agent CLI</h3><span class="pver">v2.8.0</span></div>
+              <div class="pcard-sub">Termux &amp; Ubuntu CLI AI</div>
+              <p>Lightweight AI CLI featuring <code>/cve-triage</code>, <code>/dns-audit</code>, <code>/sigma</code>, <code>/openvex</code>, <code>/eu-cra</code>, <code>/pqc</code> &amp; <code>/mcp-audit</code> offline/online workflows.</p>
+            </div>
+            <div class="pcard-links">
+              <a href="ratan-agent-app.html">Live Web App ↗</a>
+            </div>
+          </article>
+
+          <article class="pcard" data-cat="lab web" style="--pc:#475569">
+            <div>
+              <div class="pcard-top"><h3>Swastik Equator · Lab &amp; SEO</h3><span class="pver">v2.1</span></div>
+              <div class="pcard-sub">Corporate VAPT · WebCrypto Lab · 3 Profile Repos</div>
+              <p>Enterprise A+ CSP site (<code>swastik-equator.vercel.app</code>), interactive WebCrypto lab, <code>ratan-portfolio-seo</code>, <code>Ratan-patel</code> &amp; <code>Ratan-Kumar-patel-</code> profile hubs.</p>
+            </div>
+            <div class="pcard-links">
+              <a href="https://swastik-equator.vercel.app/" target="_blank" rel="noopener noreferrer">Swastik ↗</a>
+              <a href="lab.html">Security Lab ↗</a>
+              <a href="academy.html">Academy ↗</a>
+            </div>
+          </article>
+        </div>
+      </section>
+    </div>
+
+    <!-- Right Stack (Graphics & Credentials) -->
+    <aside class="stack">
+      <section class="card">
+        <div class="sec-hd" style="--sa:var(--accent-3)">
+          <span class="sec-dot"></span><h2>Capability Radar</h2><span class="sec-tag">6 DOMAINS</span>
+        </div>
+        <svg viewBox="0 0 280 215" width="100%" role="img" aria-label="6-axis cybersecurity capability radar chart" id="radarChart"></svg>
+        <div class="chart-note">Proficiency profile · 10+ yrs field &amp; lab experience</div>
+      </section>
+
+      <section class="card">
+        <div class="sec-hd" style="--sa:var(--accent)">
+          <span class="sec-dot"></span><h2>Tool Ecosystem</h2><span class="sec-tag">SOURCE-VERIFIED</span>
+        </div>
+        <div class="bar-list">
+          <div><div class="brow-hd"><span>Super Agent v2.7</span><code>158 tools</code></div><div class="btrack"><div class="bfill" style="--bw:96%;--bgc:linear-gradient(90deg,#059669,#34d399)"></div></div></div>
+          <div><div class="brow-hd"><span>Free Super Agent v2.8*</span><code>69 tools</code></div><div class="btrack"><div class="bfill" style="--bw:42%;--bgc:linear-gradient(90deg,#6d28d9,#a78bfa)"></div></div></div>
+          <div><div class="brow-hd"><span>Operation Vajra v2.11</span><code>60 tools</code></div><div class="btrack"><div class="bfill" style="--bw:37%;--bgc:linear-gradient(90deg,#0284c7,#38bdf8)"></div></div></div>
+          <div><div class="brow-hd"><span>Agent Starter v2.8</span><code>39 tools</code></div><div class="btrack"><div class="bfill" style="--bw:24%;--bgc:linear-gradient(90deg,#b45309,#f59e0b)"></div></div></div>
+          <div><div class="brow-hd"><span>VM AI Arsenal (vmctl)</span><code>20 tools</code></div><div class="btrack"><div class="bfill" style="--bw:12%;--bgc:linear-gradient(90deg,#0f766e,#38bdf8)"></div></div></div>
+        </div>
+        <div class="chart-note">*Private backend repo; all counts verified from source code</div>
+      </section>
+
+      <section class="card">
+        <div class="sec-hd" style="--sa:var(--gold)">
+          <span class="sec-dot"></span><h2>2026 AI &amp; Security Standards</h2>
+        </div>
+        <div class="chips">
+          <span class="chip">OWASP Top 10:2025</span>
+          <span class="chip v">OWASP ASI01–10</span>
+          <span class="chip c">MCP 2026-07-28</span>
+          <span class="chip g">CycloneDX 1.7 ML-BOM</span>
+          <span class="chip c">CBOM &amp; SBOM</span>
+          <span class="chip g">FIPS 203/204/205 PQC</span>
+          <span class="chip">OpenVEX v0.2</span>
+          <span class="chip v">Sigma v2</span>
+          <span class="chip">SLSA v1.2</span>
+          <span class="chip c">CVSS v4.0 + EPSS</span>
+          <span class="chip">CISA KEV</span>
+          <span class="chip v">SARIF 2.1.0</span>
+          <span class="chip">EU CRA Art. 14</span>
+          <span class="chip c">QEMU -sandbox on</span>
+          <span class="chip">bubblewrap (bwrap)</span>
+        </div>
+      </section>
+
+      <section class="card osint">
+        <div class="sec-hd" style="--sa:var(--accent-3)">
+          <span class="sec-dot"></span><h2>Dark Web OSINT &amp; CTI</h2><span class="sec-tag">AUTHORIZED</span>
+        </div>
+        <p style="margin:0;font-size:0.84rem;color:var(--ink-2);line-height:1.58">
+          <strong style="color:var(--ink)">Search &amp; CTI:</strong> Tor Browser, Ahmia, Haystack, Tor66, Torch, Onion Engine, DeepDarkCTI, Aleph.<br>
+          <strong style="color:var(--ink)">Breach &amp; OPSEC:</strong> Have I Been Pwned, DeHashed, LeakOSINT, Library of Leaks, TorCrawl.py, PGP Tools, Tails/Whonix isolation.
+        </p>
+      </section>
+
+      <section class="card">
+        <div class="sec-hd" style="--sa:var(--accent-2)">
+          <span class="sec-dot"></span><h2>Education &amp; Credentials</h2>
+        </div>
+        <div class="edu-item">
+          <b>CEH v12 — EC-Council</b>
+          <span class="gold">ID: ECC92840 · Valid Jul 2024 – Jul 2027</span>
+        </div>
+        <div class="edu-item">
+          <b>MS — Cybersecurity &amp; Information Assurance</b>
+          <span>Western Governors University, USA · 2023</span>
+        </div>
+        <div class="edu-item">
+          <b>PGDCA — Computer Applications</b>
+          <span>Board of Technical Education, U.P. · 2013 (First Division)</span>
+        </div>
+        <div class="edu-item">
+          <b>Bug Bounty, UN &amp; Publications</b>
+          <span>Synack · Bugcrowd · HackerOne · UN Volunteer · Cybersecurity &amp; AI Red-Team Course Handbook (CMU MSIS-modelled)</span>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="sec-hd" style="--sa:var(--accent)">
+          <span class="sec-dot"></span><h2>Core Tools &amp; Labs</h2>
+        </div>
+        <div class="arsenal">
+          <div><b>Offensive &amp; VAPT</b>Metasploit, Nmap, Burp Suite, Nuclei, SQLMap, Caido, BloodHound CE, Wireshark, Aircrack-ng</div>
+          <div><b>AI Red-Team &amp; SAST</b>Garak, Promptfoo, PyRIT, DeepTeam, OpenGrep, Syft, Grype, OSV-Scanner, Cosign, Ollama</div>
+          <div><b>OS &amp; Virtualization</b>Ratan OS v1.7, Cloud VM v2.9, Kali, Parrot, QEMU/KVM, noVNC, Docker</div>
+          <div><b>Blue / Runtime</b>Tetragon, Falco, Lynis, OWASP ZAP, Nessus, OpenVAS, 6 CTF Labs</div>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <footer>
+    <span>100% Authorized &amp; Legal Testing (IT Act 2000/2008) · CEH v12: ECC92840 · Updated Dec 2026</span>
+    <span>
+      <a href="ratan_patel_cv.pdf" download>PDF</a> ·
+      <a href="cv.html">3D Showcase</a> ·
+      <a href="downloads.html">Downloads</a> ·
+      <a href="https://wa.me/918700914564" target="_blank" rel="noopener noreferrer">WhatsApp ↗</a>
+    </span>
+  </footer>
+</div>
+
+<script>
+(() => {
+  const root = document.documentElement;
+  const meta = document.querySelector('meta[name="color-scheme"]');
+
+  // Scheme switcher (System / Dark / Light) following modern-web-guidance
+  const schemeBtns = document.querySelectorAll('[data-scheme]');
+  function setScheme(val, persist = true) {
+    const next = (val === 'light' || val === 'dark') ? val : 'system';
+    meta.content = next === 'system' ? 'light dark' : next;
+    schemeBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.scheme === next)));
+    if (persist) {
+      try {
+        if (next === 'system') localStorage.removeItem('ratan-cv-scheme');
+        else localStorage.setItem('ratan-cv-scheme', next);
+      } catch {}
+    }
+  }
+  try {
+    const saved = localStorage.getItem('ratan-cv-scheme');
+    setScheme(saved === 'light' || saved === 'dark' ? saved : 'system', false);
+  } catch { setScheme('system', false); }
+  schemeBtns.forEach(b => b.addEventListener('click', () => setScheme(b.dataset.scheme)));
+  window.addEventListener('storage', (e) => {
+    if (e.key === 'ratan-cv-scheme') setScheme(e.newValue || 'system', false);
+  });
+
+  // Accent mood switcher
+  const moodBtns = document.querySelectorAll('[data-mood]');
+  function setMood(val, persist = true) {
+    const m = ['emerald', 'violet', 'solar'].includes(val) ? val : 'emerald';
+    if (m === 'emerald') root.removeAttribute('data-mood');
+    else root.setAttribute('data-mood', m);
+    moodBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mood === m)));
+    if (persist) {
+      try { localStorage.setItem('ratan-cv-mood', m); } catch {}
+    }
+  }
+  try { setMood(localStorage.getItem('ratan-cv-mood') || 'emerald', false); } catch {}
+  moodBtns.forEach(b => b.addEventListener('click', () => setMood(b.dataset.mood)));
+
+  // Print button
+  const btnPrint = document.getElementById('btnPrint');
+  if (btnPrint) btnPrint.addEventListener('click', () => window.print());
+
+  // Project filter
+  const fBtns = document.querySelectorAll('[data-filter]');
+  const pGrid = document.getElementById('projGrid');
+  const pCards = document.querySelectorAll('#projGrid .pcard');
+  const pCount = document.getElementById('projCount');
+  fBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const f = btn.dataset.filter;
+      fBtns.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+      if (pGrid) pGrid.dataset.all = String(f === 'all');
+      let shown = 0;
+      pCards.forEach(card => {
+        const cats = (card.dataset.cat || '').split(/\s+/);
+        const match = f === 'all' || cats.includes(f);
+        card.hidden = !match;
+        if (match) shown++;
+      });
+      if (pCount) pCount.textContent = `${shown} / ${pCards.length} SHOWN`;
+    });
+  });
+
+  // Build dynamic 6-axis SVG radar chart
+  const svg = document.getElementById('radarChart');
+  if (svg) {
+    const ns = 'http://www.w3.org/2000/svg';
+    const el = (tag, attrs = {}) => {
+      const n = document.createElementNS(ns, tag);
+      for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
+      return n;
+    };
+    const cx = 140, cy = 108, maxR = 64;
+    const axes = [
+      ['VAPT & API', 96, '#10b981'],
+      ['AI Red-Team', 94, '#8b5cf6'],
+      ['Agentic / MCP', 92, '#0ea5e9'],
+      ['Dark Web OSINT', 90, '#06b6d4'],
+      ['Cloud VM / Ops', 88, '#10b981'],
+      ['PQC / Supply', 86, '#f59e0b'],
+    ];
+    const pt = (r, i) => {
+      const a = -Math.PI / 2 + (2 * Math.PI * i) / axes.length;
+      return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+    };
+
+    const defs = el('defs');
+    const lg = el('linearGradient', { id: 'wrFill', x1: '0', y1: '0', x2: '1', y2: '1' });
+    lg.append(
+      el('stop', { offset: '0%', 'stop-color': '#10b981', 'stop-opacity': '0.35' }),
+      el('stop', { offset: '55%', 'stop-color': '#0ea5e9', 'stop-opacity': '0.28' }),
+      el('stop', { offset: '100%', 'stop-color': '#8b5cf6', 'stop-opacity': '0.35' }),
+    );
+    defs.append(lg);
+    svg.append(defs);
+
+    [0.25, 0.5, 0.75, 1].forEach(lvl => {
+      const pts = axes.map((_, i) => pt(maxR * lvl, i).map(v => v.toFixed(1)).join(',')).join(' ');
+      svg.append(el('polygon', { points: pts, fill: 'none', stroke: 'var(--chart-grid)', 'stroke-width': lvl === 1 ? '1.3' : '0.9' }));
+    });
+    axes.forEach((_, i) => {
+      const [x2, y2] = pt(maxR, i);
+      svg.append(el('line', { x1: cx, y1: cy, x2: x2.toFixed(1), y2: y2.toFixed(1), stroke: 'var(--chart-grid)', 'stroke-width': '0.9' }));
+    });
+
+    const valPts = axes.map(([, s], i) => pt(maxR * (s / 100), i));
+    svg.append(el('polygon', {
+      points: valPts.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' '),
+      fill: 'url(#wrFill)', stroke: 'var(--accent-2)', 'stroke-width': '2', 'stroke-linejoin': 'round'
+    }));
+
+    axes.forEach(([label, score, col], i) => {
+      const [vx, vy] = valPts[i];
+      svg.append(el('circle', { cx: vx.toFixed(1), cy: vy.toFixed(1), r: '4', fill: col, stroke: 'var(--surface)', 'stroke-width': '1.6' }));
+      const [lx, ly] = pt(maxR + 20, i);
+      let anchor = 'middle', dx = 0, dy = 0;
+      if (i === 1 || i === 2) { anchor = 'start'; dx = -6; }
+      else if (i === 4 || i === 5) { anchor = 'end'; dx = 6; }
+      else if (i === 0) dy = -4;
+      else if (i === 3) dy = 8;
+      const t1 = el('text', {
+        x: (lx + dx).toFixed(1), y: (ly + dy).toFixed(1),
+        'text-anchor': anchor, 'font-size': '8.8', 'font-weight': '700',
+        fill: 'var(--ink)', 'font-family': 'var(--sans)'
+      });
+      t1.textContent = label;
+      const t2 = el('text', {
+        x: (lx + dx).toFixed(1), y: (ly + dy + 10.5).toFixed(1),
+        'text-anchor': anchor, 'font-size': '8.2', 'font-weight': '700',
+        fill: col, 'font-family': 'var(--mono)'
+      });
+      t2.textContent = `${score}%`;
+      svg.append(t1, t2);
+    });
+  }
+})();
+</script>
 </body>
 </html>
