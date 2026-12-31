@@ -56,13 +56,13 @@ jobs:
             SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
           fi
           yes | "$SM" --licenses > /dev/null 2>&1 || true
-          "$SM" --install "platform-tools" "platforms;android-34" "build-tools;34.0.0" > /dev/null
+          "$SM" --install "platform-tools" "platforms;android-34" "platforms;android-36" "build-tools;34.0.0" "build-tools;35.0.0" > /dev/null
           ls "$SDK/platforms" "$SDK/build-tools"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: "8.7"
+          gradle-version: "8.13"
 
       - name: Sync web console into APK assets
         # single source of truth: superagent/static/*.html + connect.html
